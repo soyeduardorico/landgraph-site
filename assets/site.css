@@ -1,0 +1,132 @@
+/* VOICE work: a small research studio's front door, in the same house style as its maps
+   IDEA an atlas plate: black ground, light ink, 4px ink rules opening each section, findings stated as questions with one figure
+   PICTURE the 1,764 neighbourhood plans as a t-SNE constellation coloured by plan type (hero); map thumbnails in the atlas
+   COLOUR black #000 ground, ink #ededed, muted #a3a8a5, rules #2c302e, soft panels #141615, vermilion accent #ff6a45 (as the maps)
+   TYPE Inter for everything, as the maps on the site (titles 600, tight tracking; wordmark Inter Black)
+   LAYOUT copy left, terrain right on laptop; stacked on phone; soft bands instead of the old green ones
+   Previous paper / forest version: $LOCALAPPDATA/landscape_discovery/archive/site.paper.css */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;
+  --soft:#141615;--acc:#ff6a45;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+/* bar: the same as on every map page */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top,0px)}
+.nav{display:flex;justify-content:space-between;align-items:center;height:56px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:900 19px var(--sans);letter-spacing:-.03em}
+.brand svg{width:22px;height:21px}
+.navlinks{display:flex;gap:26px;align-items:center;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.navlinks a{padding:12px 0}
+.navlinks a:hover,.text-link:hover{color:var(--acc)}
+.nav-cta{white-space:nowrap;border:1px solid var(--ink);padding:10px 14px !important;color:var(--ink)}
+.nav-cta:hover{background:var(--ink);color:var(--bg) !important}
+.eyebrow{font-size:13px;font-weight:600;color:var(--acc)}
+h1{font-size:clamp(46px,6.2vw,84px);line-height:1.02;letter-spacing:-.045em;font-weight:600;margin:20px 0 24px;max-width:680px}
+h1 em,h2 em{font-style:normal;color:var(--acc)}
+section[id]{scroll-margin-top:64px}
+h2{font-size:clamp(32px,4vw,50px);line-height:1.06;letter-spacing:-.04em;font-weight:600;margin:0}
+h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:20px 0 10px;line-height:1.15}
+.hero{min-height:600px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:5vw;padding-top:56px;padding-bottom:72px}
+.hero-copy{font-size:18px;line-height:1.65;color:var(--mut);max-width:540px}
+.hero-actions{display:flex;gap:24px;align-items:center;margin-top:32px;font-size:14px;flex-wrap:wrap}
+.button{background:var(--ink);color:var(--bg);font-weight:600;padding:14px 20px;display:inline-flex;align-items:center;gap:18px;min-height:48px;border:1px solid var(--ink);transition:background .15s,color .15s}
+.button:hover{background:var(--acc);border-color:var(--acc);color:#000}
+.text-link{border-bottom:1px solid var(--acc);padding:8px 0}
+/* hero picture: the neighbourhood plans in t-SNE, coloured by type (website/np_tsne.py) */
+.tsne{margin:0;border-top:4px solid var(--ink);padding-top:12px;min-width:0}
+.tsne svg{width:100%;height:auto;display:block}
+.tsne figcaption{border-top:1px solid var(--rule);padding-top:12px}
+.types{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 8px;padding:0;font-size:14px;font-weight:500}
+.types i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.types b{color:var(--mut);font-weight:500;margin-left:5px}
+.tsne p{font-size:13px;color:var(--mut);margin:0;line-height:1.55;max-width:62ch}
+.tsne .more{color:var(--ink);border-bottom:1px solid var(--acc);white-space:nowrap}
+.tsne .more:hover{color:var(--acc)}
+/* sections open with a 4px ink rule, as the map panels do */
+.intro{background:var(--soft);padding:96px 0 100px}
+.intro-grid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:8vw;border-top:4px solid var(--ink);padding-top:22px}
+.intro p{color:var(--mut);font-size:18px;line-height:1.75;margin:0 0 18px;max-width:700px}
+.section{padding:96px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:48px;border-top:4px solid var(--ink);padding-top:22px}
+.section-head>div{min-width:0}
+.section-head h2{max-width:660px;margin-top:16px}
+.section-head p{max-width:340px;color:var(--mut);line-height:1.65;margin:0;font-size:15px}
+.capabilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule)}
+.capability{padding:30px 32px 36px 0;border-bottom:1px solid var(--rule);min-height:220px}
+.capability:nth-child(odd){border-right:1px solid var(--rule)}
+.capability:nth-child(even){padding-left:32px}
+.number{color:var(--acc);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.capability p{color:var(--mut);font-size:15px;line-height:1.7;max-width:470px;margin:0}
+.approach{background:var(--soft);padding:96px 0 100px}
+.approach-top{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8vw;margin-bottom:52px;border-top:4px solid var(--ink);padding-top:22px}
+.approach-top p{color:var(--mut);line-height:1.75;font-size:16px;max-width:580px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.step{padding:22px 22px 0 0;min-width:0}
+.step+.step{border-left:1px solid var(--rule);padding-left:22px}
+.step h3{font-size:20px;margin:14px 0 8px}
+.step p{color:var(--mut);font-size:14.5px;line-height:1.65;margin:0}
+/* evidence: findings as questions */
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+.q{padding:28px 28px 32px 0;display:flex;flex-direction:column;min-width:0}
+.q+.q{border-left:1px solid var(--rule);padding-left:28px}
+.q .fig{font:600 clamp(52px,5.6vw,76px)/1 var(--sans);letter-spacing:-.045em;color:var(--acc);margin:16px 0 4px}
+.q .fig small{display:block;font:500 13px var(--sans);letter-spacing:0;color:var(--mut);margin-top:10px}
+.q h3{font-size:23px;margin:18px 0 10px}
+.q p{color:var(--mut);font-size:15px;line-height:1.65;margin:0 0 12px}
+.q .note{font-size:13px;line-height:1.55;border-top:1px solid var(--rule);padding-top:12px;margin-top:auto}
+.q .more{font-size:14px;margin-top:14px;border-bottom:1px solid var(--acc);align-self:flex-start;padding:6px 0}
+.q .more:hover{color:var(--acc)}
+/* atlas */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cards>*{min-width:0}
+.card{display:flex;flex-direction:column;background:var(--soft);border-top:4px solid var(--ink);transition:border-color .15s}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
+.card div{padding:16px 18px 20px}
+.card h3{font-size:20px;margin:0 0 8px}
+.card p{font-size:14.5px;line-height:1.6;color:var(--mut);margin:0}
+.card .src{font-size:12.5px;margin-top:10px;color:var(--mut);border-top:1px solid var(--rule);padding-top:8px}
+.card:hover{border-color:var(--acc)}
+.card:hover h3{color:var(--acc)}
+.empty{border:1px dashed var(--rule);padding:28px;color:var(--mut);font-size:14px}
+.domains{padding:96px 0}
+.domains .wrap>.eyebrow{border-top:4px solid var(--ink);padding-top:22px}
+.domain-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.domain-list span{border:1px solid var(--rule);padding:11px 15px;font-size:14px;color:var(--mut)}
+.closing{background:var(--soft);padding:92px 0 96px}
+.closing-inner{display:flex;justify-content:space-between;align-items:end;gap:40px;border-top:4px solid var(--ink);padding-top:22px}
+.closing h2{max-width:680px;font-size:clamp(38px,5.2vw,66px)}
+.closing p{color:var(--mut);line-height:1.65;max-width:470px;margin:22px 0 0}
+.closing .button{white-space:nowrap}
+.mail{display:block;color:var(--mut);font-size:14px;margin-top:12px;text-align:right}
+footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--mut);font-size:13px;border-top:1px solid var(--rule)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-brand{display:inline-flex;align-items:center;gap:9px;font:900 18px var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.footer-brand svg{width:20px;height:19px}
+.credits{columns:2 360px;column-gap:44px;font-size:14.5px;line-height:1.65;color:var(--mut)}
+.credits p{break-inside:avoid;margin:0 0 14px}
+@media (max-width:900px){
+  .qs,.cards{grid-template-columns:1fr 1fr}
+  .q:nth-child(3){grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--rule)}
+}
+@media (max-width:760px){
+  .navlinks a:not(.nav-cta):not(.keep){display:none}
+  .navlinks{gap:14px}
+  .nav-cta{padding:9px 11px !important}
+  .hero{min-height:auto;grid-template-columns:1fr;padding-top:44px;padding-bottom:56px;gap:36px}
+  .intro,.section,.approach,.domains,.closing{padding:60px 0}
+  .intro-grid,.approach-top{grid-template-columns:1fr;gap:24px}
+  .section-head{display:block;margin-bottom:32px}
+  .section-head p{margin-top:16px}
+  .capabilities,.qs,.cards{grid-template-columns:1fr}
+  .capability,.capability:nth-child(even){padding:26px 0 30px;border-right:0;min-height:auto}
+  .q,.q+.q,.q:nth-child(3){padding:26px 0 28px;border-left:0;border-top:1px solid var(--rule)}
+  .q:first-child{border-top:0}
+  .steps{grid-template-columns:1fr 1fr;row-gap:30px}
+  .step:nth-child(3){border-left:0;padding-left:0}
+  .closing-inner{display:block}
+  .closing .button{margin-top:28px}
+  .mail{text-align:left}
+  .footer-inner{align-items:flex-start;flex-direction:column}
+}

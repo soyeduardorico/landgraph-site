@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>Parish character map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research map for colleagues, same family as the neighbourhood-plan map
+   IDEA an atlas plate: England's parishes as a choropleth, a switch of measures like an atlas's thematic pages
+   PICTURE 10,600 parish shapes coloured by the chosen measure; plan parishes outlined in ink on demand
+   COLOUR black ground (user's request: no-data reads as empty black, never as the grey middle class), light ink; diverging ochre→teal for character, greens for grass, plum for visitors; vermilion accent
+   TYPE Sofia Sans Condensed 800 headline and figures, Instrument Sans text
+   LAYOUT laptop: map 60% left, column right (measure switch, legend, parish card, findings); phone: title, map, column */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;--nodata:#000}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+h1{font:800 clamp(32px,4.2vw,48px)/1.04 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:26ch}
+.lede{margin:0 0 18px;color:var(--mut);max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{position:relative;border-top:4px solid var(--ink)}
+#map{height:min(80vh,800px);min-height:440px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tg{padding:8px 12px;margin-top:8px}
+.def{margin:12px 0 4px;font-size:15px}
+.legend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:10px 0 2px}
+.legend i{height:12px;display:block}
+.ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ticks span{text-align:left;white-space:nowrap;overflow:hidden}
+.nd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:6px 0 0}
+.nd i{width:22px;height:12px;background:#000;outline:1px solid #555;flex:none}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:2px}
+h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:24px 0 6px}
+.note{font-size:14px;color:var(--mut);margin:0 0 8px}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:14px;min-height:44px}
+.card{background:var(--soft);padding:14px 16px;margin-top:14px}
+.card h3{font:800 24px/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-bottom:10px}
+.kv div{font-size:13px;color:var(--mut)}
+.kv b{display:block;font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) 3ch;gap:3px 8px;align-items:center;font-size:13px}
+.bars i{display:block;height:8px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.np{border-top:1px solid var(--rule);margin-top:10px;padding-top:8px;font-size:14px}
+.np b{font-weight:600}
+.com{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:32px;border-top:4px solid var(--ink);padding-top:14px}
+@media(max-width:760px){.com{grid-template-columns:minmax(0,1fr)}}
+.com h2{margin:0 0 6px}
+.com p{margin:0 0 10px;font-size:15px;max-width:68ch}
+.com .fig{font:800 20px/1 'Sofia Sans Condensed',sans-serif;color:var(--ink)}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:110ch}
+.foot p{margin:0 0 8px}
+.leaflet-container{background:var(--bg);font:13px/1.4 'Instrument Sans',sans-serif}
+#map .leaflet-tooltip{background:rgba(205,210,214,.9) !important;color:#0b2559;border:1px solid #0b2559;border-radius:0;box-shadow:none;padding:6px 8px;white-space:normal;width:220px}
+#map .leaflet-tooltip,#map .leaflet-tooltip b,#map .leaflet-tooltip .num{color:#0b2559 !important}
+.leaflet-tooltip:before{display:none}
+.leaflet-control-zoom a{display:block;width:34px;height:34px;line-height:32px;text-align:center;background:var(--bg);color:var(--ink);border:1px solid var(--ink);text-decoration:none;font-size:20px}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--mut);font-size:11px;padding:0 4px}
+.leaflet-control-attribution a{color:var(--mut)}
+.lab{background:none;border:0}
+.lab span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 12px/1 'Instrument Sans',sans-serif;color:var(--ink);paint-order:stroke;-webkit-text-stroke:3px var(--bg);text-shadow:none;pointer-events:none}
+.lab span{-webkit-text-stroke:0;text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg),0 0 6px var(--bg)}
+.lab.r0 span{font:800 15px/1 'Sofia Sans Condensed',sans-serif;letter-spacing:.01em}
+.lab.r1 span{font-size:13px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+  <h1>Character follows the high street in towns and the visitor economy in the countryside</h1>
+  <p class="lede">Every English parish scored on the street character index: how lively and how characterful its streets are, from cafés, restaurants and pubs to takeaways, betting shops and drive-throughs. Rural parishes also show what their farmland grows. Grey lines are council boundaries; city names show at all zooms, towns as you zoom in. Switch the measure, hover over a parish, or click one for its details.</p>
+  <div class="grid">
+    <div class="mapwrap"><div id="map"></div><div id="loading" style="pointer-events:none">Loading 10,600 parishes…</div></div>
+    <div class="side">
+      <div class="tabs" id="tabs" role="group" aria-label="Measure"></div>
+      <p class="def" id="def"></p>
+      <div class="legend" id="legend"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="ends" id="ends"></div>
+      <p class="nd" id="nd" hidden><i></i>Black: no data for this measure (too few businesses, too little farmland, or not covered)</p>
+      <button class="tg" id="npbtn" aria-pressed="false">Outline parishes with a neighbourhood plan</button>
+      <input id="q" list="names" placeholder="Find a parish or town…" autocomplete="off">
+      <datalist id="names"></datalist>
+      <div class="card" id="card"><h3>Click a parish</h3><p class="sub">Its businesses, rents, farmland and any neighbourhood plan appear here.</p></div>
+
+    </div>
+  </div>
+  <section class="com" aria-label="Commentary">
+    <div>
+      <h2>London keeps more character, and the gain is in the ring around the centre</h2>
+      <p>London boroughs score far above the other big cities and districts on the street character index, with a slightly lower chain share (15% against 17%). Between 2017 and 2026 London gained a little more than the rest, though not clearly so.</p>
+      <p>The gain is not in central London, which was already at the top and stayed flat (Westminster, Camden, Kensington). It is in the next ring: Ealing, Haringey, Newham, Lewisham, Waltham Forest, Redbridge, Brent. That is what a spreading wave of cafés and restaurants would look like. Chains are fewest in the east and north (Hackney 8%, Waltham Forest 11%, Tower Hamlets and Brent 12%) and most common in the outer south and west (Kingston 23%, Hillingdon 22%, Bromley and Merton 21%) and in the City (26%, chains serving office workers).</p>
+    </div>
+    <div>
+      <h2>Pastoral England has livelier village streets</h2>
+      <p>Where more of the farmland is grass, farmed parishes score higher on the street character index. It is the business mix in those parishes, not the landscape itself: more street businesses per household, more cafés and restaurants, fewer takeaways and generic uses. Pubs don't differ, and visitor beds don't explain it.</p>
+      <p>Mostly this is a difference between regions: the West Country, the north and the Welsh borders against arable East Anglia and Lincolnshire. Between neighbouring parishes the difference is small, and what remains is mostly holiday lets and caravan sites.</p>
+    </div>
+    <div>
+      <h2>Why so many parishes are black</h2>
+      <p>Most black parishes really have almost no business premises. They are small, often a few hundred people, and the typical one has a single shop, pub or café: too few premises for a meaningful score.</p>
+      <p>The index covers 5,206 of 10,664 parishes but <span class="fig">88%</span> of England's residential postcodes. Some activity never appears in business rates data: farmland and farm buildings are exempt, home-based businesses and most short lets pay council tax instead, and a village hall café may not be separately rated.</p>
+    </div>
+    <div>
+      <h2>Chains and change</h2>
+      <p>Chain share is measured once, for 2026. Where chains are common, the character mix is weaker, and independent food businesses are, if anything, more common in poorer parishes.</p>
+      <p>The chain-format change index follows the kinds of premises that are usually chains (drive-throughs, convenience stores, supermarkets, retail warehouses, petrol, betting, banks). Bank and betting-shop closures show as fewer chain formats, so a fall can mean lost services as well as more independents.</p>
+    </div>
+  </section>
+  <div class="foot">
+    <p><b>About the indices</b>: the street character index, character mix, street density, chain share and chain-format change are derived from open official data such as the business rates lists and the food hygiene register, using data processing. Grass farmland comes from the Crop Map of England.</p>
+    <p><b>Sources</b>: Valuation Office Agency non-domestic rating lists 2017, 2023 and 2026; Food Standards Agency food hygiene register (2026); Crop Map of England 2024 (RPA); ONS parish and council boundaries May 2026; OS Open Names (Ordnance Survey). Neighbourhood plans from local planning authorities. Unparished areas are whole towns or cities and are coloured as one unit. Open Government Licence.</p>
+    <p><b>Read with care</b>: these are patterns between kinds of place, not causes.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const DIV = ['#8c510a','#c7893d','#ecd3a4','#eeeeea','#a6d9cf','#3f9c8c','#01625a'];
+const GRN = ['#f2f0d8','#dbe6b0','#b5d48a','#86bd66','#56a04a','#2e7f35','#145c24'];
+const PLM = ['#f4ecf3','#e3cbe0','#cfa6cb','#b77fb3','#9a5a98','#7a3b7b','#55225a'];
+const LAY = [
+  {k:'lci', t:'Street character index', d:'Street character index: how characterful and how lively a parish\'s streets are (0 = national average).', r:DIV, lo:'generic, sparse', hi:'characterful, dense', f:v=>v.toFixed(1)},
+  {k:'cs', t:'Character mix', d:'Character mix: how far the street leans to pubs, cafés, restaurants and hotels rather than takeaways, betting shops, supermarkets and petrol stations.', r:DIV, lo:'generic', hi:'character', f:v=>Math.round(v*100)+'%'},
+  {k:'dn', t:'Street density', d:'Street density: how many shops, services and character businesses there are for the number of homes.', r:PLM, lo:'few', hi:'many', f:v=>Math.round(v)},
+  {k:'rr', t:'Shop rent', d:'Shop rent against the typical shop rent in the council area.', r:DIV, lo:'below council median', hi:'above', f:v=>(v>0?'+':'')+Math.round(v)+'%'},
+  {k:'ch', t:'Character change 2017–26', d:'Change in the street character index between 2017 and 2026.', r:DIV, lo:'fell back', hi:'gained', f:v=>(v>0?'+':'')+v.toFixed(1)},
+  {k:'vi', t:'Visitor beds', d:'Holiday lets, caravan and camping sites and hotels for the number of homes.', r:PLM, lo:'few', hi:'many', f:v=>Math.round(v)},
+  {k:'cn', t:'Chain share', d:'Chain share: food businesses (cafés, restaurants, pubs, takeaways, shops, hotels) trading under a chain or franchise name, 2026. Pub-company pubs mostly look independent.', r:DIV.slice().reverse(), b:[.001,.05,.1,.15,.2,.3], lo:'independent', hi:'chains', f:v=>Math.round(v*100)+'%'},
+  {k:'cc', t:'Chain-format change 2017–26', d:'Chain-format change: how far premises usually run by chains (drive-throughs, convenience stores, supermarkets, retail warehouses, petrol stations, betting shops, banks) gained or lost ground between 2017 and 2026, in percentage points. Bank and betting closures count as fewer chain formats.', r:DIV.slice().reverse(), b:[-.03,-.01,-.002,.002,.01,.03], lo:'fewer chain formats', hi:'more', f:v=>(v>0?'+':'')+(v*100).toFixed(v && Math.abs(v)<.01?1:0)+' pt'},
+  {k:'gr', t:'Grass farmland', d:'Grass as a share of farmed land, 2024. The rest is mostly arable.', r:GRN, lo:'arable', hi:'grass', f:v=>Math.round(v*100)+'%'},
+];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CN = {pub:'Pubs & bars', cafe:'Cafés', restaurant:'Restaurants', hotel:'Hotels', shop:'Shops & PO', takeaway:'Takeaways', supermarket:'Supermarkets', betting:'Betting', holiday_let:'Holiday lets', caravan:'Caravan sites', farm_shop:'Farm shops'};
+const GEN = new Set(['takeaway','supermarket','betting']);
+let cur = LAY[0], P = {}, map, layer, breaks = {}, showNP = false, sel = null;
+
+function quant(k) {
+  const v = Object.values(P).map(p => p[k]).filter(x => x != null).sort((a,b) => a-b);
+  const q = i => v[Math.floor(i * (v.length-1) / 7)];
+  return [1,2,3,4,5,6].map(q);
+}
+function color(p) {
+  const v = p && p[cur.k];
+  if (v == null) return null;
+  const b = breaks[cur.k]; let i = 0; while (i < 6 && v > b[i]) i++;
+  return cur.r[i];
+}
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const css = {getPropertyValue: v => col(v)};
+function style(f) {
+  const p = P[f.id], c = color(p), np = showNP && p && p.np;
+  return {fillColor: c || '#000', fillOpacity: c ? .95 : 1,
+          color: np ? css.getPropertyValue('--ink').trim() : (c || '#262626'), weight: np ? 1.3 : (c ? .2 : .4), opacity: np ? 1 : (c ? .6 : 1)};
+}
+function legend() {
+  document.getElementById('def').textContent = cur.d;
+  document.getElementById('legend').innerHTML = cur.r.map(c => `<i style="background:${c}"></i>`).join('');
+  const b = breaks[cur.k];
+  document.getElementById('ticks').innerHTML = '<span></span>' + b.map(x => `<span>${esc(cur.f(x))}</span>`).join('');
+  document.getElementById('ends').innerHTML = `<span>${esc(cur.lo)}</span><span>${esc(cur.hi)}</span>`;
+  document.getElementById('nd').hidden = false;
+}
+function tip(p) {
+  if (!p) return '';
+  const v = p[cur.k];
+  return `<b>${esc(p.n)}</b>${p.l ? ' · ' + esc(p.l) : ''}<br>${esc(cur.t)}: <b>${v == null ? 'no data' : esc(cur.f(v))}</b>` +
+    (p.u != null ? `<br>${p.u} business units` : '') + (p.np ? `<br>Plan: ${esc(p.np.type || '')}` : '');
+}
+function card(p) {
+  const el = document.getElementById('card');
+  if (!p) return;
+  const f = (v, fn) => v == null ? '–' : fn(v);
+  const k = p.k || [], mx = Math.max(1, ...k);
+  el.innerHTML = `<h3>${esc(p.n)}</h3><p class="sub">${esc(p.l || '')}${p.pc ? ' · ' + p.pc.toLocaleString() + ' residential postcodes' : ''}${p.hp ? ' · median house £' + Math.round(p.hp/1000) + 'k' : ''}</p>
+  <div class="kv"><div><b>${f(p.lci, v => v.toFixed(2))}</b>street character index</div><div><b>${f(p.cs, v => Math.round(v*100)+'%')}</b>character mix</div><div><b>${f(p.za, v => '£'+v)}</b>shop rent £/m²${p.rr != null ? ' (' + (p.rr>0?'+':'') + p.rr + '%)' : ''}</div>
+  <div><b>${f(p.dn, v => Math.round(v))}</b>street density</div><div><b>${f(p.gr, v => Math.round(v*100)+'%')}</b>farmland grass</div><div><b>${f(p.fh, v => Math.round(v).toLocaleString())}</b>ha farmed</div>
+  <div><b>${f(p.cn, v => Math.round(v*100)+'%')}</b>chain share${p.nf ? ' (' + p.nc + ' of ' + p.nf + ' food)' : ''}</div>
+  <div><b>${f(p.ch, v => (v>0?'+':'')+v.toFixed(2))}</b>character change 2017–26</div><div><b>${f(p.cc, v => (v>0?'+':'')+(v*100).toFixed(1)+' pt')}</b>chain formats 2017–26${p.cf != null ? ' (now ' + Math.round(p.cf*100) + '%)' : ''}</div></div>
+  <div class="bars">${(window.COUNTS || []).map((c, i) => `<span>${CN[c]}</span><i style="width:${100*(k[i]||0)/mx}%;background:${GEN.has(c) ? '#d8a35d' : '#3fb8a5'}"></i><span class="v">${k[i]||0}</span>`).join('')}</div>
+  ${p.np ? `<div class="np"><b>${esc(p.np.name)}</b><br>${esc(p.np.type || 'untyped')} · ${esc(p.np.stage || '')} · character focus ${p.np.char ?? '–'}<br>${p.np.pol && p.np.pol.length ? 'Formal policies: ' + p.np.pol.map(esc).join(', ') : 'No formal character or commerce policies'}</div>` : '<div class="np">No neighbourhood plan found for this parish.</div>'}`;
+}
+function tabs() {
+  document.getElementById('tabs').innerHTML = LAY.map((l, i) => `<button data-i="${i}" aria-pressed="${l === cur}">${esc(l.t)}</button>`).join('');
+}
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cur = LAY[+b.dataset.i]; tabs(); legend(); if (layer) layer.setStyle(style);
+  try { history.replaceState(null, '', '#' + cur.k); } catch (_) {}
+});
+document.getElementById('npbtn').addEventListener('click', e => {
+  showNP = !showNP; e.currentTarget.setAttribute('aria-pressed', showNP); if (layer) layer.setStyle(style);
+});
+const h = location.hash.slice(1); cur = LAY.find(l => l.k === h) || LAY[0];
+tabs();
+
+fetch('map_data.json').then(r => r.json()).then(d => {
+  window.COUNTS = d.counts;
+  d.parishes.forEach(p => P[p.c] = p);
+  LAY.forEach(l => breaks[l.k] = l.b || quant(l.k));
+  legend();
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true}).setView([52.8, -1.6], 6.5);
+  map.attributionControl.addAttribution('VOA, RPA CROME, ONS (OGL)');
+  const byName = {};
+  layer = L.geoJSON(d.geo, {style, onEachFeature: (f, ly) => {
+    const p = P[f.id]; byName[(p?.n || '') + (p?.l ? ' (' + p.l + ')' : '')] = ly;
+    ly.bindTooltip(() => tip(P[f.id]), {sticky: true});
+    ly.on('click', () => { card(P[f.id]); if (sel) sel.setStyle(style(sel.feature)); sel = ly; ly.setStyle({weight: 3, color: '#e8401c', opacity: 1}); ly.bringToFront(); });
+  }}).addTo(map);
+  // council boundaries (lines only, above the parishes) and city / town names, denser as you zoom in
+  map.createPane('lad'); map.getPane('lad').style.zIndex = 420; map.getPane('lad').style.pointerEvents = 'none';
+  map.createPane('labels'); map.getPane('labels').style.zIndex = 620; map.getPane('labels').style.pointerEvents = 'none';
+  const inkc = css.getPropertyValue('--ink').trim() || '#111';
+  L.polyline(d.lad.map(r => r.map(([x, y]) => [y, x])), {pane: 'lad', color: inkc, weight: .9, opacity: .55, interactive: false}).addTo(map);
+  // labels: by rank (cities, large towns, towns), each only from its zoom, and dropped where it would collide
+  const MINZ = [6, 7.5, 9.5], FS = [15, 13, 12];
+  const labs = d.places.map(([n, lat, lon, k]) => ({n, k, ll: L.latLng(lat, lon), m: L.marker([lat, lon], {pane: 'labels', interactive: false, keyboard: false,
+    icon: L.divIcon({className: 'lab r' + k, html: '<span>' + esc(n) + '</span>', iconSize: [0, 0]})})}));
+  const relabel = () => {
+    const z = map.getZoom(), bb = map.getPixelBounds().pad(.1), boxes = [];
+    labs.forEach(o => {
+      let show = z >= MINZ[o.k];
+      if (show) {
+        const pt = map.project(o.ll, z), w = o.n.length * FS[o.k] * .3 + 4, h = FS[o.k] * .6 + 2;
+        const b = [pt.x - w, pt.y - h, pt.x + w, pt.y + h];
+        show = bb.contains(pt) && !boxes.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+        if (show) boxes.push(b);
+      }
+      if (show && !map.hasLayer(o.m)) o.m.addTo(map); else if (!show && map.hasLayer(o.m)) o.m.remove();
+    });
+  };
+  map.on('zoomend moveend', relabel); relabel();
+  document.getElementById('loading').hidden = true; document.getElementById('loading').style.display = 'none';
+  document.getElementById('names').innerHTML = Object.keys(byName).filter(n => P && n).sort().map(n => `<option value="${esc(n)}">`).join('');
+  document.getElementById('q').addEventListener('change', e => {
+    const ly = byName[e.target.value]; if (!ly) return;
+    map.fitBounds(ly.getBounds(), {maxZoom: 12}); ly.fire('click');
+  });
+}).catch(() => { document.getElementById('loading').textContent = 'Map data failed to load.'; });
+}
+</script>
+
+</body>
+</html>

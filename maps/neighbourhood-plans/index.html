@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>Neighbourhood plans ranked</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research map shown to colleagues
+   IDEA an annual-report spread: map of England as the main plate, the finding as its headline, a side column of figures
+   PICTURE 1,519 plans as dots on England, coloured by their 0–1 index on the chosen axis
+   COLOUR white ground, black ink, a yellow→deep blue ramp for scores, vermilion for the one accent
+   TYPE Sofia Sans Condensed 800 for headline and figures, Instrument Sans for text
+   LAYOUT laptop: map 60% left, column right (index switch, what it means, top plans); phone: title, map, column */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;--lad:#3a403c;--surface:var(--bg);--ink-2:var(--mut);--muted:var(--mut);--f-body:'Instrument Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,50px)/1.03 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch}
+.lede{margin:0 0 18px;color:var(--mut);max-width:78ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+#map{height:min(78vh,760px);min-height:440px;background:var(--bg);border-top:4px solid var(--ink)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tabs button{font-size:14px}
+.ty{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.ty i{width:14px;height:14px;border-radius:50%;margin-top:4px}
+.ty b{font-size:16px}
+.ty p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.ty .sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;font-size:12px;color:var(--mut)}
+.ty .sc span i{display:block;height:6px;background:var(--ink);border-radius:0;width:auto;margin:2px 0 0}
+@media(max-width:420px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tabs button{font:600 15px 'Instrument Sans',sans-serif;padding:10px 4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.def{margin:12px 0 4px;font-size:15px}
+.legend{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:10px 0 0}
+.ramp{display:flex;flex:1}
+.ramp i{flex:1;height:12px}
+h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:24px 0 6px}
+.note{font-size:14px;color:var(--mut);margin:0 0 8px}
+ol.top{margin:0;padding-left:22px;font-size:15px}
+ol.top li{padding:3px 0}
+ol.top a{color:var(--ink)}
+ol.top small{color:var(--mut)}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:14px;min-height:44px}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:110ch}
+.foot p{margin:0 0 8px}
+.tip b{font-weight:600}
+.tip .bars{display:grid;grid-template-columns:auto 90px auto;gap:2px 6px;align-items:center;margin-top:4px;font-size:12px}
+.tip .bars i{display:block;height:7px;background:var(--ink)}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.leaflet-tooltip{white-space:normal;width:230px;font:13px/1.4 'Instrument Sans',sans-serif}
+.leaflet-control-zoom a{display:block;width:34px;height:34px;line-height:32px;text-align:center;background:var(--bg);color:var(--ink);border:1px solid var(--ink);text-decoration:none;font-size:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#map{height:62vh;min-height:360px}}
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+  <h1>Bigger places write more ambitious neighbourhood plans</h1>
+  <p class="lede" id="lede"></p>
+  <div class="grid">
+    <div id="map" role="img" aria-label="Map of England with one dot per neighbourhood plan"></div>
+    <div class="side">
+      <div class="tabs" id="tabs"></div>
+      <p class="def" id="def"></p>
+      <div id="legendrow"><div class="legend"><span>0</span><div class="ramp" id="ramp"></div><span>1</span></div>
+      <p class="note">Index 0–1: 0 lowest, 1 highest among all 1,764 plans.</p></div>
+      <div id="types"></div>
+      <h2 id="th"></h2>
+      <ol class="top" id="top"></ol>
+      <input id="q" type="search" placeholder="Find a plan or council" aria-label="Find a plan or council">
+      <ol class="top" id="found"></ol>
+    </div>
+  </div>
+  <div class="foot">
+    <p><b>About the indices.</b> The openness, ambition, standards and innovation indices are derived from the neighbourhood plans themselves (1,764 made, referendum, submission and some draft plans from council websites), using text processing. Each index runs from 0 to 1 across all plans; small differences between plans are not meaningful.</p>
+    <p><b>Coverage.</b> 213 plans could not be placed on a parish and are not mapped. Plans that councils do not publish for download are missing. Boundaries © ONS, OGL.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const AX = [
+  {k:'o', key:'openness', name:'Openness', full:'Openness index', def:'How much development the plan itself provides for: its own housing sites and numbers, employment land, settlement boundaries, as against restrictions.'},
+  {k:'s', key:'standards', name:'Standards', full:'Standards index', def:'Environmental and design requirements placed on development: energy, water efficiency, drainage, biodiversity, design codes, trees, EV charging.'},
+  {k:'i', key:'innovation', name:'Innovation', full:'Innovation index', def:'Concrete commitments enabling new solutions: community energy, heat networks, nature recovery, natural flood management, community-led housing, digital.'},
+  {k:'p', key:'proposition', name:'Ambition', full:'Ambition index', def:'Whether the plan proposes things the community will make happen (projects, sites, spending priorities) or mainly protects what exists.'},
+  {k:'t', key:'type', name:'Type', full:'Plan type', def:'Four types of plan, from their profile on the four indices. The types are tendencies, not sharp groups: many plans sit between two types.'}
+];
+const SC = AX.slice(0, 4);
+const TYPES = {
+  1: {name:'Light-touch', c:'#e0b83a', d:'Short plans that do little on any axis: a few small sites, design and character rules, protection of green spaces. The smallest, most rural parishes.'},
+  2: {name:'Green guardians', c:'#3fb37a', d:'High environmental standards and innovative commitments (energy, nature recovery, drainage), but little new development and a protective stance. The most local green spaces per plan after type 4.'},
+  3: {name:'Growth planners', c:'#ff6a45', d:'Open to development and ambitious (own housing sites, projects, spending priorities) but with ordinary environmental requirements. Larger villages and small towns.'},
+  4: {name:'Ambitious all-rounders', c:'#5b8de0', d:'High on all four: allocate the most homes themselves, set strong standards, commit to new solutions and propose projects. The largest places and the longest plans.'}
+};
+const RAMP = ['#5b4a9e','#3f6fc0','#2f8f9c','#4fb98a','#a9d86e','#f4e3a1'];
+const col = v => RAMP[Math.min(RAMP.length - 1, Math.floor(v * RAMP.length))];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ax = AX[3], data, map, layer;
+try { const h = location.hash.slice(1); const f = AX.find(a => a.key === h); if (f) ax = f; } catch (e) {}
+document.getElementById('ramp').innerHTML = RAMP.map(c => `<i style="background:${c}"></i>`).join('');
+
+function tip(p) {
+  return `<div class="tip"><b>${esc(p.n)}</b><br><span style="color:var(--mut)">${esc(p.a)}</span>${p.t ? `<br><span style="color:${TYPES[p.t].c};font-weight:600">${TYPES[p.t].name}</span>` : ''}<div class="bars">${SC.map(a =>
+    `<span>${a.name}</span><i style="width:${Math.max(2, p[a.k] * 90)}px;background:${col(p[a.k])}"></i><span>${p[a.k].toFixed(2)}</span>`).join('')}</div></div>`;
+}
+
+function draw() {
+  if (layer) layer.remove();
+  const pts = data.points.slice().sort((a, b) => (a.id < b.id ? -1 : 1));   // fixed order, so high scores are not drawn on top
+  const r = L.canvas({padding: .3});
+  layer = L.layerGroup(pts.map(p => L.circleMarker([p.y, p.x], {renderer: r, radius: 4.5, weight: .6, color: 'rgba(0,0,0,.35)', fillColor: ax.k === 't' ? (TYPES[p.t] || {c:'#999'}).c : col(p[ax.k]), fillOpacity: .95})
+    .bindTooltip(tip(p), {sticky: true}).on('click', () => { if (p.u) window.open(p.u, '_blank', 'noopener'); }))).addTo(map);
+}
+
+function sideType() {
+  const prof = Object.fromEntries((data.types || []).map(t => [t.type, t]));
+  document.getElementById('legendrow').hidden = true;
+  document.getElementById('th').textContent = 'The four types';
+  document.getElementById('top').innerHTML = '';
+  document.getElementById('types').innerHTML = [1, 2, 3, 4].map(k => {
+    const t = TYPES[k], p = prof[k] || {};
+    return `<div class="ty"><i style="background:${t.c}"></i><div><b>${t.name}</b> <small style="color:var(--mut)">${(p.plans || 0).toLocaleString()} plans · ${Math.round(100 * (p.with_own_sites || 0))}% allocate own sites (median ${p.median_own_dwellings ?? '–'} homes) · ${p.mean_local_green_spaces ?? '–'} local green spaces · median ${p.median_postcodes ?? '–'} postcodes</small><p>${t.d}</p><div class="sc">${SC.map(a => `<span>${a.name} ${(p['mean_' + a.key] ?? 0).toFixed(2)}<i style="width:${100 * (p['mean_' + a.key] || 0)}%"></i></span>`).join('')}</div></div></div>`;
+  }).join('') + `<p class="note" style="margin-top:10px">Bars show each type's average index (0–1).</p>`;
+}
+
+function side() {
+  document.getElementById('tabs').innerHTML = AX.map(a => `<button data-k="${a.key}" aria-pressed="${a === ax}">${a.name}</button>`).join('');
+  document.getElementById('def').innerHTML = `<b>${ax.full}.</b> ${esc(ax.def)}`;
+  if (ax.k === 't') { sideType(); find(); return; }
+  document.getElementById('legendrow').hidden = false;
+  document.getElementById('types').innerHTML = '';
+  document.getElementById('th').textContent = `Highest on ${ax.name.toLowerCase()}`;
+  const top = data.points.slice().sort((a, b) => b[ax.k] - a[ax.k]).slice(0, 10);
+  document.getElementById('top').innerHTML = top.map(p => `<li><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.n)}</a> <small>${esc(p.a)} · ${p[ax.k].toFixed(3)}</small></li>`).join('');
+  find();
+}
+
+function find() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const el = document.getElementById('found');
+  if (q.length < 2) { el.innerHTML = ''; return; }
+  const hits = data.points.filter(p => (p.n + ' ' + p.a).toLowerCase().includes(q)).slice(0, 8);
+  el.innerHTML = hits.length ? hits.map(p => `<li><a href="#" data-go="${esc(p.id)}">${esc(p.n)}</a> <small>${esc(p.a)} · ${ax.k === 't' ? (TYPES[p.t] || {}).name || '' : ax.name + ' ' + p[ax.k].toFixed(2)}</small></li>`).join('') : '<li><small>No plan of that name on the map.</small></li>';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (b) { ax = AX.find(a => a.key === b.dataset.k); try { history.replaceState(null, '', '#' + ax.key); } catch (err) {} side(); draw(); }
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); const p = data.points.find(x => x.id === g.dataset.go); if (p) { map.setView([p.y, p.x], 11); L.popup().setLatLng([p.y, p.x]).setContent(tip(p)).openOn(map); } }
+});
+document.getElementById('q').addEventListener('input', find);
+
+fetch('map_data.json').then(r => r.json()).then(d => {
+  data = d;
+  document.getElementById('lede').textContent = `${d.summary.plans.toLocaleString()} neighbourhood plans, each with four indices: openness to development, ambition, environmental standards and innovation; ${d.summary.mapped.toLocaleString()} placed on their parish. Larger parishes write plans that are more ambitious, more open to development and more innovative. Hover over a dot for its indices, click it to open the plan.`;
+  map = L.map('map', {zoomSnap: .5, attributionControl: true}).setView([52.7, -1.6], 6.5);
+  map.attributionControl.addAttribution('Boundaries © ONS, OGL');
+  L.geoJSON(d.lads, {style: {color: getComputedStyle(document.documentElement).getPropertyValue('--lad').trim() || '#ccc', weight: .7, fill: false}, interactive: false}).addTo(map);
+  side(); draw();
+}).catch(err => { document.getElementById('lede').textContent = 'The map data could not be loaded.'; });
+}
+</script>
+
+</body>
+</html>

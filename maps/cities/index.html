@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>City Character Catalogue</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research catalogue, read like a newspaper data page
+   IDEA a specimen sheet: every city drawn the same way, side by side, neighbourhoods as dots
+   PICTURE the grid of 44 city dot-maps, coloured by the chosen measure; one cross-city scatter above
+   COLOUR black ground (same as the character map), light ink, teal for gains/character, orange-red for losses/chains
+   TYPE Instrument Serif display + Instrument Sans text
+   LAYOUT title + findings left, scatter right on laptop; controls bar; card grid; stacked on phone */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--gain:#3fc1b0;--mid:#4a4f4d}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+h1{font:400 clamp(34px,5vw,52px)/1.05 'Instrument Serif',Georgia,serif;letter-spacing:-.02em;margin:0 0 12px}
+h2{font:400 30px/1.1 'Instrument Serif',Georgia,serif;margin:40px 0 10px;letter-spacing:-.01em}
+.lede{color:var(--mut);max-width:70ch;margin:0 0 16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;border-top:4px solid var(--ink);padding-top:18px}
+.top>*{min-width:0}
+.find{margin:0;padding:0;list-style:none}
+.find li{border-top:1px solid var(--rule);padding:10px 0}
+.find b{font-weight:700}
+.big{font:400 34px/1 'Instrument Serif',serif;display:block;margin-bottom:2px}
+.scat{width:100%;height:auto;display:block}
+.scat text{fill:var(--mut);font:12px 'Instrument Sans',sans-serif}
+.scat .lab{fill:var(--ink);font-size:11.5px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:4px solid var(--ink);margin-top:32px;padding:12px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.ctl .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl span.l{color:var(--mut);font-size:14px;margin-right:4px}
+button{font:600 14px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.key{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.key i{display:inline-block;width:22px;height:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 16px;margin-top:8px}
+.card{border-top:1px solid var(--ink);padding-top:8px;min-width:0}
+.card.london{grid-column:1/-1}
+.card h3{font:600 17px/1.2 'Instrument Sans',sans-serif;margin:0;display:flex;justify-content:space-between;gap:8px}
+.card h3 small{color:var(--mut);font-weight:400;font-size:13px}
+.pl{fill:#fff;font-family:'Instrument Sans',sans-serif;font-weight:600;paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}.pl.main{font-weight:700}
+.card svg{display:block;width:100%;height:auto;background:var(--soft);margin:6px 0}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;font-size:13px;color:var(--mut)}
+.st b{display:block;color:var(--ink);font-size:15px}
+.card.london .st{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tip{position:fixed;pointer-events:none;background:rgba(205,210,214,.93);color:#0b2559;border:1px solid #0b2559;padding:5px 8px;font-size:13px;z-index:20;max-width:240px}
+.notes{columns:2 360px;column-gap:32px;color:var(--ink)}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.notes b{color:var(--ink)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;min-width:560px;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600}
+.pos{color:var(--gain)}.neg{color:var(--acc)}
+@media (max-width:760px){.top{grid-template-columns:1fr}.card.london .st{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+<h1>Character follows graduates, but the gains stay in London</h1>
+<p class="lede">The 44 largest English built-up areas, each drawn as its neighbourhoods (about 8,000 residents each) inside the city edge and scored on the street character index. Inside every city, the graduate neighbourhoods have the cafés, restaurants and pubs, and fewer chain formats. But between 2017 and 2026, gentrifying neighbourhoods gained character only in London, and only a little.</p>
+
+<div class="top">
+  <ul class="find" id="find"></ul>
+  <div>
+    <svg class="scat" id="scat" viewBox="0 0 560 400" role="img" aria-label="Cities: graduate share against character share"></svg>
+    <p class="lede" style="font-size:13px;margin-top:4px">Each dot is a city: share of residents with a degree (census 2021) against its character mix (2026). Dot size = neighbourhoods; colour = change in the street character index 2017–26.</p>
+  </div>
+</div>
+
+<div class="ctl" id="ctl">
+  <div class="grp" id="lay"><span class="l">Colour by</span></div>
+  <div class="grp" id="srt"><span class="l">Sort</span></div>
+  <div class="key" id="key"></div>
+</div>
+<div class="grid" id="grid"></div>
+
+<h2>What the numbers say</h2>
+<div class="notes" id="notes">
+<p><b>Levels: the gentrified look is real everywhere.</b> In every city, neighbourhoods with more graduates have a stronger character mix and fewer chain formats. In London dearer neighbourhoods also have more character; elsewhere the dearest neighbourhoods have a good mix but far fewer shops per household, so they score lower on the street character index overall.</p>
+<p><b>Change 2017–26: London only, and small.</b> In London, neighbourhoods where the graduate share rose most gained slightly more character. Outside London it runs the other way: neighbourhoods with fast price growth and rising graduate shares lost some character and gained chain formats. Taken city by city, none of the other cities shows gentrifying neighbourhoods clearly gaining character.</p>
+<p><b>What moves with gentrification outside London</b> is mostly what closes and what doesn't: pubs close faster, banks and convenience stores hold on. The cafés-and-restaurants story is not visible at this scale.</p>
+<p><b>Across cities</b>: cities where the graduate share grew more have more character today, and cities with faster house-price growth have fewer chain food businesses. So buoyant cities look different, but their gentrifying neighbourhoods are not where the gains happen.</p>
+<p><b>Hackney's ring</b>: Waltham Forest, Tower Hamlets, Southwark, Lewisham and Hackney lead the London gains, but Tower Hamlets' neighbourhoods were not the fastest gentrifiers. The London story looks more like a city-wide shift outwards than a neighbourhood-by-neighbourhood one.</p>
+<p><b>Three kinds of change.</b> The <i>organic change index</i> picks out neighbourhoods where graduates arrived and prices outran their surroundings; the <i>rising tide index</i> picks out neighbourhoods lifted by prices rising all around them; the <i>new-build index</i> shows how much of a neighbourhood is newly built. Organic-change neighbourhoods have <i>less</i> character today, slightly more chains, fewer new-wave venues, and gained no character since 2017. Rising-tide neighbourhoods do worse still: fewer new-wave venues, less character, fewer new character businesses. The surprise is new-build: in London, neighbourhoods with much new building gained character 2017–26, and among neighbourhoods that were cheap in 2015 they have more new-wave venues. New ground-floor cafés come with the flats.</p>
+<p><b>Read with care.</b> These are patterns between neighbourhoods, not causes. Price growth outside London is highest in cheap areas catching up, which is not the same thing as gentrification. Cities are 2024 built-up areas, so Salford is not Manchester and Kingswood is not Bristol. Before 2017 the gentrifying neighbourhoods were, if anything, slightly losing character, so the London gains are not a continuation of an earlier trend.</p>
+<p><b>About the indices.</b> The street character index, character mix, chain share, new-wave food index, gentrification index, organic change, rising tide and new-build indices are derived from open official data such as the business rates lists, the food hygiene register, the census, house prices and postcode records, using data processing. Sources: Valuation Office Agency, Food Standards Agency, Census 2011 and 2021, ONS house prices and boundaries, English Indices of Deprivation, Companies House, ONS Postcode Directory, OS Open Names. Open Government Licence.</p>
+</div>
+
+<h2>All cities</h2>
+<div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAY = [
+  {k: 2, t: 'Street character index 2026', d: 'seq', lo: -1.5, hi: 1.5, f: v => v.toFixed(2)},
+  {k: 3, t: 'Change 2017–26', d: 'div', lo: -.4, hi: .4, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 4, t: 'Chain share (food)', d: 'rev', lo: .05, hi: .35, f: v => Math.round(v * 100) + '%'},
+  {k: 5, t: 'Gentrification index', d: 'div', lo: -1.2, hi: 1.2, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 7, t: 'Graduates 2021', d: 'seq', lo: .15, hi: .65, f: v => Math.round(v * 100) + '%'},
+  {k: 12, t: 'New-wave food index', d: 'seq', lo: 0, hi: .45, f: v => Math.round(v * 100) + '%'},
+  {k: 9, t: 'Organic change index', d: 'div', lo: -1, hi: 1, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 10, t: 'Rising tide index', d: 'div', lo: -1.6, hi: 1.6, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 11, t: 'New-build index', d: 'seq', lo: 0, hi: .25, f: v => Math.round(v * 100) + '%'},
+];
+const SORTS = [['size', 'Size', c => -c.msoas], ['lci', 'Character', c => -(c.lci_26 ?? -9)], ['ch', 'Change', c => -(c.lci_ch ?? -9)],
+  ['chain', 'Fewest chains', c => (c.chain ?? 9)], ['deg', 'Graduates', c => -(c.deg21 ?? 0)]];
+let lay = LAY[1], sortK = 'size', D;
+
+function mix(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
+const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], dark: [32, 36, 34], bright: [230, 240, 120]};
+function col(v, L) {
+  if (v == null) return '#1c1e1d';
+  let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
+  if (L.d === 'rev') t = 1 - t;
+  if (L.d === 'seq') return 'rgb(' + mix(C.dark, C.bright, t) + ')';
+  return 'rgb(' + (t < .5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, (t - .5) * 2)) + ')';
+}
+function keyHtml(L) {
+  const n = 7, st = [];
+  for (let i = 0; i < n; i++) st.push(`<i style="background:${col(L.lo + (L.hi - L.lo) * i / (n - 1), L)}"></i>`);
+  const lbl = L.d === 'rev' ? [L.f(L.hi), L.f(L.lo)] : [L.f(L.lo), L.f(L.hi)];
+  return `<span>${lbl[0]}</span><span style="display:flex">${st.join('')}</span><span>${lbl[1]}</span><span style="margin-left:6px">dark grey = no data · white line = city edge · white dots = main places</span>`;
+}
+function proj(c, W, H, pad) {
+  const all = c.out.flat();
+  const lat0 = all.reduce((a, p) => a + p[1], 0) / all.length, kx = Math.cos(lat0 * Math.PI / 180);
+  const xs = all.map(p => p[0] * kx), ys = all.map(p => -p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-3), (H - 2 * pad) / Math.max(y1 - y0, 1e-3));
+  const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  return (lon, lat) => [ox + (lon * kx - x0) * s, oy + (-lat - y0) * s];
+}
+function path(rings, f) {
+  return rings.map(r => 'M' + r.map(p => f(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('');
+}
+function fmt(v, f) { return v == null ? '–' : f(v); }
+const sg = v => (v > 0 ? '+' : '') + v.toFixed(2);
+function card(c) {
+  const lon = c.name === 'London', W = lon ? 900 : 300, H = lon ? 420 : 220;
+  const f = proj(c, W, H, 14);
+  const fs = lon ? 12 : 10.5;
+  const shp = c.shp.map((r, i) => `<path d="${path(r, f)}" fill="${col(c.pts[i][lay.k], lay)}" stroke="#000" stroke-width=".4" data-c="${esc(c.name)}" data-i="${i}"/>`).join('');
+  const out = `<path d="${path(c.out, f)}" fill="none" stroke="#ededed" stroke-width="${lon ? 1.6 : 1.3}" stroke-linejoin="round" pointer-events="none"/>`;
+  const SHORT = {'Barking and Dagenham': 'Barking', 'Hammersmith and Fulham': 'Hammersmith', 'Kensington and Chelsea': 'Kensington', 'Kingston upon Thames': 'Kingston', 'Richmond upon Thames': 'Richmond', 'Newcastle upon Tyne': 'Newcastle'};
+  const labs = c.lab.map(([n0, la, lo, main]) => { const n = SHORT[n0] || n0; const [x, y] = f(lo, la), right = x < W * .72;
+    return `<g pointer-events="none"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${main ? 3.2 : 2.2}" fill="#fff" stroke="#000" stroke-width="1"/><text x="${(x + (right ? 5 : -5)).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}" class="pl${main ? ' main' : ''}" style="font-size:${main ? fs + 1.5 : fs}px">${esc(n)}</text></g>`; }).join('');
+  const dots = shp + out + labs;
+  const st = [['street character', fmt(c.lci_26, v => v.toFixed(2))], ['change 17–26', fmt(c.lci_ch, sg)], ['food chains', fmt(c.chain, v => Math.round(v * 100) + '%')],
+    ['graduates', fmt(c.deg21, v => Math.round(v * 100) + '%')], ['house prices 15–25', fmt(c.price_g, v => '+' + Math.round((Math.exp(v) - 1) * 100) + '%')],
+    ['graduate gain 11–21', fmt(c.deg_ch, v => '+' + (v * 100).toFixed(1) + ' pt')]];
+  return `<div class="card${lon ? ' london' : ''}"><h3>${esc(c.name)}<small>${c.msoas} neighbourhoods</small></h3>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.name)} neighbourhoods">${dots}</svg>
+    <div class="st">${st.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('')}</div></div>`;
+}
+function render() {
+  const cs = [...D.cities].sort((a, b) => SORTS.find(s => s[0] === sortK)[2](a) - SORTS.find(s => s[0] === sortK)[2](b));
+  const lon = cs.find(c => c.name === 'London');
+  document.getElementById('grid').innerHTML = [lon, ...cs.filter(c => c !== lon)].map(card).join('');
+  document.getElementById('key').innerHTML = keyHtml(lay);
+  document.querySelectorAll('#lay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k == lay.k));
+  document.querySelectorAll('#srt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sortK));
+}
+function scatter() {
+  const s = document.getElementById('scat'), cs = D.cities.filter(c => c.deg21 != null && c.cs_26 != null);
+  const W = 560, H = 400, m = {l: 44, r: 14, t: 12, b: 38};
+  const x0 = .2, x1 = .5, y0 = .45, y1 = .95;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  let g = '';
+  for (let v = .2; v <= .501; v += .05) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#2c302e"/><text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
+  for (let v = .5; v <= .951; v += .1) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c302e"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  g += `<text x="${W - m.r}" y="${H - 6}" text-anchor="end">graduates, 2021 →</text><text x="${m.l}" y="${m.t + 4}" dx="6" dy="8">↑ character mix 2026</text>`;
+  const show = new Set(['London', 'Brighton and Hove', 'Oxford', 'Bristol', 'Manchester', 'Luton', 'Colchester', 'Blackpool', 'Bradford', 'Stoke-on-Trent', 'Newcastle upon Tyne', 'Derby', 'Cheltenham', 'Birmingham', 'Bournemouth', 'Milton Keynes', 'Reading']);
+  cs.forEach(c => {
+    const r = Math.max(4, Math.sqrt(c.msoas) * 1.1);
+    g += `<circle cx="${X(c.deg21)}" cy="${Y(c.cs_26)}" r="${Math.min(r, 22)}" fill="${col(c.lci_ch, LAY[1])}" fill-opacity=".85" stroke="#000"><title>${esc(c.name)}</title></circle>`;
+    if (show.has(c.name)) g += `<text class="lab" x="${X(c.deg21) + Math.min(r, 22) + 3}" y="${Y(c.cs_26) + 4}">${esc(c.name)}</text>`;
+  });
+  s.innerHTML = g;
+}
+function findings() {
+  const F = [
+    ['Graduates', `<b>Graduate neighbourhoods have more character</b> in every city: more cafés, restaurants and pubs, fewer chain formats.`],
+    ['London', `<b>Only in London did gentrifying neighbourhoods gain character</b> between 2017 and 2026, and only a little.`],
+    ['Chains', `<b>Elsewhere, gentrifying neighbourhoods gained chain formats</b>, not character: pubs closed faster, banks and convenience stores held on.`],
+    ['New-build', `<b>In London, new building brought character</b>: new ground-floor cafés come with the flats.`],
+  ];
+  document.getElementById('find').innerHTML = F.map(([n, t]) => `<li><span class="big">${n}</span>${t}</li>`).join('');
+}
+function table() {
+  const cs = [...D.cities].sort((a, b) => b.msoas - a.msoas);
+  const cl = v => v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  document.getElementById('tbl').innerHTML = `<thead><tr><th>City</th><th>Neighbourhoods</th><th>Street character</th><th>Change 17–26</th><th>Character mix</th><th>Food chains</th><th>Graduates</th><th>Graduate gain 11–21</th><th>Prices 15–25</th></tr></thead><tbody>` +
+    cs.map(c => `<tr><td>${esc(c.name)}</td><td>${c.msoas}</td><td>${fmt(c.lci_26, v => v.toFixed(2))}</td><td class="${cl(c.lci_ch)}">${fmt(c.lci_ch, sg)}</td><td>${fmt(c.cs_26, v => Math.round(v * 100) + '%')}</td><td>${fmt(c.chain, v => Math.round(v * 100) + '%')}</td><td>${fmt(c.deg21, v => Math.round(v * 100) + '%')}</td><td>${fmt(c.deg_ch, v => '+' + (v * 100).toFixed(1) + ' pt')}</td><td>${fmt(c.price_g, v => '+' + Math.round((Math.exp(v) - 1) * 100) + '%')}</td></tr>`).join('') + '</tbody>';
+}
+function tipOn() {
+  const tip = document.getElementById('tip');
+  document.getElementById('grid').addEventListener('mousemove', e => {
+    const t = e.target;
+    if (t.tagName !== 'path' || t.dataset.i == null) { tip.hidden = true; return; }
+    const c = D.cities.find(q => q.name === t.dataset.c), p = c.pts[+t.dataset.i];
+    tip.innerHTML = `<b>${esc(c.name)}${p[8] ? ' · ' + esc(p[8]) : ''}</b><br>${LAY.map(L => `${L.t}: ${p[L.k] == null ? '–' : L.f(p[L.k])}`).join('<br>')}`;
+    tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 250) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  });
+  document.getElementById('grid').addEventListener('mouseleave', () => tip.hidden = true);
+}
+fetch('city_data.json').then(r => r.json()).then(d => {
+  D = d;
+  document.getElementById('lay').insertAdjacentHTML('beforeend', LAY.map(L => `<button data-k="${L.k}">${L.t}</button>`).join(''));
+  document.getElementById('srt').insertAdjacentHTML('beforeend', SORTS.map(s => `<button data-k="${s[0]}">${s[1]}</button>`).join(''));
+  document.getElementById('lay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lay = LAY.find(L => L.k == b.dataset.k); render(); } });
+  document.getElementById('srt').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sortK = b.dataset.k; render(); } });
+  findings(); scatter(); render(); table(); tipOn();
+}).catch(() => { document.getElementById('grid').textContent = 'Could not load city_data.json.'; });
+</script>
+
+</body>
+</html>

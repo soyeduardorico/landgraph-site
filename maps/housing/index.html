@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>Where England plans its homes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research map, same family as the character, London high-street and Geograph maps
+   IDEA a planning register laid on the map: every bubble opens onto the source list it was read from
+   PICTURE England's councils on black (shaded by whether their draft plan was read), Wales and Scotland outlined for bearings, homes as bubbles per parish, one colour per source
+   COLOUR black ground, light ink; blue draft plans, green adopted plans, purple permissions, ochre brownfield; orange-red accent for the selection
+   TYPE Sofia Sans Condensed display + figures, Instrument Sans text
+   LAYOUT map left (3/5), layers + key + selected-parish card + list right on laptop; title, figures, map, column on phone */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;
+  --lad-read:#2e3732;--lad-line:#5a625d;--lad-unread:#141716;--lad-none:#000;--ctry:#8a908c;
+  --dot:#5bb3d3;--ad:#6cc48a;--pp:#b590e0;--bf:#e3b04b;--emp:#e0954f}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+h1{font:800 clamp(32px,4.2vw,48px)/1.04 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:26ch}
+.lede{margin:0 0 14px;color:var(--mut);max-width:84ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 18px;border-top:1px solid var(--rule);padding-top:10px}
+.stats div{font-size:13px;color:var(--mut);line-height:1.3}
+.stats b{display:block;font:800 26px/1.05 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{position:relative;border-top:4px solid var(--ink)}
+#map{height:min(82vh,860px);min-height:460px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:22px 0 6px}
+.side h2:first-child{margin-top:0}
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.layers button{display:flex;align-items:center;gap:8px;font:600 14px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15;text-align:left}
+.layers button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.layers i{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--bg)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:10px;color:var(--mut)}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+.key{display:grid;gap:5px;font-size:13px;color:var(--mut);margin-top:10px}
+.key div{display:flex;align-items:center;gap:8px}
+.key .sw{width:22px;height:12px;flex:none;outline:1px solid var(--lad-line)}
+.circles{display:flex;align-items:flex-end;gap:12px;margin:4px 0 2px}
+.circles div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.circles i{display:block;border-radius:50%;border:1px solid var(--ink);background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.card{background:var(--soft);padding:14px 16px;margin-top:16px;border:2px solid transparent}
+.card.sel{border-color:var(--acc)}
+.row.sel{box-shadow:inset 3px 0 0 var(--acc);background:var(--soft)}
+.card h3{font:800 24px/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-bottom:10px}
+.kv div{font-size:13px;color:var(--mut);line-height:1.25}
+.kv b{display:block;font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.src{border-top:1px solid var(--rule);padding:8px 0 2px;font-size:14px}
+.src b{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:2px}
+.src a,.src span{display:block}
+.sites{max-height:440px;overflow:auto;border-top:1px solid var(--rule);margin-top:8px}
+.site{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.site .h{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;white-space:nowrap}
+.site .m{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.site q{grid-column:1/-1;font-size:12px;color:var(--mut);quotes:"“" "”"}
+.ref{display:inline-block;font:600 11px/1.5 'Instrument Sans',sans-serif;padding:0 5px;border:1px solid var(--mut);color:var(--ink);margin-right:5px;vertical-align:1px}
+.chip{display:inline-block;font-size:11px;padding:0 5px;border:1px solid var(--rule);color:var(--mut);margin-right:4px}
+a{color:var(--ink);text-decoration-color:var(--mut);text-underline-offset:2px}
+a:hover{text-decoration-color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px}
+.tabs button{font:600 14px 'Instrument Sans',sans-serif;padding:8px 4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:8px;min-height:44px}
+.list{max-height:340px;overflow:auto;margin-top:6px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 0;border:0;border-bottom:1px solid var(--rule);cursor:pointer;font:14px 'Instrument Sans',sans-serif;background:none;width:100%;text-align:left;color:var(--ink)}
+.row:hover{background:var(--soft)}
+.row small{display:block;color:var(--mut);font-size:12px}
+.row .v{font-variant-numeric:tabular-nums;font-weight:600}
+.note{font-size:14px;color:var(--mut);margin:0 0 8px}
+.empty{color:var(--mut);font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.com{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:32px;border-top:4px solid var(--ink);padding-top:14px}
+@media(max-width:760px){.com{grid-template-columns:minmax(0,1fr)}}
+.com h2{margin:0 0 6px}
+.com p{margin:0 0 10px;font-size:15px;max-width:68ch}
+.fig{font:800 20px/1 'Sofia Sans Condensed',sans-serif;color:var(--ink)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:4px 0 10px}
+td,th{padding:5px 8px 5px 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400}
+th{color:var(--mut);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+tr.k td{color:var(--ink);font-weight:600}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:110ch}
+.foot p{margin:0 0 8px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px;pointer-events:none}
+/* Leaflet essentials (inlined: only scripts load from the CDN) */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;background:var(--bg);font:13px/1.4 'Instrument Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+.leaflet-pane{z-index:400}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+@media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none}}
+.leaflet-interactive{cursor:pointer}
+.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}
+.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
+.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}
+.leaflet-control-container .leaflet-top,.leaflet-control-container .leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top .leaflet-control{margin-top:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px;float:right}.leaflet-bottom .leaflet-control{margin-bottom:0}
+.leaflet-control-zoom a{display:block;width:34px;height:34px;line-height:32px;text-align:center;background:var(--bg);color:var(--ink);border:1px solid var(--ink);text-decoration:none;font-size:20px}
+.leaflet-control-zoom a+a{border-top:0}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--mut);font-size:11px;padding:0 4px}
+.leaflet-control-attribution a{color:var(--mut)}
+.leaflet-tooltip{position:absolute;pointer-events:none;background:rgba(205,210,214,.92)!important;color:#0b2559!important;border:1px solid #0b2559;border-radius:0;box-shadow:none;padding:6px 8px;white-space:normal;width:240px;font-size:13px;line-height:1.4}
+.leaflet-tooltip b{color:#0b2559}
+.leaflet-tooltip:before{display:none}
+.lab{background:none;border:0}
+.lab span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 12px/1 'Instrument Sans',sans-serif;color:var(--ink);text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg),0 0 6px var(--bg);pointer-events:none}
+.lab.r0 span{font:800 15px/1 'Sofia Sans Condensed',sans-serif;letter-spacing:.01em}
+.lab.r1 span{font-size:13px}
+.lab.c span{font:600 13px/1 'Instrument Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ctry)}
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+  <h1>Where English councils say new homes will go</h1>
+  <p class="lede">Four sources, kept apart: sites allocated in draft local plans, sites in local plans adopted since 2015, planning permissions for 10 or more homes since 2022, and brownfield land that councils have registered as suitable for housing but that no plan or permission covers yet. Bubbles are homes per parish. Click a bubble to see every site behind it, with the site reference used in the source and a link to that document; click a council area for its plan status.</p>
+  <div class="stats" id="stats"></div>
+  <div class="grid">
+    <div class="mapwrap"><div id="map" role="region" aria-label="Map of homes in local plans, permissions and brownfield registers"></div><div id="loading">Loading the plans…</div></div>
+    <div class="side">
+      <h2>Layers</h2>
+      <div class="layers" role="group" aria-label="Layers shown">
+        <button data-k="plans" aria-pressed="true"><i style="background:var(--dot)"></i>Draft local plans</button>
+        <button data-k="ad" aria-pressed="false"><i style="background:var(--ad)"></i>Adopted plans</button>
+        <button data-k="pp" aria-pressed="false"><i style="background:var(--pp)"></i>Permissions since 2022</button>
+        <button data-k="bf" aria-pressed="false"><i style="background:var(--bf)"></i>Brownfield not yet planned</button>
+      </div>
+      <div class="opts">
+        <label><input type="radio" name="m" value="dw" checked> All draft-plan homes</label>
+        <label><input type="radio" name="m" value="dw_new"> New sites only</label>
+        <label><input type="checkbox" id="hide-towns"> Hide unparished towns</label>
+      </div>
+      <div class="key">
+        <div class="circles" id="circleKey"></div>
+        <div><span class="sw" style="background:transparent;outline:0;border:2px solid var(--emp);border-radius:50%;width:12px;height:12px"></span>Draft-plan sites for jobs or other uses only, no homes</div>
+        <div><span class="sw" style="background:var(--lad-read)"></span>Draft plan read</div>
+        <div><span class="sw" style="background:var(--lad-unread)"></span>Draft plan exists, not read yet</div>
+        <div><span class="sw" style="background:var(--lad-none)"></span>No current draft plan on the national register</div>
+      </div>
+      <div class="card" id="detail"><h3>Click a bubble</h3><p class="sub">Every site behind it appears here, with its reference in the source list and a link to the plan page, register or application.</p></div>
+      <h2>Find</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-top" aria-selected="true">Largest</button>
+        <button role="tab" id="t-find" aria-selected="false">Plans to find</button>
+      </div>
+      <input type="search" id="q" placeholder="Search a parish or council" aria-label="Search a parish or council">
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+  <section class="com" aria-label="Commentary">
+    <div>
+      <h2>The four sources overlap, so the layers are not added up</h2>
+      <p>A site can be in a draft plan, an adopted plan, the brownfield register and a permission all at once. Each layer leaves out sites already shown in another: green bubbles leave out adopted sites that are also in a draft plan, and ochre bubbles leave out brownfield sites that are in a plan or have permission. Some overlap remains.</p>
+    </div>
+    <div>
+      <h2>Most registered brownfield is already spoken for</h2>
+      <p>Councils' brownfield registers list previously developed land they judge suitable for housing. They are not a survey of all brownfield land.</p>
+      <div class="tw"><table id="bftab"><thead><tr><th>Brownfield register homes</th><th style="text-align:right">Homes</th></tr></thead><tbody></tbody></table></div>
+      <p>The ochre layer shows only the last row. Some register entries are out of date (sites since built), so even that row is an upper estimate.</p>
+    </div>
+  </section>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('en-GB');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const STAGE = {'regulation-18':'Regulation 18 draft','regulation-19':'Regulation 19 draft','draft':'Draft','submitted':'Submitted','examination':'At examination'};
+const STATUS = {read:'Draft plan read', unread:'Draft plan exists, not read yet', none:'No current draft plan on the national register'};
+const LAY = {
+  plans: {color:'--dot', title:'Draft local plan', what:'homes allocated', count:'sites'},
+  ad: {color:'--ad', title:'Adopted plan', what:'homes allocated, not in a draft plan', sub:'of them on a brownfield or permitted site', count:'allocated sites'},
+  pp: {color:'--pp', title:'Planning permissions', what:'homes permitted since 2022', sub:'of them outline permissions', count:'permissions'},
+  bf: {color:'--bf', title:'Brownfield, not yet planned', what:'homes on register sites in no plan and without permission', sub:'more register homes here already in a plan or permitted', count:'register sites'}};
+const ORDER = ['pp', 'bf', 'ad'];
+let D, map, ladLayer, dots = [], measure = 'dw', hideTowns = false, tab = 'top', selected = null, listK = 'plans';
+const shown = new Set(['plans']);
+const radius = (v, z) => v > 0 ? Math.max(2.5, Math.sqrt(v) / 6 * Math.pow(2, (z - 6) * .5)) : 3.5;
+
+function ladStyle(f) {
+  const s = f.properties.status;
+  return {fillColor: css(s === 'read' ? '--lad-read' : s === 'unread' ? '--lad-unread' : '--lad-none'), fillOpacity: 1, color: css('--lad-line'), weight: .7};
+}
+function ladTip(p) {
+  let h = `<b>${esc(p.name)}</b><br>${STATUS[p.status]}`;
+  if (p.plan) h += `<br>${esc(p.plan)}${p.stage ? ' · ' + esc(STAGE[p.stage] || p.stage) : ''}`;
+  if (p.reg_note) h += `<br><i>${esc(p.reg_note)}</i>`;
+  if (p.status === 'read') h += `<br>${fmt(p.sites)} sites, ${fmt(p.dw)} homes` + (p.unplaced ? `<br>${p.unplaced} sites not placed on a parish (${fmt(p.unplaced_dw)} homes)` : '');
+  if (p.adopted) h += `<br>Adopted plan read: ${fmt(p.adopted.sites)} sites, ${fmt(p.adopted.dw)} homes`;
+  return h;
+}
+function showLad(p) {
+  selected = null;
+  const el = document.getElementById('detail');
+  el.classList.add('sel');
+  el.innerHTML = `<h3>${esc(p.name)}</h3><p class="sub">Council area</p><p style="margin:0;font-size:14px;line-height:1.6">${ladTip(p).replace(/^<b>.*?<\/b><br>/, '')}</p>
+    ${p.doc && p.doc.length && safeUrl(p.doc[0]) ? `<div class="src"><b>Draft plan read</b><a href="${esc(safeUrl(p.doc[0]))}" target="_blank" rel="noopener">${esc(p.plan || 'Plan document')} ↗</a></div>` : ''}
+    ${p.adopted && p.adopted.plans.length ? `<div class="src"><b>Adopted plans read</b>${p.adopted.plans.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    <p class="note" style="margin-top:8px">Click a bubble for its sites.</p>`;
+  document.querySelectorAll('#list .row').forEach(r => r.classList.remove('sel'));
+  drawDots();
+}
+function tipFor(k, p) {
+  const c = LAY[k], v = k === 'plans' ? p[measure] : p.dw;
+  return `<b>${esc(p.name)}</b> · ${esc(p.lad)}<br>${c.title}: <b>${fmt(v)}</b> ${c.what}<br>${p.n} ${c.count} · click for the list`;
+}
+function addBubble(k, p, v, z, extra = {}) {
+  const sel = selected && selected.k === k && selected.code === p.code;
+  const m = L.circleMarker([p.lat, p.lng], {radius: radius(v, z), weight: sel ? 3 : 1, color: sel ? css('--acc') : css('--bg'),
+    fillColor: css(LAY[k].color), fillOpacity: .62, ...extra}).addTo(map);
+  m.on('click', () => show(k, p.code, false));
+  dots.push(m);
+}
+function drawDots() {
+  dots.forEach(d => d.remove()); dots = [];
+  const z = map.getZoom();
+  ORDER.filter(k => shown.has(k)).forEach(k => ((D.layers || {})[k] || []).filter(p => p.dw > 0 && !(hideTowns && p.unparished))
+    .sort((a, b) => b.dw - a.dw).forEach(p => addBubble(k, p, p.dw, z)));
+  if (!shown.has('plans')) return;
+  D.parishes.filter(p => !(hideTowns && p.unparished)).sort((a, b) => (b[measure] || 0) - (a[measure] || 0)).forEach(p => {
+    const v = p[measure] || 0;
+    if (measure === 'dw_new' && !v && p.dw) return;
+    addBubble('plans', p, v, z, v > 0 ? {} : {fillOpacity: 0, color: css('--emp'), weight: 2});
+  });
+  dots.filter(m => m.options.weight === 3).forEach(m => m.bringToFront());          // selected bubble on top
+}
+const NB = 24, cache = {};
+const bucket = code => [...code].reduce((a, c) => a + c.charCodeAt(0), 0) % NB;
+function sitesOf(k, code) {
+  const f = `sites/${k}_${bucket(code)}.json`;
+  cache[f] = cache[f] || fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete cache[f]; throw e; });
+  return cache[f].then(d => d[code] || []);
+}
+const get = (k, code) => k === 'plans' ? D.parishes.find(x => x.code === code) : D.layers[k].find(x => x.code === code);
+
+function srcBlock(p, k) {
+  const s = p.src || [];
+  if (!s.length) return '';
+  const head = k === 'bf' ? 'Source: council brownfield land register' : k === 'pp' ? 'Source: planning applications' : 'Source document' + (s.length > 1 ? 's' : '');
+  return `<div class="src"><b>${head}</b>` + s.map(x => {
+    const u = safeUrl(x.u), t = esc(x.t) + (x.w && !x.t.includes(x.w) ? ' · ' + esc(x.w) : '');
+    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>` : `<span>${t}</span>`;
+  }).join('') + '</div>';
+}
+function siteRow(k, s) {
+  const u = safeUrl(s.url);
+  const link = u ? `<a href="${esc(u)}${s.page && k !== 'pp' && k !== 'bf' ? '#page=' + s.page : ''}" target="_blank" rel="noopener">${
+    k === 'pp' ? 'application' : k === 'bf' ? 'register entry' : 'plan' + (s.page ? ', page ' + s.page : '')} ↗</a>` : (s.page ? 'page ' + s.page : '');
+  const chips = k === 'plans' ? [String(s.use || '').replace(/_/g, ' '), String(s.status || '').replace(/_/g, ' ')] : (s.chips || []);
+  return `<div class="site"><span>${s.ref ? `<span class="ref">${esc(s.ref)}</span>` : ''}${esc(s.name)}</span>
+    <span class="h">${s.dw ? fmt(s.dw) : (s.ha ? s.ha + ' ha' : '–')}</span>
+    <span class="m">${chips.filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('')}${s.plan ? esc(s.plan) + ' · ' : ''}${link}</span>
+    ${s.quote ? `<q>${esc(s.quote)}</q>` : ''}</div>`;
+}
+function show(k, code, fly) {
+  const p = get(k, code); if (!p) return;
+  selected = {k, code};
+  if (fly) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 10), {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .8});
+  const c = LAY[k];
+  const kv = k === 'plans'
+    ? `<div><b>${fmt(p.dw)}</b>homes</div><div><b>${fmt(p.dw_new)}</b>on new sites</div><div><b>${p.n}</b>sites${p.emp_ha ? ` · ${p.emp_ha} ha jobs` : ''}</div>`
+    : `<div><b>${fmt(p.dw)}</b>${c.what}</div><div><b>${p.n}</b>${c.count}</div><div><b>${fmt(p.sub)}</b>${c.sub}</div>`;
+  const sub = k === 'plans' ? `${esc(p.lad)} · ${esc(p.plan || '')}${p.stage ? ' (' + esc(STAGE[p.stage] || p.stage) + ')' : ''}` : `${esc(p.lad)} · ${c.title}`;
+  const el = document.getElementById('detail');
+  el.classList.add('sel');
+  document.querySelectorAll('#list .row').forEach(r => r.classList.toggle('sel', r.dataset.code === code));
+  el.innerHTML = `<h3>${esc(p.name)}</h3><p class="sub">${sub}</p><div class="kv">${kv}</div>${srcBlock(p, k)}
+    <div class="sites" id="sitelist"><p class="note" style="margin:8px 0">Loading the site list…</p></div><p class="note" id="sitenote" style="margin-top:6px"></p>`;
+  drawDots();
+  const me = selected;
+  sitesOf(k, code).then(sites => {
+    if (selected !== me) return;
+    const sum = sites.reduce((a, s) => a + (s.dw || 0), 0);
+    document.getElementById('sitelist').innerHTML = sites.map(s => siteRow(k, s)).join('');
+    document.getElementById('sitenote').textContent = `${sites.length} site${sites.length === 1 ? '' : 's'}, ${fmt(sum)} homes in total.` +
+      (k === 'plans' ? ' The tag in front of a site name is its reference in the plan.' : k === 'bf' ? ' Register sites here that are in a plan or permitted are left out.' : '');
+  }).catch(() => { if (selected === me) document.getElementById('sitelist').innerHTML = '<p class="note" style="margin:8px 0">The site list did not load. Click the bubble again to retry.</p>'; });
+}
+function renderList() {
+  const q = document.getElementById('q').value.trim().toLowerCase(), el = document.getElementById('list');
+  const hit = p => !q || p.name.toLowerCase().includes(q) || (p.lad || '').toLowerCase().includes(q);
+  if (tab === 'top') {
+    const k = shown.has(listK) ? listK : (['plans', 'ad', 'pp', 'bf'].find(x => shown.has(x)) || 'plans');
+    const src = k === 'plans' ? D.parishes : (D.layers[k] || []), key = k === 'plans' ? measure : 'dw';
+    const rows = src.filter(p => !(hideTowns && p.unparished) && hit(p)).sort((a, b) => (b[key] || 0) - (a[key] || 0)).slice(0, 150);
+    el.innerHTML = `<p class="note" style="margin:6px 0">${LAY[k].title}: largest first.</p>` + (rows.length ? rows.map(p =>
+      `<button class="row${selected && selected.k === k && selected.code === p.code ? ' sel' : ''}" data-code="${esc(p.code)}"><span>${esc(p.name)}<small>${esc(p.lad)}</small></span><span class="v">${fmt(p[key])}</span></button>`).join('')
+      : `<p class="empty">No parish matches “${esc(q)}”.</p>`);
+    el.querySelectorAll('.row').forEach(b => b.onclick = () => show(k, b.dataset.code, true));
+  } else {
+    const rows = D.lads.features.map(f => f.properties).filter(p => p.status === 'unread' && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+    el.innerHTML = `<p class="note" style="margin:6px 0">${rows.length} councils have a draft plan on the national register that we have not read yet.</p>` +
+      rows.map(p => `<button class="row" data-code="${esc(p.code)}"><span>${esc(p.name)}<small>${esc(p.plan || '')}</small></span><span class="v" style="font-weight:400">${esc(STAGE[p.stage] || p.stage || '')}</span></button>`).join('');
+    el.querySelectorAll('.row').forEach(b => b.onclick = () => map.fitBounds(L.geoJSON(D.lads.features.find(f => f.properties.code === b.dataset.code)).getBounds(), {maxZoom: 10}));
+  }
+}
+function setTab(t) {
+  tab = t;
+  document.getElementById('t-top').setAttribute('aria-selected', t === 'top');
+  document.getElementById('t-find').setAttribute('aria-selected', t === 'find');
+  renderList();
+}
+document.getElementById('circleKey').innerHTML = [500, 2000, 10000, 25000].map(v => { const r = Math.sqrt(v) / 6;
+  return `<div><i style="width:${2 * r}px;height:${2 * r}px"></i>${fmt(v)}</div>`; }).join('') + '<div style="align-self:center">homes, at the opening zoom</div>';
+
+fetch('map_data.json').then(r => r.json()).then(d => {
+  D = d; const s = d.summary;
+  document.getElementById('stats').innerHTML = [
+    ['--dot', fmt(s.dw), `homes in draft plans of ${s.read} councils`], ['--ad', fmt(s.ad_dw_extra), 'more in adopted plans, not in a draft'],
+    ['--pp', fmt(s.pp_dw), 'homes permitted since 2022'], ['--bf', fmt(s.bf_dw_extra), 'brownfield homes in no plan, without permission'],
+    [null, s.unread, 'draft plans still to read']].map(([c, b, t]) => `<div><b>${b}</b>${c ? `<i style="background:var(${c})"></i>` : ''}${t}</div>`).join('');
+  document.querySelector('#bftab tbody').innerHTML = [
+    ['Also a draft-plan site', s.bf_dw_draft], ['Also an adopted-plan site (not in a draft)', s.bf_dw_adopted],
+    ['In neither plan, with permission', s.bf_dw_perm], ['In neither plan, no permission (ochre layer)', s.bf_dw_extra, 1],
+    ['All current register sites', s.bf_dw]].map(([t, v, k]) => `<tr${k ? ' class="k"' : ''}><td>${t}</td><td class="n">${fmt(v)}</td></tr>`).join('');
+  document.getElementById('foot').innerHTML = `<p><b>Draft plans</b>: sites from the draft local plans of ${s.read} councils, each with its page and a quote from the plan (${fmt(s.sites)} sites). Homes are placed at the parish centre; ${fmt(s.dw - s.placed_dw)} homes, mostly in new settlements without a parish yet, count for the council but are not mapped. Regulation 18 drafts can include options that will not all go ahead.</p>` +
+    `<p><b>Adopted plans</b>: ${fmt(s.ad_sites)} sites (${fmt(s.ad_dw)} homes) from the adopted plans of ${s.ad_lpas} councils (adopted 2015 or later); green bubbles leave out ${fmt(s.ad_dw - s.ad_dw_extra)} homes on sites also in a draft plan. An adopted allocation may already be built.</p>` +
+    `<p><b>Permissions</b>: ${fmt(s.pp_apps)} full or outline permissions for 10 or more homes decided since ${esc(s.pp_from)} (UK PlanIt, ${fmt(s.pp_dw)} homes). A lower bound: not every application states its number of homes.</p>` +
+    `<p><b>Brownfield</b>: ${fmt(s.bf_sites)} current entries in the brownfield land registers of ${s.bf_orgs} councils (planning.data.gov.uk); ${fmt(s.bf_sites_extra)} sites in no plan and without permission are mapped.</p>` +
+    `<p><b>Sources</b>: ONS council and country boundaries; city and town names from OS Open Names (Ordnance Survey); planning.data.gov.uk; UK PlanIt; council local plans. Open Government Licence where stated. Built ${esc(s.built)}.</p>`;
+
+  map = L.map('map', {zoomSnap: .5}).setView([52.8, -1.6], 6.5);
+  map.attributionControl.setPrefix(false).addAttribution('ONS, OS Open Names, planning.data.gov.uk, PlanIt (OGL)');
+  map.createPane('ctry'); map.getPane('ctry').style.zIndex = 390; map.getPane('ctry').style.pointerEvents = 'none';
+  map.createPane('labels'); map.getPane('labels').style.zIndex = 620; map.getPane('labels').style.pointerEvents = 'none';
+  const ctx = d.ctx || {countries: [], places: []};
+  ctx.countries.forEach(c => L.polygon(c.rings, {pane: 'ctry', color: css('--ctry'), weight: 1, fill: false, interactive: false}).addTo(map));
+  const CLAB = {Wales: [52.35, -3.75], Scotland: [56.6, -4.2]};
+  ctx.countries.forEach(c => CLAB[c.name] && L.marker(CLAB[c.name], {pane: 'labels', interactive: false, keyboard: false,
+    icon: L.divIcon({className: 'lab c', html: `<span>${esc(c.name)}</span>`, iconSize: [0, 0]})}).addTo(map));
+  ladLayer = L.geoJSON(d.lads, {style: ladStyle, onEachFeature: (f, l) => l.on('click', () => showLad(f.properties))}).addTo(map);
+  map.fitBounds(ladLayer.getBounds(), {padding: [6, 6]});
+  const MINZ = [6, 7.5, 9.5], FS = [15, 13, 12];
+  const labs = ctx.places.map(([n, lat, lon, k]) => ({n, k, ll: L.latLng(lat, lon), m: L.marker([lat, lon], {pane: 'labels', interactive: false, keyboard: false,
+    icon: L.divIcon({className: 'lab r' + k, html: '<span>' + esc(n) + '</span>', iconSize: [0, 0]})})}));
+  const relabel = () => {
+    const z = map.getZoom(), bb = map.getPixelBounds().pad(.1), boxes = [];
+    labs.forEach(o => {
+      let ok = z >= MINZ[o.k];
+      if (ok) {
+        const pt = map.project(o.ll, z), w = o.n.length * FS[o.k] * .3 + 4, h = FS[o.k] * .6 + 2, b = [pt.x - w, pt.y - h, pt.x + w, pt.y + h];
+        ok = bb.contains(pt) && !boxes.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+        if (ok) boxes.push(b);
+      }
+      if (ok && !map.hasLayer(o.m)) o.m.addTo(map); else if (!ok && map.hasLayer(o.m)) o.m.remove();
+    });
+  };
+  map.on('zoomend', drawDots); map.on('zoomend moveend', relabel);
+  drawDots(); relabel(); renderList();
+  document.getElementById('loading').style.display = 'none';
+}).catch(e => { document.getElementById('loading').textContent = 'The map data did not load. Reload the page to try again.'; });
+
+document.querySelectorAll('.layers button').forEach(b => b.onclick = () => {
+  const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
+  on ? (shown.add(b.dataset.k), listK = b.dataset.k) : shown.delete(b.dataset.k); if (map) { drawDots(); renderList(); }
+});
+document.querySelectorAll('input[name=m]').forEach(r => r.onchange = () => { measure = r.value; drawDots(); renderList(); });
+document.getElementById('hide-towns').onchange = e => { hideTowns = e.target.checked; drawDots(); renderList(); };
+document.getElementById('q').oninput = renderList;
+document.getElementById('t-top').onclick = () => setTab('top');
+document.getElementById('t-find').onclick = () => setTab('find');
+}
+</script>
+
+</body>
+</html>

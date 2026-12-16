@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>Parish Water Pilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research pilot, same family as the LandGraph maps
+   IDEA the parish clerk's minute book: each council's own water notes, with its water engagement index
+   PICTURE England and Wales on black, 298 sample parishes as dots from deep blue (little) to bright cyan (most)
+   COLOUR black ground, ink #ededed, water ramp navy → cyan, vermilion #ff6a45 marks the selected parish
+   TYPE Inter throughout (titles 600, tight tracking)
+   LAYOUT figures strip; map 2/3 + parish card 1/3 on laptop; about the index below; stacked on phone */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;--w:#46c8e8;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 var(--sans);font-feature-settings:"tnum" 1;margin:0;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+.eyebrow{font-size:13px;font-weight:600;color:var(--acc);margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.04;letter-spacing:-.045em;font-weight:600;margin:8px 0 10px;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.035em;font-weight:600;margin:0 0 12px}
+.lede{color:var(--mut);max-width:78ch;margin:0 0 18px;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:4px solid var(--ink);margin-bottom:22px}
+.figs>div{padding:12px 14px 12px 0;min-width:0}
+.figs>div+div{border-left:1px solid var(--rule);padding-left:14px}
+.figs b{display:block;font-size:clamp(24px,2.6vw,34px);font-weight:600;letter-spacing:-.04em;line-height:1.1}
+.figs span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px}
+.grid>*{min-width:0}
+.mapcol{position:sticky;top:8px;align-self:start}
+.mapwrap{border-top:4px solid var(--ink)}
+#map{height:min(78vh,760px);min-height:440px;background:var(--bg)}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend .bar{width:160px;height:10px;background:linear-gradient(90deg,#1d2f6b,#2a64b0,#2fa3d6,#8fe6f5)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.search{display:flex;gap:6px;margin-bottom:12px}
+.search input{flex:1;min-width:0;font:15px var(--sans);padding:10px 12px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--rule)}
+.search input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{display:flex;gap:6px;margin-bottom:12px}
+.nav button{flex:1;font:600 14px var(--sans);padding:8px;min-height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button:hover{background:var(--ink);color:var(--bg)}
+#card h3{font-size:26px;font-weight:600;letter-spacing:-.035em;margin:0;line-height:1.1}
+#card .sub{color:var(--mut);margin:2px 0 12px;font-size:14px}
+.rank{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.rank b{font-size:34px;font-weight:600;letter-spacing:-.04em;color:var(--w)}
+.rank span{color:var(--mut);font-size:14px}
+.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.items li{padding:9px 0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.45}
+.empty{color:var(--mut);font-size:14px;border:1px dashed var(--rule);padding:12px}
+.cap{font-size:13px;color:var(--mut);margin-top:10px}
+section{margin-top:56px;border-top:4px solid var(--ink);padding-top:16px}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.verdict>div{min-width:0}
+.verdict p{color:var(--mut);margin:0 0 12px;max-width:62ch}
+.verdict p b{color:var(--ink);font-weight:600}
+.foot{color:var(--mut);font-size:13px;margin-top:40px;border-top:1px solid var(--rule);padding-top:12px;max-width:110ch}
+.leaflet-container{background:var(--bg);font-family:var(--sans)}
+#map .leaflet-tooltip{background:#141615;color:var(--ink);border:1px solid var(--rule);border-radius:0;box-shadow:none;padding:5px 8px}
+.leaflet-tooltip:before{display:none}
+@media (max-width:900px){.figs{grid-template-columns:1fr 1fr}.figs>div:nth-child(3){border-left:0;padding-left:0}}
+@media (max-width:760px){.mapcol{position:static}.grid,.verdict{grid-template-columns:1fr}#map{height:58vh;min-height:360px}}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.leaflet-pane > svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
+.bar2{height:10px;background:var(--soft);margin:2px 0 14px;position:relative}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1d2f6b,#2a64b0,#2fa3d6,#8fe6f5)}
+.items-h{font-size:14px;font-weight:600;margin:0 0 6px}
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+<p class="eyebrow">Pilot · parish councils · water and flooding</p>
+<h1>Which parish councils take on water?</h1>
+<p class="lede">A pilot on a random sample of parish councils in England and Wales. The <b style="color:var(--ink)">water engagement index</b> shows how actively each council deals with flooding, drainage, rivers, sewage and water saving, as recorded in its own minutes. Click a parish to see what its minutes say.</p>
+
+<div class="figs" aria-label="Key figures">
+  <div><b id="fP">298</b><span>parish councils, random sample</span></div>
+  <div><b id="fD">–</b><span>minutes documents read</span></div>
+  <div><b id="fA">–</b><span>record some water activity</span></div>
+  <div><b>0–100</b><span>water engagement index</span></div>
+</div>
+
+<div class="grid">
+  <div class="mapcol">
+    <div class="mapwrap"><div id="map" role="img" aria-label="Map of the sample parishes coloured by water engagement index"></div></div>
+    <div class="legend"><span>Water engagement index: low</span><span class="bar"></span><span>high</span><span>· grey ring: no water activity in the minutes read</span></div>
+  </div>
+  <div class="side">
+    <div class="search"><input id="q" list="names" placeholder="Find a parish" aria-label="Find a parish" autocomplete="off"><datalist id="names"></datalist></div>
+    <div class="nav"><button id="up" type="button">↑ Higher</button><button id="dn" type="button">Lower ↓</button></div>
+    <div id="card"></div>
+  </div>
+</div>
+
+<section>
+  <h2>About the index</h2>
+  <div class="verdict">
+    <div>
+      <p><b>What it is.</b> The water engagement index is derived from open-source official documents such as parish council minutes, using text processing. It runs from 0 to 100 across the councils in the sample: 100 is the most engaged council, and a council's rank shows where it sits among the others.</p>
+      <p><b>What it is not.</b> It describes what councils record doing about water, not how well they do it, and it is not a forecast. A council that acts but minutes little will score low.</p>
+    </div>
+    <div>
+      <p><b>A pilot.</b> The sample is 400 parishes drawn at random from England and Wales, of which 298 had minutes online that could be read. National coverage would allow every parish to be placed on the same scale.</p>
+      <p><b>The notes.</b> The notes beside each parish summarise its minutes in plain words; names of individual people have been removed.</p>
+    </div>
+  </div>
+</section>
+
+<p class="foot">Sources: parish council minutes from council websites (up to the 10 most recent documents each, read in 2026); 298 parishes, 289 in England and 9 in Wales. Dots sit at the parish centre; boundaries and locations © ONS, OGL.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RAMP = [[29,47,107],[42,100,176],[47,163,214],[143,230,245]];
+function col(t) {
+  t = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i, a = RAMP[i], b = RAMP[i + 1];
+  return 'rgb(' + a.map((x, k) => Math.round(x + (b[k] - x) * f)) + ')';
+}
+function itemHTML(w) { return `<li>${esc(w)}</li>`; }
+let P = [], S = 0, map, dots = [];
+function card(k) {
+  S = k; const p = P[k], n = P.length;
+  document.getElementById('card').innerHTML = `<h3>${esc(p.n)}</h3><p class="sub">${esc(p.lad || '')} · ${p.docs} minutes documents read</p>
+    <div class="rank"><b>${p.x}</b><span>water engagement index · rank ${k + 1} of ${n}</span></div>
+    <div class="bar2"><i style="width:${p.x}%"></i></div>
+    ${p.it.length ? `<p class="items-h">What its minutes record on water</p><ul class="items">${p.it.map(itemHTML).join('')}</ul>` :
+      '<p class="empty">No water activity in the minutes read.</p>'}`;
+  dots.forEach((d, i) => d.setStyle({color: i === k ? '#ff6a45' : (P[i].it.length ? '#000' : '#6b706d'), weight: i === k ? 3 : 1}));
+  dots[k].bringToFront();
+}
+fetch('water_data.json').then(r => r.json()).then(d => {
+  P = d.parishes;
+  document.getElementById('fP').textContent = P.length;
+  document.getElementById('fD').textContent = P.reduce((a, p) => a + p.docs, 0).toLocaleString('en-GB');
+  document.getElementById('fA').textContent = Math.round(100 * P.filter(p => p.it.length).length / P.length) + '%';
+  map = L.map('map', {zoomSnap: .25, attributionControl: false}).fitBounds([[50.0, -5.6], [55.8, 1.7]]);
+  L.geoJSON(d.outline, {style: {color: '#3a403c', weight: 1, fillColor: '#0d0f0e', fillOpacity: 1}, interactive: false}).addTo(map);
+  P.forEach((p, i) => {
+    const m = L.circleMarker([p.la, p.lo], {radius: 6.5, fillColor: p.it.length ? col(p.x / 100) : '#000', fillOpacity: 1, color: p.it.length ? '#000' : '#6b706d', weight: 1})
+      .bindTooltip(`<b>${esc(p.n)}</b><br>Index ${p.x} · rank ${i + 1} of ${P.length}`, {direction: 'top', offset: [0, -6]})
+      .on('click', () => card(i)).addTo(map);
+    dots.push(m);
+  });
+  document.getElementById('names').innerHTML = P.map(p => `<option value="${esc(p.n)}">`).join('');
+  const q = document.getElementById('q');
+  q.addEventListener('change', () => { const k = P.findIndex(p => p.n.toLowerCase() === q.value.trim().toLowerCase()); if (k >= 0) { card(k); map.panTo([P[k].la, P[k].lo]); } });
+  document.getElementById('up').onclick = () => S > 0 && card(S - 1);
+  document.getElementById('dn').onclick = () => S < P.length - 1 && card(S + 1);
+  card(0);
+}).catch(() => { document.getElementById('card').textContent = 'Could not load water_data.json.'; });
+</script>
+
+</body>
+</html>
