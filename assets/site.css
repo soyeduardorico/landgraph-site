@@ -36,7 +36,10 @@ h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:20px 0 10px;line-
 .text-link{border-bottom:1px solid var(--acc);padding:8px 0}
 /* hero picture: the neighbourhood plans in t-SNE, coloured by type (website/np_tsne.py) */
 .tsne{margin:0;border-top:4px solid var(--ink);padding-top:12px;min-width:0}
-.tsne svg{width:100%;height:auto;display:block}
+.tsne .hero-c{position:relative}
+.tsne .hero-t{margin:4px 0 0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.tsne canvas{width:100%;aspect-ratio:1;display:block}
+.tsne .phase{position:absolute;left:0;top:20px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .tsne figcaption{border-top:1px solid var(--rule);padding-top:12px}
 .types{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 8px;padding:0;font-size:14px;font-weight:500}
 .types i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
