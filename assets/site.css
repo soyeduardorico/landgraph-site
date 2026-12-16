@@ -36,10 +36,25 @@ h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:20px 0 10px;line-
 .text-link{border-bottom:1px solid var(--acc);padding:8px 0}
 /* hero picture: the neighbourhood plans in t-SNE, coloured by type (website/np_tsne.py) */
 .tsne{margin:0;border-top:4px solid var(--ink);padding-top:12px;min-width:0}
-.tsne .hero-c{position:relative}
+.tsne .hero-c{position:relative;padding-top:22px}
+.hero-sw{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.hero-sw button{font:500 12px Inter,sans-serif;color:var(--mut);background:none;border:1px solid var(--rule);padding:5px 10px;cursor:pointer;min-height:30px}
+.hero-sw button:hover{color:var(--ink)}
+.hero-sw button[aria-pressed="true"]{color:#000;background:var(--ink);border-color:var(--ink)}
+.dirs{position:absolute;left:0;bottom:0;width:40%;pointer-events:none}
+@media (max-width:600px){.dirs{width:58%}}
+.dirs svg{width:100%;height:auto;display:block;overflow:visible}
+.dirs line,.dirs path{stroke:var(--mut);stroke-width:1.3;fill:none}
+.dirs text{fill:var(--mut);font:500 11.5px Inter,sans-serif}
+.dirs g.on line,.dirs g.on path{stroke:var(--acc);stroke-width:2}
+.dirs g.on text{fill:var(--ink);font-weight:700}
+.ramp[hidden],.types[hidden]{display:none !important}
+.ramp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 0 8px;flex-wrap:wrap}
+.ramp i{width:140px;height:8px;background:linear-gradient(90deg,#26315c,#2f4f8f,#3b6fb6,#3f8fc8,#45adc6,#68c6b4,#a3d79e,#dfe38f,#fff3a6)}
+.ramp b{color:var(--ink);font-weight:500;margin-left:6px}
 .tsne .hero-t{margin:4px 0 0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .tsne canvas{width:100%;aspect-ratio:1;display:block}
-.tsne .phase{position:absolute;left:0;top:20px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tsne .phase{position:absolute;left:0;top:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .tsne figcaption{border-top:1px solid var(--rule);padding-top:12px}
 .types{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 8px;padding:0;font-size:14px;font-weight:500}
 .types i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}

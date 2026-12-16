@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>Farm lead detection</title>
+<style>
+/* VOICE work: an investor-facing pilot in the LandGraph map family
+   IDEA a scout's shortlist: anonymous farm leads, each with its practices and income, ranked by index
+   PICTURE Devon and Lincolnshire on black (Wales, Scotland outlined), each lead a gold dot at its parish
+   COLOUR black ground, ink #ededed, gold ramp for the early-adopter index, vermilion #ff6a45 for the selected lead
+   TYPE Inter throughout
+   LAYOUT figures strip; map 2/3 + lead card 1/3; findings and about below; stacked on phone */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.leaflet-pane > svg path.leaflet-interactive{pointer-events:auto}
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;--hi:#ffe27a;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 var(--sans);font-feature-settings:"tnum" 1;margin:0;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+.eyebrow{font-size:13px;font-weight:600;color:var(--acc);margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.04;letter-spacing:-.045em;font-weight:600;margin:8px 0 10px;max-width:24ch}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.035em;font-weight:600;margin:0 0 12px}
+.lede{color:var(--mut);max-width:78ch;margin:0 0 18px;font-size:17px}
+.lede b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:4px solid var(--ink);margin-bottom:22px}
+.figs>div{padding:12px 14px 12px 0;min-width:0}
+.figs>div+div{border-left:1px solid var(--rule);padding-left:14px}
+.figs b{display:block;font-size:clamp(24px,2.6vw,34px);font-weight:600;letter-spacing:-.04em;line-height:1.1}
+.figs span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px}
+.grid>*{min-width:0}
+.mapcol{position:sticky;top:8px;align-self:start}
+.mapwrap{border-top:4px solid var(--ink)}
+#map{height:min(78vh,740px);min-height:440px;background:var(--bg)}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend .bar{width:160px;height:10px;background:linear-gradient(90deg,#4a3a12,#8a6a1c,#d4a72c,#ffe27a)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.search{display:flex;gap:6px;margin-bottom:12px}
+.search input,.search select{flex:1;min-width:0;font:15px var(--sans);padding:10px 12px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--rule)}
+.search input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{display:flex;gap:6px;margin-bottom:12px}
+.nav button{flex:1;font:600 14px var(--sans);padding:8px;min-height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button:hover{background:var(--ink);color:var(--bg)}
+#card h3{font-size:26px;font-weight:600;letter-spacing:-.035em;margin:0;line-height:1.1}
+#card .sub{color:var(--mut);margin:2px 0 12px;font-size:14px}
+.rank{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.rank b{font-size:34px;font-weight:600;letter-spacing:-.04em;color:var(--hi)}
+.rank span{color:var(--mut);font-size:14px}
+.bar2{height:10px;background:var(--soft);margin:2px 0 14px;position:relative}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4a3a12,#8a6a1c,#d4a72c,#ffe27a)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);margin:0 0 14px}
+.kv div{padding:8px 0;border-bottom:1px solid var(--rule);min-width:0}
+.kv b{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em}
+.kv span{font-size:13px;color:var(--mut)}
+.h4{font-size:14px;font-weight:600;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0;list-style:none}
+.chips li{font-size:13px;border:1px solid var(--rule);padding:3px 9px;line-height:1.4}
+.chips.hi li{border-color:var(--hi);color:var(--ink)}
+.cap{font-size:13px;color:var(--mut);margin-top:10px}
+section{margin-top:56px;border-top:4px solid var(--ink);padding-top:16px}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.verdict>div{min-width:0}
+.verdict p{color:var(--mut);margin:0 0 12px;max-width:62ch}
+.verdict p b{color:var(--ink);font-weight:600}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.bars i{display:block;height:10px;background:var(--hi)}
+.bars em{font-style:normal;color:var(--mut);text-align:right}
+.foot{color:var(--mut);font-size:13px;margin-top:40px;border-top:1px solid var(--rule);padding-top:12px;max-width:110ch}
+@media (max-width:900px){.figs{grid-template-columns:1fr 1fr}.figs>div:nth-child(3){border-left:0;padding-left:0}}
+@media (max-width:760px){.mapcol{position:static}.grid,.verdict{grid-template-columns:1fr}#map{height:58vh;min-height:360px}}
+
+</style>
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+<p class="eyebrow">Pilot · Devon and Lincolnshire · lead detection</p>
+<h1>Lead detection: Early adopters for sustainable farming investment</h1>
+<p class="lede">Which farms are already moving towards sustainable, diversified farming, and so could be early partners for investment? This pilot found <b>41 verified farm leads</b> in two counties and scores each on a <b>sustainability index</b> and an <b>early-adopter index</b>. Leads are anonymous here; 38 are placed at their parish. Click a lead for its profile.</p>
+<div class="figs" aria-label="Key figures">
+  <div><b>41</b><span>verified farm leads</span></div>
+  <div><b>26 · 15</b><span>Devon · Lincolnshire</span></div>
+  <div><b>42%</b><span>combine three or more sustainable practices</span></div>
+  <div><b>89%</b><span>earn from more than farming</span></div>
+</div>
+<div class="grid">
+  <div class="mapcol">
+    <div class="mapwrap"><div id="map" role="img" aria-label="Map of the farm leads coloured by early-adopter index"></div></div>
+    <div class="legend"><span>Early-adopter index: low</span><span class="bar"></span><span>high</span></div>
+  </div>
+  <div class="side">
+    <div class="search"><select id="q" aria-label="Choose a lead"></select></div>
+    <div class="nav"><button id="up" type="button">↑ Higher</button><button id="dn" type="button">Lower ↓</button></div>
+    <div id="card"></div>
+  </div>
+</div>
+<section>
+  <h2>What the pilot found</h2>
+  <div class="verdict">
+    <div>
+      <p><b>Early adopters stack practices.</b> Many leads combine several sustainable practices rather than relying on one certification. The most common, across the 38 leads shown:</p>
+      <ul class="bars"><li><span>Renewable energy</span><span><i style="width:29%"></i></span><em>12</em></li><li><span>Hedgerows / wildlife habitat</span><span><i style="width:27%"></i></span><em>11</em></li><li><span>Cover crops / green manure</span><span><i style="width:22%"></i></span><em>9</em></li><li><span>Regenerative practices</span><span><i style="width:22%"></i></span><em>9</em></li><li><span>Organic</span><span><i style="width:17%"></i></span><em>7</em></li><li><span>Agroforestry / trees</span><span><i style="width:15%"></i></span><em>6</em></li><li><span>Herbal leys / rotational grazing</span><span><i style="width:12%"></i></span><em>5</em></li><li><span>No-till / min-till</span><span><i style="width:10%"></i></span><em>4</em></li></ul>
+    </div>
+    <div>
+      <p><b>The strongest leads do several things at once.</b> The higher-scoring half combine about 3 sustainable practices each; the rest about 1.</p>
+      <p><b>They earn beyond the farm gate.</b> 89% of the leads shown run other businesses on the farm, most often farm shop, direct sales / box scheme, events / venue, café / restaurant.</p>
+      <p><b>Two different counties.</b> Devon's leads are mostly mixed livestock farms, often organic or regenerative and selling direct through box schemes and farm shops. Lincolnshire's are more often arable, with hedgerow and habitat work, cover crops and renewable energy, and include some of the largest farms.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>About the indices</h2>
+  <div class="verdict">
+    <div><p><b>What they are.</b> The sustainability index and the early-adopter index are derived from open web sources, such as farm websites, awards, shows and local news, using text processing. Both run from 0 to 100 across the leads in the pilot; 100 is the strongest lead.</p></div>
+    <div><p><b>A pilot.</b> Two counties, 41 leads. Farm names, contacts and exact locations are kept out of this public page; each lead is shown at its parish.</p></div>
+  </div>
+</section>
+<p class="foot">Sources: open web sources (2026); parish centres and outlines © ONS, OGL.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../../assets/countries.js"></script>
+<script>
+const RAMP = [[74, 58, 18], [138, 106, 28], [212, 167, 44], [255, 226, 122]];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function col(t) {
+  t = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i, a = RAMP[i], b = RAMP[i + 1];
+  return 'rgb(' + a.map((x, k) => Math.round(x + (b[k] - x) * f)) + ')';
+}
+function base(d, bounds) {
+  const map = L.map('map', {zoomSnap: .25, attributionControl: false}).fitBounds(bounds);
+  (window.LG_COUNTRIES || []).forEach(c => L.polygon(c.rings, {color: '#2c302e', weight: 1, fillColor: '#070807', fillOpacity: 1, interactive: false}).addTo(map));
+  L.polygon(d.england, {color: '#3a403c', weight: 1, fillColor: '#0d0f0e', fillOpacity: 1, interactive: false}).addTo(map);
+  return map;
+}
+const chips = (a, cls) => a.length ? `<ul class="chips ${cls || ''}">${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="cap">None recorded.</p>';
+
+let P = [], S = 0, map, dots = [];
+function card(k) {
+  S = k; const p = P[k];
+  document.getElementById('q').value = String(k);
+  document.getElementById('card').innerHTML = `<h3>${esc(p.id)}</h3><p class="sub">${esc(p.parish)}, ${esc(p.lad)} · ${esc(p.county)}</p>
+    <div class="rank"><b>${p.ea}</b><span>early-adopter index · rank ${k + 1} of ${P.length}</span></div>
+    <div class="bar2"><i style="width:${p.ea}%"></i></div>
+    <div class="kv"><div><b>${p.su}</b><span>sustainability index</span></div><div><b>${esc(p.ha)}</b><span>farm size</span></div></div>
+    <p class="h4">Farming</p>${chips(p.ent)}
+    <p class="h4">Sustainable practices</p>${chips(p.pr, 'hi')}
+    <p class="h4">Other income</p>${chips(p.inc)}`;
+  dots.forEach((d, i) => d.setStyle({color: i === k ? '#ff6a45' : '#000', weight: i === k ? 3 : 1}));
+  dots[k].bringToFront();
+}
+fetch('leads_data.json').then(r => r.json()).then(d => {
+  P = d.leads;
+  map = base(d, L.latLngBounds(P.map(p => [p.la, p.lo])).pad(0.15));
+  P.forEach((p, i) => {
+    dots.push(L.circleMarker([p.la, p.lo], {radius: 7.5, fillColor: col(p.ea / 100), fillOpacity: 1, color: '#000', weight: 1})
+      .bindTooltip(`<b>${esc(p.id)}</b><br>Early-adopter index ${p.ea}`, {direction: 'top', offset: [0, -6]})
+      .on('click', () => card(i)).addTo(map));
+  });
+  const q = document.getElementById('q');
+  q.innerHTML = P.map((p, i) => `<option value="${i}">${esc(p.id)} · ${esc(p.county)} · index ${p.ea}</option>`).join('');
+  q.addEventListener('change', () => { const k = +q.value; card(k); map.panTo([P[k].la, P[k].lo]); });
+  document.getElementById('up').onclick = () => S > 0 && card(S - 1);
+  document.getElementById('dn').onclick = () => S < P.length - 1 && card(S + 1);
+  card(0);
+}).catch(() => { document.getElementById('card').textContent = 'Could not load the map data.'; });
+</script>
+
+</body>
+</html>

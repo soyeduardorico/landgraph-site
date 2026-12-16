@@ -121,6 +121,7 @@ body{font-feature-settings:"tnum" 1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../../assets/countries.js"></script>
 <script>
 {
 const AX = [
@@ -201,6 +202,9 @@ fetch('map_data.json').then(r => r.json()).then(d => {
   document.getElementById('lede').textContent = `${d.summary.plans.toLocaleString()} neighbourhood plans, each with four indices: openness to development, ambition, environmental standards and innovation; ${d.summary.mapped.toLocaleString()} placed on their parish. Larger parishes write plans that are more ambitious, more open to development and more innovative. Hover over a dot for its indices, click it to open the plan.`;
   map = L.map('map', {zoomSnap: .5, attributionControl: true}).setView([52.7, -1.6], 6.5);
   map.attributionControl.addAttribution('Boundaries © ONS, OGL');
+  // Scotland and Wales outlines (assets/countries.js), below the data, never interactive
+  map.createPane('ctry'); map.getPane('ctry').style.zIndex = 390; map.getPane('ctry').style.pointerEvents = 'none';
+  (window.LG_COUNTRIES || []).forEach(c => L.polygon(c.rings, {pane: 'ctry', color: '#8a908c', weight: 1, fill: false, interactive: false}).addTo(map));
   L.geoJSON(d.lads, {style: {color: getComputedStyle(document.documentElement).getPropertyValue('--lad').trim() || '#ccc', weight: .7, fill: false}, interactive: false}).addTo(map);
   side(); draw();
 }).catch(err => { document.getElementById('lede').textContent = 'The map data could not be loaded.'; });

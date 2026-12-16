@@ -153,6 +153,7 @@ body{font-feature-settings:"tnum" 1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../../assets/countries.js"></script>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RAMP = [[29,47,107],[42,100,176],[47,163,214],[143,230,245]];
@@ -180,6 +181,8 @@ fetch('water_data.json').then(r => r.json()).then(d => {
   document.getElementById('fA').textContent = Math.round(100 * P.filter(p => p.it.length).length / P.length) + '%';
   map = L.map('map', {zoomSnap: .25, attributionControl: false}).fitBounds([[50.0, -5.6], [55.8, 1.7]]);
   L.geoJSON(d.outline, {style: {color: '#3a403c', weight: 1, fillColor: '#0d0f0e', fillOpacity: 1}, interactive: false}).addTo(map);
+  // Scotland (assets/countries.js) in the same style; England and Wales come from the page's own outline
+  (window.LG_COUNTRIES || []).filter(c => c.name === 'Scotland').forEach(c => L.polygon(c.rings, {color: '#3a403c', weight: 1, fillColor: '#0d0f0e', fillOpacity: 1, interactive: false}).addTo(map));
   P.forEach((p, i) => {
     const m = L.circleMarker([p.la, p.lo], {radius: 6.5, fillColor: p.it.length ? col(p.x / 100) : '#000', fillOpacity: 1, color: p.it.length ? '#000' : '#6b706d', weight: 1})
       .bindTooltip(`<b>${esc(p.n)}</b><br>Index ${p.x} · rank ${i + 1} of ${P.length}`, {direction: 'top', offset: [0, -6]})
