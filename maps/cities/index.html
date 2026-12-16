@@ -11,7 +11,7 @@
 /* VOICE work: a research catalogue, read like a newspaper data page
    IDEA a specimen sheet: every city drawn the same way, side by side, neighbourhoods as dots
    PICTURE the grid of 44 city dot-maps, coloured by the chosen measure; one cross-city scatter above
-   COLOUR black ground (same as the character map), light ink, teal for gains/character, orange-red for losses/chains
+   COLOUR black ground (same as the character map), light ink, teal for character, orange-red for chains; change and gentrification: red = gained / more, blue = fell / less
    TYPE Instrument Serif display + Instrument Sans text
    LAYOUT title + findings left, scatter right on laptop; controls bar; card grid; stacked on phone */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--gain:#3fc1b0;--mid:#4a4f4d}
@@ -56,7 +56,7 @@ table{border-collapse:collapse;font-size:14px;min-width:560px;width:100%}
 th,td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mut);font-weight:600}
-.pos{color:var(--gain)}.neg{color:var(--acc)}
+.pos{color:#ff5432}.neg{color:#6f9ff0}
 @media (max-width:760px){.top{grid-template-columns:1fr}.card.london .st{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
@@ -120,13 +120,13 @@ body{font-feature-settings:"tnum" 1}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LAY = [
   {k: 2, t: 'Street character index 2026', d: 'seq', lo: -1.5, hi: 1.5, f: v => v.toFixed(2)},
-  {k: 3, t: 'Change 2017–26', d: 'div', lo: -.4, hi: .4, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 3, t: 'Change 2017–26', d: 'heat', lo: -.4, hi: .4, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
   {k: 4, t: 'Chain share (food)', d: 'rev', lo: .05, hi: .35, f: v => Math.round(v * 100) + '%'},
-  {k: 5, t: 'Gentrification index', d: 'div', lo: -1.2, hi: 1.2, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 5, t: 'Gentrification index', d: 'heat', lo: -1.2, hi: 1.2, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
   {k: 7, t: 'Graduates 2021', d: 'seq', lo: .15, hi: .65, f: v => Math.round(v * 100) + '%'},
   {k: 12, t: 'New-wave food index', d: 'seq', lo: 0, hi: .45, f: v => Math.round(v * 100) + '%'},
-  {k: 9, t: 'Organic change index', d: 'div', lo: -1, hi: 1, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
-  {k: 10, t: 'Rising tide index', d: 'div', lo: -1.6, hi: 1.6, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 9, t: 'Organic change index', d: 'heat', lo: -1, hi: 1, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
+  {k: 10, t: 'Rising tide index', d: 'heat', lo: -1.6, hi: 1.6, f: v => (v > 0 ? '+' : '') + v.toFixed(2)},
   {k: 11, t: 'New-build index', d: 'seq', lo: 0, hi: .25, f: v => Math.round(v * 100) + '%'},
 ];
 const SORTS = [['size', 'Size', c => -c.msoas], ['lci', 'Character', c => -(c.lci_26 ?? -9)], ['ch', 'Change', c => -(c.lci_ch ?? -9)],
@@ -134,12 +134,13 @@ const SORTS = [['size', 'Size', c => -c.msoas], ['lci', 'Character', c => -(c.lc
 let lay = LAY[1], sortK = 'size', D;
 
 function mix(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
-const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], dark: [32, 36, 34], bright: [230, 240, 120]};
+const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], cold: [70, 130, 225], hot: [255, 84, 50], dark: [32, 36, 34], bright: [230, 240, 120]};
 function col(v, L) {
   if (v == null) return '#1c1e1d';
   let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
   if (L.d === 'rev') t = 1 - t;
   if (L.d === 'seq') return 'rgb(' + mix(C.dark, C.bright, t) + ')';
+  if (L.d === 'heat') return 'rgb(' + (t < .5 ? mix(C.cold, C.mid, t * 2) : mix(C.mid, C.hot, (t - .5) * 2)) + ')';  // red = more / gained, blue = less / fell
   return 'rgb(' + (t < .5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, (t - .5) * 2)) + ')';
 }
 function keyHtml(L) {

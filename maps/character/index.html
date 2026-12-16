@@ -168,6 +168,7 @@ body{font-feature-settings:"tnum" 1}
 <script src="../../assets/countries.js"></script>
 <script>
 {
+const HEAT = ['#1f4e9c','#3f7fd6','#9cbcea','#e6e6e2','#f6b09a','#f2683f','#b8291a'];  // red = gained / more, blue = fell / less
 const DIV = ['#8c510a','#c7893d','#ecd3a4','#eeeeea','#a6d9cf','#3f9c8c','#01625a'];
 const GRN = ['#f2f0d8','#dbe6b0','#b5d48a','#86bd66','#56a04a','#2e7f35','#145c24'];
 const PLM = ['#f4ecf3','#e3cbe0','#cfa6cb','#b77fb3','#9a5a98','#7a3b7b','#55225a'];
@@ -176,10 +177,10 @@ const LAY = [
   {k:'cs', t:'Character mix', d:'Character mix: how far the street leans to pubs, cafés, restaurants and hotels rather than takeaways, betting shops, supermarkets and petrol stations.', r:DIV, lo:'generic', hi:'character', f:v=>Math.round(v*100)+'%'},
   {k:'dn', t:'Street density', d:'Street density: how many shops, services and character businesses there are for the number of homes.', r:PLM, lo:'few', hi:'many', f:v=>Math.round(v)},
   {k:'rr', t:'Shop rent', d:'Shop rent against the typical shop rent in the council area.', r:DIV, lo:'below council median', hi:'above', f:v=>(v>0?'+':'')+Math.round(v)+'%'},
-  {k:'ch', t:'Character change 2017–26', d:'Change in the street character index between 2017 and 2026.', r:DIV, lo:'fell back', hi:'gained', f:v=>(v>0?'+':'')+v.toFixed(1)},
+  {k:'ch', t:'Character change 2017–26', d:'Change in the street character index between 2017 and 2026.', r:HEAT, lo:'fell back', hi:'gained', f:v=>(v>0?'+':'')+v.toFixed(1)},
   {k:'vi', t:'Visitor beds', d:'Holiday lets, caravan and camping sites and hotels for the number of homes.', r:PLM, lo:'few', hi:'many', f:v=>Math.round(v)},
   {k:'cn', t:'Chain share', d:'Chain share: food businesses (cafés, restaurants, pubs, takeaways, shops, hotels) trading under a chain or franchise name, 2026. Pub-company pubs mostly look independent.', r:DIV.slice().reverse(), b:[.001,.05,.1,.15,.2,.3], lo:'independent', hi:'chains', f:v=>Math.round(v*100)+'%'},
-  {k:'cc', t:'Chain-format change 2017–26', d:'Chain-format change: how far premises usually run by chains (drive-throughs, convenience stores, supermarkets, retail warehouses, petrol stations, betting shops, banks) gained or lost ground between 2017 and 2026, in percentage points. Bank and betting closures count as fewer chain formats.', r:DIV.slice().reverse(), b:[-.03,-.01,-.002,.002,.01,.03], lo:'fewer chain formats', hi:'more', f:v=>(v>0?'+':'')+(v*100).toFixed(v && Math.abs(v)<.01?1:0)+' pt'},
+  {k:'cc', t:'Chain-format change 2017–26', d:'Chain-format change: how far premises usually run by chains (drive-throughs, convenience stores, supermarkets, retail warehouses, petrol stations, betting shops, banks) gained or lost ground between 2017 and 2026, in percentage points. Bank and betting closures count as fewer chain formats.', r:HEAT, b:[-.03,-.01,-.002,.002,.01,.03], lo:'fewer chain formats', hi:'more', f:v=>(v>0?'+':'')+(v*100).toFixed(v && Math.abs(v)<.01?1:0)+' pt'},
   {k:'gr', t:'Grass farmland', d:'Grass as a share of farmed land, 2024. The rest is mostly arable.', r:GRN, lo:'arable', hi:'grass', f:v=>Math.round(v*100)+'%'},
 ];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

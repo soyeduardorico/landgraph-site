@@ -11,7 +11,7 @@
 /* VOICE work: a research map, same family as the parish character map
    IDEA the GLA's own high-street and town-centre boundaries, each street painted with what is on it
    PICTURE London on black, 640 high streets filled by the chosen measure, boroughs as grey lines
-   COLOUR black ground, light ink; teal = character / gains, orange-red = generic / losses; yellow-green ramp for levels
+   COLOUR black ground, light ink; teal = character, orange-red = generic; change and gentrification: red = gained / more, blue = fell / less; yellow-green ramp for levels
    TYPE Sofia Sans Condensed display + Instrument Sans text
    LAYOUT map left (2/3), measure buttons + card right on laptop; map, buttons, card stacked on phone */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45}
@@ -120,22 +120,23 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const pct = v => Math.round(v * 100) + '%', sg = v => (v > 0 ? '+' : '') + v.toFixed(2);
 const LAY = [
   {k: 'lci_26', t: 'Street character index 2026', d: 'seq', lo: -1.5, hi: 1.5, f: v => v.toFixed(2)},
-  {k: 'lci_ch', t: 'Character change 2017–26', d: 'div', lo: -.6, hi: .6, f: sg},
+  {k: 'lci_ch', t: 'Character change 2017–26', d: 'heat', lo: -.6, hi: .6, f: sg},
   {k: 'cs_26', t: 'Character share 2026', d: 'seq', lo: .4, hi: 1, f: pct},
   {k: 'cf_26', t: 'Chain formats 2026', d: 'rev', lo: .05, hi: .35, f: pct},
   {k: 'chain_share', t: 'Food chains (FHRS)', d: 'rev', lo: .05, hi: .4, f: pct},
   {k: 'nw_share', t: 'New-wave food index', d: 'seq', lo: 0, hi: .15, f: pct},
-  {k: 'organic', t: 'Organic change index', d: 'div', lo: -1.2, hi: 1.2, f: sg},
-  {k: 'tide', t: 'Rising tide index', d: 'div', lo: -1.5, hi: 1.5, f: sg},
+  {k: 'organic', t: 'Organic change index', d: 'heat', lo: -1.2, hi: 1.2, f: sg},
+  {k: 'tide', t: 'Rising tide index', d: 'heat', lo: -1.5, hi: 1.5, f: sg},
 ];
 let cur = LAY[0], kind = 'hs', D, map, layer, sel;
-const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], dark: [40, 44, 42], bright: [230, 240, 120]};
+const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], cold: [70, 130, 225], hot: [255, 84, 50], dark: [40, 44, 42], bright: [230, 240, 120]};
 const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
 function col(v, L) {
   if (v == null) return '#000';
   let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
   if (L.d === 'rev') t = 1 - t;
   if (L.d === 'seq') return 'rgb(' + mix(C.dark, C.bright, t) + ')';
+  if (L.d === 'heat') return 'rgb(' + (t < .5 ? mix(C.cold, C.mid, t * 2) : mix(C.mid, C.hot, (t - .5) * 2)) + ')';  // red = more / gained, blue = less / fell
   return 'rgb(' + (t < .5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, (t - .5) * 2)) + ')';
 }
 function legend() {
