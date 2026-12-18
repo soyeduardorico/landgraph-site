@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>City Murals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research map, sibling of the London high-streets map
+   IDEA a night street map of each English city with its good murals glowing on it
+   PICTURE the chosen city's streets drawn dark (OpenStreetMap), pink mural dots, neighbourhoods optionally tinted by an index
+   COLOUR black ground, grey streets, dark blue water, dark green parks, pink murals; red = more / gained, blue = less / fell
+   TYPE Sofia Sans Condensed display + Instrument Sans text
+   LAYOUT city chips across the top; map left (2/3), layer buttons + card right; stacked on phone */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45;--mu:#ff5ccd}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font:800 clamp(32px,4.4vw,50px)/1.02 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 8px;text-transform:uppercase}
+h1 span{color:var(--mu)}
+.lede{margin:0 0 14px;color:var(--mut);max-width:85ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;border-top:4px solid var(--ink);padding-top:12px}
+.chips button{font:600 13.5px 'Instrument Sans',sans-serif;padding:6px 9px;border:1px solid #3a3f3c;background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.chips button small{color:var(--mut);font-weight:400;margin-left:4px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true] small{color:#3a3f3c}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px}
+.grid>*{min-width:0}
+.mapwrap{border-top:4px solid var(--ink);position:relative}
+#map{height:min(80vh,820px);min-height:460px;background:#050505}
+.cityname{position:absolute;left:12px;top:14px;z-index:500;font:800 34px/1 'Sofia Sans Condensed',sans-serif;text-transform:uppercase;pointer-events:none;text-shadow:0 0 8px #000}
+.cityname small{display:block;font:600 14px 'Instrument Sans',sans-serif;text-transform:none;color:var(--mu);margin-top:4px}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mtg{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;text-align:left}
+.mtg i{width:12px;height:12px;border-radius:50%;background:var(--mu);flex:none;border:1px solid #000}
+.mtg small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.mtg[aria-pressed=true] small{color:#3a3f3c}
+.lab{font-size:13px;color:var(--mut);margin:4px 0 6px}
+.legend{font-size:13px;color:var(--mut);margin:6px 0 14px;min-height:46px}
+.legend .bar{display:flex;height:12px;margin:4px 0}
+.legend .bar i{flex:1}
+.legend .ends{display:flex;justify-content:space-between}
+#card{border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+#card h3{font:800 22px/1.05 'Sofia Sans Condensed',sans-serif;margin:0 0 4px;text-transform:uppercase}
+#card .sub{color:var(--mut);margin:0 0 8px}
+#card a{color:var(--ink);border-bottom:1px solid var(--mu);text-decoration:none}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.kv b{display:block;font-size:18px;color:var(--ink)}
+.kv div{color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+.leaflet-container{background:#050505;font-family:'Instrument Sans',sans-serif}
+.plab{color:#9aa09c;font:600 12px/1 'Instrument Sans',sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.plab.r0{font-size:14px;color:#c9cdca;text-transform:uppercase;letter-spacing:.06em}
+.plab.r2{font-size:11px;color:#7d837f;font-weight:400}
+#map .leaflet-popup-content-wrapper,#map .leaflet-popup-tip{background:#141615;color:var(--ink);border-radius:0;box-shadow:none;border:1px solid var(--mu)}
+#map .leaflet-popup-content{margin:10px 12px;font:14px/1.45 'Instrument Sans',sans-serif}
+#map .leaflet-popup-content a{color:var(--ink);border-bottom:1px solid var(--mu);text-decoration:none}
+#map .leaflet-popup-content .m{color:var(--mut);font-size:13px}
+#map a.leaflet-popup-close-button{color:var(--mut)}
+#map .leaflet-tooltip{background:rgba(20,22,21,.95);color:var(--ink);border:1px solid #3a3f3c;border-radius:0;box-shadow:none;padding:5px 8px}
+.leaflet-tooltip:before{display:none}
+.yrs{margin:0 0 14px}
+.yrs .lab b{color:var(--ink);font-weight:600}
+#hist{display:block;width:100%;height:46px}
+.dual{position:relative;height:26px}
+.dual input{position:absolute;left:0;top:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:26px}
+.dual input::-webkit-slider-runnable-track{height:2px;background:#3a3f3c}
+.dual input::-moz-range-track{height:2px;background:#3a3f3c}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--mu);border:2px solid #000;margin-top:-8px;cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--mu);border:2px solid #000;cursor:pointer}
+.ends2{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pre button{font:600 13px 'Instrument Sans',sans-serif;padding:5px 9px;border:1px solid #3a3f3c;background:var(--bg);color:var(--ink);cursor:pointer;min-height:32px}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:820px){.grid{grid-template-columns:1fr}#map{height:62vh}.cityname{font-size:26px}}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+#map .leaflet-control-attribution{background:rgba(0,0,0,.65);color:var(--mut);font-size:11px}#map .leaflet-control-attribution a{color:var(--mut)}
+</style>
+
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+<h1>Good murals in England's <span>cities</span></h1>
+<p class="lede">Composed murals photographed for Geograph and scored 4 or 5 of 5 on the Mural craft index, on a night street map of each of the 44 cities in the city catalogue. Neighbourhoods can be tinted by the catalogue's indices. Pick a city; click a dot for the photo.</p>
+<div class="chips" id="chips"></div>
+<div class="grid">
+  <div class="mapwrap"><div class="cityname" id="cname"></div><div id="map" role="img" aria-label="Street map of the chosen city with mural locations"></div></div>
+  <div class="side">
+    <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Good murals <span id="nMU"></span><small>Mural craft index 4&ndash;5 of 5; bigger dots = 5</small></span></button>
+    <div class="yrs"><div class="lab">Photo taken <b id="yrTxt"></b></div>
+      <svg id="hist" viewBox="0 0 230 46" preserveAspectRatio="none" aria-label="Murals photographed per year in this city"></svg>
+      <div class="dual"><input type="range" id="y0" min="2004" max="2026" step="1" value="2004" aria-label="From year"><input type="range" id="y1" min="2004" max="2026" step="1" value="2026" aria-label="To year"></div>
+      <div class="ends2"><span>2004 or earlier</span><span>2026</span></div>
+      <div class="pre" id="pre"><button data-r="2004,2026" aria-pressed="true">All years</button><button data-r="2004,2012">2004&ndash;12</button><button data-r="2013,2019">2013&ndash;19</button><button data-r="2020,2026">2020&ndash;26</button></div>
+    </div>
+    <div class="lab">Tint neighbourhoods by</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="legend" id="legend"></div>
+    <div id="card"><p class="sub">Click a mural or a neighbourhood.</p></div>
+    <p class="note">Neighbourhoods are 2021 MSOAs (about 8,000 residents) inside the city edge. Red = more / gained, blue = less / fell, within each city. Murals: only walls that Geograph photographers photographed, so coverage follows where they walked. The Mural craft index is derived from the photos using image processing. Photos &copy; their Geograph photographers (CC BY-SA 2.0), credited on each photo page. Streets, parks, water and place names &copy; OpenStreetMap contributors.</p>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SET = {gable: 'gable or side wall', frontage: 'shopfront or façade', lot: 'empty lot or hoarding', underpass: 'under a bridge', railway: 'railway or waterside', other: 'other setting'};
+const C = {mid: [74, 79, 77], cold: [70, 130, 225], hot: [255, 84, 50], dark: [40, 44, 42], bright: [230, 240, 120]};
+const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+let Y0 = 2004, Y1 = 2026, MK = [], META, cur = null, D, map, streetL, msoaL, muralL, labelL, showMU = true, sel;
+const fmt = (L, v) => v == null ? 'no data' : L.k === 'deg21' ? Math.round(v * 100) + '%' : L.k === 'nw_vs_trad' ? v.toFixed(2) : (L.d === 'heat' && v > 0 ? '+' : '') + v.toFixed(2);
+function col(v, L) {
+  let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
+  if (L.d === 'heat') return 'rgb(' + (t < .5 ? mix(C.cold, C.mid, t * 2) : mix(C.mid, C.hot, (t - .5) * 2)) + ')';
+  return 'rgb(' + mix(C.dark, C.bright, t) + ')';
+}
+// ---- streets: OpenStreetMap drawn into canvas tiles
+const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
+function streetLayer(b64) {
+  const bin = atob(b64.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const dv = new DataView(buf), x0 = dv.getFloat64(0, true), y0 = dv.getFloat64(8, true), q = dv.getFloat64(16, true);
+  const u = new Uint16Array(buf, 24), G = 2000, grid = new Map();
+  for (let i = 0; i < u.length;) {
+    const c = u[i], n = u[i + 1], o = i + 2; let a = 1e9, b = 1e9, e = -1, f = -1;
+    for (let j = 0; j < n; j++) { const x = u[o + 2 * j], y = u[o + 2 * j + 1]; if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const w = {c, o, n, a, b, e, f, s: 0};
+    for (let gx = Math.floor(a / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(b / G); gy <= Math.floor(f / G); gy++) {
+      const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(w); }
+    i = o + 2 * n;
+  }
+  const R = 6378137 * Math.PI, dpr = Math.min(2, window.devicePixelRatio || 1); let stamp = 0;
+  const SL = L.GridLayer.extend({createTile(t) {
+    const cv = document.createElement('canvas'), sz = 256; cv.width = cv.height = sz * dpr; cv.style.width = cv.style.height = sz + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = 'round';
+    const res = 2 * R / (sz * 2 ** t.z), mx = -R + t.x * sz * res, my = R - t.y * sz * res, pad = 8 * res;
+    const ua = (mx - pad - x0) / q, ue = (mx + sz * res + pad - x0) / q, uf = (my + pad - y0) / q, ub = (my - sz * res - pad - y0) / q;
+    if (ue < 0 || uf < 0 || ua > 65535 || ub > 65535) return cv;
+    const st = ++stamp, by = {};
+    for (let gx = Math.floor(Math.max(0, ua) / G); gx <= Math.floor(Math.min(65535, ue) / G); gx++)
+      for (let gy = Math.floor(Math.max(0, ub) / G); gy <= Math.floor(Math.min(65535, uf) / G); gy++)
+        for (const w of grid.get(gx * 65536 + gy) || []) {
+          if (w.s === st || w.e < ua || w.a > ue || w.f < ub || w.b > uf) continue;
+          w.s = st; (by[w.c] = by[w.c] || []).push(w); }
+    const px = x => (x0 + x * q - mx) / res, py = y => (my - y0 - y * q) / res;
+    const trace = w => { ctx.moveTo(px(u[w.o]), py(u[w.o + 1])); for (let j = 1; j < w.n; j++) ctx.lineTo(px(u[w.o + 2 * j]), py(u[w.o + 2 * j + 1])); };
+    if (by[10]) { ctx.beginPath(); by[10].forEach(trace); ctx.fillStyle = '#0d1a10'; ctx.fill('evenodd'); }
+    if (by[9]) { ctx.beginPath(); by[9].forEach(trace); ctx.fillStyle = '#0e1c26'; ctx.fill('evenodd'); }
+    const zw = Math.max(.45, Math.min(2.4, (t.z - 9) / 4));
+    if (by[8] && t.z >= 11) { ctx.beginPath(); by[8].forEach(trace); ctx.strokeStyle = '#3d3742'; ctx.lineWidth = 1.1 * zw; ctx.setLineDash([4 * zw, 3 * zw]); ctx.stroke(); ctx.setLineDash([]); }
+    for (const [c, col, wd] of ST.slice().reverse()) {
+      if (!by[c] || (c === 4 && t.z < 12) || (c === 5 && t.z < 14) || (c === 3 && t.z < 11)) continue;
+      ctx.beginPath(); by[c].forEach(trace); ctx.strokeStyle = col; ctx.lineWidth = wd * zw; ctx.stroke();
+    }
+    return cv;
+  }});
+  return new SL({maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
+    attribution: 'Streets &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+}
+// ---- layers
+function legend() {
+  const el = document.getElementById('legend');
+  if (!cur) { el.innerHTML = 'Streets only: no neighbourhood tint.'; return; }
+  const n = 9, b = [];
+  for (let i = 0; i < n; i++) b.push(`<i style="background:${col(cur.lo + (cur.hi - cur.lo) * i / (n - 1), cur)}"></i>`);
+  const e = cur.d === 'heat' ? ['less / fell', 'more / gained'] : [fmt(cur, cur.lo), fmt(cur, cur.hi)];
+  el.innerHTML = `<b style="color:var(--ink)">${esc(cur.t)}</b><div class="bar">${b.join('')}</div><div class="ends"><span>${esc(e[0])}</span><span>${esc(e[1])}</span></div>`;
+}
+function msoaStyle(f) {
+  const v = cur && f.properties[cur.k], on = sel === f.properties.c;
+  if (!cur) return {fill: false, color: on ? '#fff' : '#2a2e2c', weight: on ? 2 : .6, opacity: on ? 1 : .8};
+  return {fill: true, fillColor: v == null ? '#000' : col(v, cur), fillOpacity: v == null ? .3 : .55, color: on ? '#fff' : '#000', weight: on ? 2 : .4};
+}
+function msoaCard(p) {
+  const kv = META.lay.map(L => `<div><b>${esc(fmt(L, p[L.k]))}</b>${esc(L.t.toLowerCase())}</div>`).join('');
+  document.getElementById('card').innerHTML = `<h3>${esc(p.d || p.c)}</h3><p class="sub">Neighbourhood ${esc(p.c)}</p><div class="kv">${kv}</div>`;
+}
+function muralCard(m) {
+  const [la, lo, id, t, y, q, st] = m;
+  document.getElementById('card').innerHTML = `<h3>${esc(t)}</h3><p class="sub">${y ? esc(y) + ' · ' : ''}craft ${q} of 5 · ${esc(SET[st] || st)}</p><a href="https://www.geograph.org.uk/photo/${Number(id)}" target="_blank" rel="noopener">Photo and credit on Geograph ↗</a>`;
+}
+function setLayer(L) {
+  cur = L; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.k || '') === (L ? L.k : '')));
+  if (msoaL) msoaL.setStyle(msoaStyle); legend();
+}
+function load(s) {
+  const c = META.cities.find(x => x.s === s) || META.cities[0];
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === c.s));
+  document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${c.m.toLocaleString('en-GB')} good mural${c.m === 1 ? '' : 's'}</small>`;
+  document.getElementById('nMU').textContent = '(' + c.m.toLocaleString('en-GB') + ')';
+  document.getElementById('card').innerHTML = '<p class="sub">Click a mural or a neighbourhood.</p>';
+  sel = null;
+  const [a, b, e, f] = c.bbox; map.fitBounds([[b, a], [f, e]], {padding: [10, 10]});
+  [streetL, msoaL, muralL, labelL].forEach(x => x && map.removeLayer(x));
+  streetL = msoaL = muralL = labelL = null; MK = [];
+  fetch('streets/' + c.s + '.txt').then(r => r.ok ? r.text() : null).then(t => { if (t && c.s === location.hash.slice(1)) { streetL = streetLayer(t).addTo(map); } }).catch(() => {});
+  fetch('city/' + c.s + '.json').then(r => r.json()).then(d => {
+    if (c.s !== location.hash.slice(1)) return;
+    D = d;
+    msoaL = L.geoJSON(d.msoa, {pane: 'msoa', style: msoaStyle, onEachFeature: (f, ly) => {
+      ly.bindTooltip(() => `<b>${esc(f.properties.d)}</b>${cur ? '<br>' + esc(cur.t) + ': <b>' + esc(fmt(cur, f.properties[cur.k])) + '</b>' : ''}`, {sticky: true});
+      ly.on('click', () => { sel = f.properties.c; msoaL.setStyle(msoaStyle); msoaCard(f.properties); });
+    }}).addTo(map);
+    labelL = L.layerGroup(d.labels.map(([la, lo, n, r]) => L.marker([la, lo], {pane: 'lab', interactive: false,
+      icon: L.divIcon({className: '', html: `<div class="plab r${r}">${esc(n)}</div>`, iconSize: [0, 0]})})));
+    { let i = 0; labelL.eachLayer(m => { m._n = d.labels[i++][2]; }); }
+    labelL._r = d.labels.map(x => x[3]);
+    showLabels(); labelL.addTo(map);
+    const R = L.canvas({pane: 'mu', padding: .3});
+    MK = d.murals.map(m => [m[4] ? Math.max(Y0MIN, m[4]) : 0, L.circleMarker([m[0], m[1]], {renderer: R, pane: 'mu', radius: m[5] === 5 ? 5 : 4, color: '#000', weight: 1, fillColor: '#ff5ccd', fillOpacity: m[5] === 5 ? 1 : .8})
+      .on('click', () => muralCard(m))
+      .bindPopup(`<b>${esc(m[3])}</b><div class="m">${m[4] ? esc(m[4]) + ' · ' : ''}craft ${m[5]} of 5 · ${esc(SET[m[6]] || m[6])}</div><a href="https://www.geograph.org.uk/photo/${Number(m[2])}" target="_blank" rel="noopener">Photo and credit on Geograph ↗</a>`, {maxWidth: 260})]);
+    muralL = L.layerGroup(); filterYears();
+    if (showMU) muralL.addTo(map);
+  }).catch(() => { document.getElementById('card').innerHTML = '<p class="sub">Could not load this city.</p>'; });
+}
+function showLabels() {
+  // rank filter by zoom, then greedy collision test (bigger places first) so names never overlap
+  if (!labelL) return;
+  const z = map.getZoom(), lim = z < 11.5 ? 0 : z < 13.5 ? 1 : 2, ms = [], boxes = [];
+  let i = 0; labelL.eachLayer(m => { ms.push([labelL._r[i++], m]); });
+  ms.sort((a, b) => a[0] - b[0]);
+  for (const [r, m] of ms) {
+    const el = m.getElement(); if (!el) continue;
+    let show = r <= lim;
+    if (show) {
+      const p = map.latLngToContainerPoint(m.getLatLng()), w = (m._n.length * (r === 0 ? 9.5 : r === 1 ? 7 : 6.2)) / 2 + 4, h = r === 0 ? 10 : 8;
+      const bx = [p.x - w, p.y - h, p.x + w, p.y + h];
+      show = !boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
+      if (show) boxes.push(bx);
+    }
+    el.style.display = show ? '' : 'none';
+  }
+}
+const Y0MIN = 2004, Y0MAX = 2026;
+function filterYears() {
+  // murals photographed in [Y0, Y1]; photos before 2004 count as 2004; undated photos only with all years
+  const all = Y0 === Y0MIN && Y1 === Y0MAX;
+  if (muralL) { muralL.clearLayers(); MK.forEach(([y, mk]) => { if (all || (y && y >= Y0 && y <= Y1)) muralL.addLayer(mk); }); }
+  const n = muralL ? muralL.getLayers().length : 0, tot = MK.length;
+  document.getElementById('yrTxt').textContent = all ? 'any year' : Y0 === Y1 ? String(Y0) : `${Y0 === Y0MIN ? '\u22642004' : Y0}\u2013${Y1}`;
+  const c = META && META.cities.find(x => x.s === location.hash.slice(1));
+  if (c) document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${all ? '' : n.toLocaleString('en-GB') + ' of '}${tot.toLocaleString('en-GB')} good mural${tot === 1 ? '' : 's'}${all ? '' : ', photographed ' + esc(document.getElementById('yrTxt').textContent)}</small>`;
+  document.getElementById('nMU').textContent = '(' + (all ? '' : n.toLocaleString('en-GB') + ' of ') + tot.toLocaleString('en-GB') + ')';
+  document.querySelectorAll('#pre button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === Y0 + ',' + Y1));
+  // histogram of this city's murals per year
+  const cnt = {}; MK.forEach(([y]) => { if (y) cnt[y] = (cnt[y] || 0) + 1; });
+  const yrs = Y0MAX - Y0MIN + 1, mx = Math.max(1, ...Object.values(cnt)), bw = 230 / yrs;
+  let g = '';
+  for (let y = Y0MIN; y <= Y0MAX; y++) { const h = (cnt[y] || 0) / mx * 44, on = y >= Y0 && y <= Y1;
+    g += `<rect x="${((y - Y0MIN) * bw + .5).toFixed(1)}" y="${(46 - h).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${h.toFixed(1)}" fill="${on ? '#ff5ccd' : '#2e3230'}"><title>${y}: ${cnt[y] || 0}</title></rect>`; }
+  document.getElementById('hist').innerHTML = g;
+}
+function setYears(a, b) {
+  Y0 = Math.min(a, b); Y1 = Math.max(a, b);
+  document.getElementById('y0').value = Y0; document.getElementById('y1').value = Y1; filterYears();
+}
+fetch('cities.json').then(r => r.json()).then(meta => {
+  const yIn = () => setYears(+document.getElementById('y0').value, +document.getElementById('y1').value);
+  document.getElementById('y0').addEventListener('input', yIn); document.getElementById('y1').addEventListener('input', yIn);
+  document.getElementById('pre').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const [a, z] = b.dataset.r.split(',').map(Number); setYears(a, z); } });
+  META = meta;
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, minZoom: 9, zoomControl: false});
+  L.control.zoom({position: 'topright'}).addTo(map);
+  [['msoa', 410], ['lab', 440], ['mu', 450]].forEach(([n, z]) => { map.createPane(n); map.getPane(n).style.zIndex = z; });
+  map.getPane('lab').style.pointerEvents = 'none';
+  map.on('zoomend moveend', showLabels); map.on('layeradd', e => { if (e.layer === labelL) setTimeout(showLabels, 0); });
+  document.getElementById('chips').innerHTML = meta.cities.map(c => `<button data-s="${esc(c.s)}" aria-pressed="false">${esc(c.n)}<small>${c.m}</small></button>`).join('');
+  document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.s; });
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = `<button data-k="" aria-pressed="true">Streets only</button>` + meta.lay.map(L => `<button data-k="${esc(L.k)}" aria-pressed="false">${esc(L.t)}</button>`).join('');
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLayer(meta.lay.find(L => L.k === b.dataset.k) || null); });
+  document.getElementById('tMU').onclick = function () { showMU = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', showMU); if (muralL) showMU ? muralL.addTo(map) : map.removeLayer(muralL); };
+  legend();
+  const go = () => { const s = location.hash.slice(1); if (meta.cities.some(c => c.s === s)) load(s); else location.replace('#' + meta.cities[0].s); };
+  window.addEventListener('hashchange', go);
+  if (!meta.cities.some(c => c.s === location.hash.slice(1))) history.replaceState(null, '', '#' + meta.cities[0].s);
+  go();
+}).catch(() => { document.getElementById('map').textContent = 'Could not load cities.json.'; });
+</script>
+
+</body>
+</html>
