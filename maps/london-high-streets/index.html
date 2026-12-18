@@ -109,15 +109,16 @@ body{font-feature-settings:"tnum" 1}
 <div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
 <div class="wrap">
 <h1>London's high streets, street by street</h1>
-<p class="lede">The GLA's 618 high streets and 234 town centres, each filled with what is on it: the Street character index, chain share and the New-wave food index, with how they changed since 2017. Hover for numbers, click a street for details.</p>
+<p class="lede">The GLA's 618 high streets and 234 town centres, each filled with what is on it: the Street character index, chain share and the New-wave food index, with how they changed since 2017. Pink dots: iconic murals photographed for Geograph. Hover for numbers, click a street for details.</p>
 <div class="grid">
   <div class="mapwrap"><div id="map" role="img" aria-label="Map of London high streets"></div></div>
   <div class="side">
     <div class="row"><button class="tg" id="tHS" aria-pressed="true">High streets</button><button class="tg" id="tTC" aria-pressed="false">Town centres</button><button class="tg" id="tNO" aria-pressed="false">Streets only</button></div>
+    <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Iconic murals <span id="nMU"></span><small>Composed murals in Geograph photos, Mural craft index 4–5 of 5</small></span></button>
     <div class="tabs" id="tabs"></div>
     <div class="legend" id="legend"></div>
     <div id="card"><p class="sub">Click a high street.</p></div>
-    <p class="note">Black: too few businesses to say. Grey lines: boroughs. Streets, railways, parks, water and place names &copy; OpenStreetMap contributors. The Organic change and Rising tide indices describe the surrounding neighbourhood.</p>
+    <p class="note">Black: too few businesses to say. Grey lines: boroughs. Murals: photos &copy; their Geograph photographers (CC BY-SA 2.0), credited on each photo page; the Mural craft index is derived from the photos using image processing. Streets, railways, parks, water and place names &copy; OpenStreetMap contributors. The Organic change and Rising tide indices describe the surrounding neighbourhood.</p>
   </div>
 </div>
 <div class="com" id="com"><p><b>Where the character is.</b> The top of the Street character index is what you would expect: Notting Hill Gate, Portobello Road, Chapel Market, Brick Lane, Old Brompton Road, Earl's Court Road. High streets in graduate neighbourhoods score higher, and the difference is mostly in the mix: more cafés, restaurants and pubs, fewer takeaways, betting shops and supermarkets.</p>
@@ -143,6 +144,18 @@ const LAY = [
   {k: 'tide', t: 'Rising tide index', d: 'heat', lo: -1.5, hi: 1.5, f: sg},
 ];
 let cur = LAY[0], kind = 'hs', D, map, layer, sel, mural, labelL;
+const SET = {gable: 'gable or side wall', frontage: 'shopfront or façade', lot: 'empty lot or hoarding', underpass: 'under a bridge', railway: 'railway or waterside', other: 'other setting'};
+function murals() {
+  map.createPane('mu'); map.getPane('mu').style.zIndex = 450;
+  const R = L.canvas({pane: 'mu', padding: .3});
+  mural = L.layerGroup((D.murals || []).map(([la, lo, id, t, y, q, st]) =>
+    L.circleMarker([la, lo], {renderer: R, pane: 'mu', radius: q === 5 ? 4.5 : 3.5, color: '#000', weight: 1, fillColor: '#ff5ccd', fillOpacity: q === 5 ? 1 : .75})
+      .bindPopup(`<b>${esc(t)}</b><div class="m">${y ? esc(y) + ' · ' : ''}craft ${q} of 5 · ${esc(SET[st] || st)}</div><a href="https://www.geograph.org.uk/photo/${Number(id)}" target="_blank" rel="noopener">Photo and credit on Geograph ↗</a>`, {maxWidth: 260})));
+  mural.addTo(map);
+  document.getElementById('nMU').textContent = '(' + (D.murals || []).length.toLocaleString('en-GB') + ')';
+  const b = document.getElementById('tMU');
+  b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? mural.addTo(map) : map.removeLayer(mural); };
+}
 const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], cold: [70, 130, 225], hot: [255, 84, 50], dark: [40, 44, 42], bright: [230, 240, 120]};
 const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
 function col(v, L) {
@@ -272,6 +285,7 @@ fetch('hs_data.json').then(r => r.json()).then(d => {
   document.getElementById('tHS').onclick = () => tg('hs'); document.getElementById('tTC').onclick = () => tg('tc'); document.getElementById('tNO').onclick = () => tg('none');
   streets();
   draw();
+  murals();
 }).catch(() => { document.getElementById('map').textContent = 'Could not load hs_data.json.'; });
 </script>
 

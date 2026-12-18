@@ -9,7 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* VOICE work: a research map, sibling of the London high-streets map
-   IDEA a night street map of each English city with its good murals glowing on it
+   IDEA a night street map of each English city with its iconic murals glowing on it
    PICTURE the chosen city's streets drawn dark (OpenStreetMap), pink mural dots, neighbourhoods optionally tinted by an index
    COLOUR black ground, grey streets, dark blue water, dark green parks, pink murals; red = more / gained, blue = less / fell
    TYPE Sofia Sans Condensed display + Instrument Sans text
@@ -124,13 +124,13 @@ body{font-feature-settings:"tnum" 1}
 </style>
 <div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><a class="lg-r" href="../../atlas.html">← Atlas</a><a class="lg-c" href="../../index.html#contact">Get in touch ↗</a></div>
 <div class="wrap">
-<h1>Good murals in England's <span>cities</span></h1>
+<h1>Iconic murals in England's <span>cities</span></h1>
 <p class="lede">Composed murals photographed for Geograph and scored 4 or 5 of 5 on the Mural craft index, on a night street map of each of the 44 cities in the city catalogue. Neighbourhoods can be tinted by the catalogue's indices. Pick a city; click a dot for the photo.</p>
 <div class="chips" id="chips"></div>
 <div class="grid">
   <div class="mapwrap"><div class="cityname" id="cname"></div><div id="map" role="img" aria-label="Street map of the chosen city with mural locations"></div></div>
   <div class="side">
-    <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Good murals <span id="nMU"></span><small>Mural craft index 4&ndash;5 of 5; bigger dots = 5</small></span></button>
+    <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Iconic murals <span id="nMU"></span><small>Mural craft index 4&ndash;5 of 5; bigger dots = 5</small></span></button>
     <div class="yrs"><div class="lab">Photo taken <b id="yrTxt"></b></div>
       <svg id="hist" viewBox="0 0 230 46" preserveAspectRatio="none" aria-label="Murals photographed per year in this city"></svg>
       <div class="dual"><input type="range" id="y0" min="2004" max="2026" step="1" value="2004" aria-label="From year"><input type="range" id="y1" min="2004" max="2026" step="1" value="2026" aria-label="To year"></div>
@@ -231,7 +231,7 @@ function setLayer(L) {
 function load(s) {
   const c = META.cities.find(x => x.s === s) || META.cities[0];
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === c.s));
-  document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${c.m.toLocaleString('en-GB')} good mural${c.m === 1 ? '' : 's'}</small>`;
+  document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${c.m.toLocaleString('en-GB')} iconic mural${c.m === 1 ? '' : 's'}</small>`;
   document.getElementById('nMU').textContent = '(' + c.m.toLocaleString('en-GB') + ')';
   document.getElementById('card').innerHTML = '<p class="sub">Click a mural or a neighbourhood.</p>';
   sel = null;
@@ -285,7 +285,7 @@ function filterYears() {
   const n = muralL ? muralL.getLayers().length : 0, tot = MK.length;
   document.getElementById('yrTxt').textContent = all ? 'any year' : Y0 === Y1 ? String(Y0) : `${Y0 === Y0MIN ? '\u22642004' : Y0}\u2013${Y1}`;
   const c = META && META.cities.find(x => x.s === location.hash.slice(1));
-  if (c) document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${all ? '' : n.toLocaleString('en-GB') + ' of '}${tot.toLocaleString('en-GB')} good mural${tot === 1 ? '' : 's'}${all ? '' : ', photographed ' + esc(document.getElementById('yrTxt').textContent)}</small>`;
+  if (c) document.getElementById('cname').innerHTML = `${esc(c.n)}<small>${all ? '' : n.toLocaleString('en-GB') + ' of '}${tot.toLocaleString('en-GB')} iconic mural${tot === 1 ? '' : 's'}${all ? '' : ', photographed ' + esc(document.getElementById('yrTxt').textContent)}</small>`;
   document.getElementById('nMU').textContent = '(' + (all ? '' : n.toLocaleString('en-GB') + ' of ') + tot.toLocaleString('en-GB') + ')';
   document.querySelectorAll('#pre button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === Y0 + ',' + Y1));
   // histogram of this city's murals per year
