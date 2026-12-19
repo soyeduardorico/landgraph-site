@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<title>London High Street Character</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a research map, same family as the parish character map
+   IDEA the GLA's own high-street and town-centre boundaries, each street painted with what is on it
+   PICTURE London on black, 640 high streets filled by the chosen measure, boroughs as grey lines
+   COLOUR black ground, light ink; teal = character, orange-red = generic; change and gentrification: red = gained / more, blue = fell / less; yellow-green ramp for levels
+   TYPE Sofia Sans Condensed display + Instrument Sans text
+   LAYOUT map left (2/3), measure buttons + card right on laptop; map, buttons, card stacked on phone */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font:800 clamp(32px,4.4vw,50px)/1.02 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 8px;text-transform:uppercase}
+.lede{margin:0 0 16px;color:var(--mut);max-width:85ch}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px}
+.grid>*{min-width:0}
+.mapwrap{border-top:4px solid var(--ink)}
+#map{height:min(82vh,820px);min-height:460px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:6px;margin:8px 0 12px}
+.row .tg{flex:1}
+.mtg{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;text-align:left}
+.mtg i{width:12px;height:12px;border-radius:50%;background:var(--mu);flex:none;border:1px solid #000}
+.btg i{background:linear-gradient(90deg,#f0a640 50%,#5fd0c4 50%) !important}
+.cat{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px}.cat span{display:flex;align-items:center;gap:6px}.cat i{width:14px;height:14px;display:inline-block}
+.mtg small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.mtg[aria-pressed=true] small{color:#3a3f3c}
+:root{--mu:#ff5ccd}
+#map .leaflet-popup-content-wrapper,#map .leaflet-popup-tip{background:#141615;color:var(--ink);border-radius:0;box-shadow:none;border:1px solid var(--mu)}
+#map .leaflet-popup-content{margin:10px 12px;font:14px/1.45 'Instrument Sans',sans-serif}
+#map .leaflet-popup-content a{color:var(--ink);border-bottom:1px solid var(--mu);text-decoration:none}
+#map .leaflet-popup-content .m{color:var(--mut);font-size:13px}
+#map a.leaflet-popup-close-button{color:var(--mut)}
+.legend{font-size:13px;color:var(--mut);margin:6px 0 14px}
+.legend .bar{display:flex;height:12px;margin:4px 0}
+.legend .bar i{flex:1}
+.legend .ends{display:flex;justify-content:space-between}
+#card{border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+#card h3{font:800 24px/1.05 'Sofia Sans Condensed',sans-serif;margin:0 0 2px;text-transform:uppercase}
+#card .sub{color:var(--mut);margin:0 0 8px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.kv b{display:block;font-size:18px}
+.kv div{color:var(--mut)}
+.kv div b{color:var(--ink)}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+.leaflet-container{background:var(--bg);font-family:'Instrument Sans',sans-serif}
+#map .leaflet-tooltip{background:rgba(205,210,214,.92) !important;color:#0b2559;border:1px solid #0b2559;border-radius:0;box-shadow:none;padding:5px 8px;white-space:normal;width:230px}
+#map .leaflet-tooltip,#map .leaflet-tooltip b{color:#0b2559 !important}
+.leaflet-tooltip:before{display:none}
+.com{columns:2 380px;column-gap:32px;margin-top:28px;border-top:4px solid var(--ink);padding-top:14px}
+.com p{margin:0 0 12px;break-inside:avoid}
+@media (max-width:820px){.grid{grid-template-columns:1fr}#map{height:62vh}}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.plab{color:#9aa09c;font:600 12px/1 'Instrument Sans',sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.plab.r0{font-size:14px;color:#c9cdca;text-transform:uppercase;letter-spacing:.06em}
+.plab.r2{font-size:11px;color:#7d837f;font-weight:400}
+#map .leaflet-control-attribution{background:rgba(0,0,0,.65);color:var(--mut);font-size:11px}#map .leaflet-control-attribution a{color:var(--mut)}
+</style>
+
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#2b2d2c !important;border-bottom-color:#4a4e4c !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#a3a8a5 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+<h1>London's high streets, street by street</h1>
+<p class="lede">The GLA's 618 high streets and 234 town centres, each filled with what is on it: the Street character index, chain share and the New-wave food index, with how they changed since 2017. Pink dots: iconic murals photographed for Geograph. Hover for numbers, click a street for details.</p>
+<div class="grid">
+  <div class="mapwrap"><div id="map" role="img" aria-label="Map of London high streets"></div></div>
+  <div class="side">
+    <div class="row"><button class="tg" id="tHS" aria-pressed="true">High streets</button><button class="tg" id="tTC" aria-pressed="false">Town centres</button><button class="tg" id="tNO" aria-pressed="false">Streets only</button></div>
+    <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Iconic murals <span id="nMU"></span><small>Composed murals in Geograph photos, Mural craft index 4–5 of 5</small></span></button>
+    <button class="tg mtg btg" id="tBB" aria-pressed="false"><i></i><span>Butchers and bakers <span id="nBB"></span><small>Orange = halal or community shop (cultural), teal = artisan or premium (craft)</small></span></button>
+    <div class="tabs" id="tabs"></div>
+    <div class="legend" id="legend"></div>
+    <div id="card"><p class="sub">Click a high street.</p></div>
+    <p class="note">Black: too few businesses to say. Grey lines: boroughs. Murals: photos &copy; their Geograph photographers (CC BY-SA 2.0), credited on each photo page; the Mural craft index is derived from the photos using image processing. Streets, railways, parks, water and place names &copy; OpenStreetMap contributors. The Organic change and Rising tide indices describe the surrounding neighbourhood.</p>
+  </div>
+</div>
+<div class="com" id="com"><p><b>Where the character is.</b> The top of the Street character index is what you would expect: Notting Hill Gate, Portobello Road, Chapel Market, Brick Lane, Old Brompton Road, Earl's Court Road. High streets in graduate neighbourhoods score higher, and the difference is mostly in the mix: more cafés, restaurants and pubs, fewer takeaways, betting shops and supermarkets.</p>
+<p><b>Rising-tide areas have generic high streets.</b> Where the wider area rose fastest in price (mostly outer London: Barking, Havering, Bexley, Newham, Redbridge), high streets have much less character and added slightly more chain formats since 2017. The tide lifts prices, not the street.</p>
+<p><b>Change 2017–26.</b> On individual high streets, neither kind of gentrification goes with a character gain. In town centres it does a little: where the neighbourhood's graduate share rose most, the centre's character rose more. Big jumps on small streets (Hornchurch's Sutton's Lane, Gants Hill) are mostly a few units changing use.</p>
+<p><b>The new wave.</b> The streets highest on the New-wave food index are the ones a Londoner would name: Chatsworth Road in Homerton, Herne Hill, Crystal Palace, Highbury Park, Highgate, Kennington, Southwark Park Road, Maida Vale. The new wave sits where graduates already are, not (yet) where they are arriving, and is weakest where the rising tide is strongest. Read it as a street-level tendency, not a list of venues.</p>
+<p><b>Sources.</b> The indices are derived from open official data such as the business rates lists and the food hygiene register, using data processing. GLA High Street Data Service boundaries; VOA rating lists 2010–2026; FSA food hygiene register; ONS and Census for neighbourhoods.</p>
+<p><b>Two kinds of character.</b> Butchers and bakeries split two ways: halal and community shops (Turkish, Polish, Caribbean, Afghan naan...) on one side, artisan and premium shops on the other. Both go with a lively street; community shops keep the food chains out, artisan ones come with the new-wave scene. Streets are coloured by which kind sits on them; the mixed ones (purple) are where the two meet. Shop types are derived from the businesses' names in the food hygiene register using text processing.</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => Math.round(v * 100) + '%', sg = v => (v > 0 ? '+' : '') + v.toFixed(2);
+const LAY = [
+  {k: 'lci_26', t: 'Street character index 2026', d: 'seq', lo: -1.5, hi: 1.5, f: v => v.toFixed(2)},
+  {k: 'lci_ch', t: 'Character change 2017–26', d: 'heat', lo: -.6, hi: .6, f: sg},
+  {k: 'cs_26', t: 'Character share 2026', d: 'seq', lo: .4, hi: 1, f: pct},
+  {k: 'cf_26', t: 'Chain formats 2026', d: 'rev', lo: .05, hi: .35, f: pct},
+  {k: 'chain_share', t: 'Food chains (FHRS)', d: 'rev', lo: .05, hi: .4, f: pct},
+  {k: 'nw_share', t: 'New-wave food index', d: 'seq', lo: 0, hi: .15, f: pct},
+  {k: 'organic', t: 'Organic change index', d: 'heat', lo: -1.2, hi: 1.2, f: sg},
+  {k: 'tide', t: 'Rising tide index', d: 'heat', lo: -1.5, hi: 1.5, f: sg},
+  {k: 'bb_mix', t: 'Butcher and baker mix', d: 'cat', lo: 0, hi: 3, f: v => CAT[v][0]},
+];
+let cur = LAY[0], kind = 'hs', D, map, layer, sel, mural, labelL;
+const SET = {gable: 'gable or side wall', frontage: 'shopfront or façade', lot: 'empty lot or hoarding', underpass: 'under a bridge', railway: 'railway or waterside', other: 'other setting'};
+function murals() {
+  map.createPane('mu'); map.getPane('mu').style.zIndex = 450;
+  const R = L.canvas({pane: 'mu', padding: .3});
+  mural = L.layerGroup((D.murals || []).map(([la, lo, id, t, y, q, st]) =>
+    L.circleMarker([la, lo], {renderer: R, pane: 'mu', radius: q === 5 ? 4.5 : 3.5, color: '#000', weight: 1, fillColor: '#ff5ccd', fillOpacity: q === 5 ? 1 : .75})
+      .bindPopup(`<b>${esc(t)}</b><div class="m">${y ? esc(y) + ' · ' : ''}craft ${q} of 5 · ${esc(SET[st] || st)}</div><a href="https://www.geograph.org.uk/photo/${Number(id)}" target="_blank" rel="noopener">Photo and credit on Geograph ↗</a>`, {maxWidth: 260})));
+  mural.addTo(map);
+  document.getElementById('nMU').textContent = '(' + (D.murals || []).length.toLocaleString('en-GB') + ')';
+  const b = document.getElementById('tMU');
+  b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? mural.addTo(map) : map.removeLayer(mural); };
+}
+const CAT = [['neither', '#2a2e2c'], ['cultural only', '#f0a640'], ['craft only', '#5fd0c4'], ['both: mixed', '#b98cff']];
+const BBC = {cultural: '#f0a640', craft: '#5fd0c4'};
+let shopsL;
+function shops() {
+  
+  map.createPane('bb'); map.getPane('bb').style.zIndex = 445;
+  const R = L.canvas({pane: 'bb', padding: .3});
+  shopsL = L.layerGroup((D.shops || []).map(([la, lo, n, k, st]) =>
+    L.circleMarker([la, lo], {renderer: R, pane: 'bb', radius: 3.5, color: '#000', weight: 1, fillColor: BBC[st], fillOpacity: .95})
+      .bindPopup(`<b>${esc(n)}</b><div class="m">${esc(st === 'cultural' ? 'halal or community' : 'artisan or premium')} ${esc(k)}</div>`, {maxWidth: 260})));
+  document.getElementById('nBB').textContent = '(' + (D.shops || []).length.toLocaleString('en-GB') + ')';
+  const b = document.getElementById('tBB');
+  b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? shopsL.addTo(map) : map.removeLayer(shopsL); };
+}
+const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], cold: [70, 130, 225], hot: [255, 84, 50], dark: [40, 44, 42], bright: [230, 240, 120]};
+const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+function col(v, L) {
+  if (v == null) return '#000';
+  if (L.d === 'cat') return CAT[v] ? CAT[v][1] : '#000';
+  let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
+  if (L.d === 'rev') t = 1 - t;
+  if (L.d === 'seq') return 'rgb(' + mix(C.dark, C.bright, t) + ')';
+  if (L.d === 'heat') return 'rgb(' + (t < .5 ? mix(C.cold, C.mid, t * 2) : mix(C.mid, C.hot, (t - .5) * 2)) + ')';  // red = more / gained, blue = less / fell
+  return 'rgb(' + (t < .5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, (t - .5) * 2)) + ')';
+}
+function legend() {
+  if (cur.d === 'cat') { document.getElementById('legend').innerHTML = `<b style="color:var(--ink)">${esc(cur.t)}</b><div class="cat">${CAT.map(([t, c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div><div class="ends"><span>Shops within 50 m of the street</span></div>`; return; }
+  const n = 9, b = [];
+  for (let i = 0; i < n; i++) b.push(`<i style="background:${col(cur.lo + (cur.hi - cur.lo) * i / (n - 1), cur)}"></i>`);
+  const e = cur.d === 'rev' ? [cur.f(cur.hi) + ' (more chains)', cur.f(cur.lo)] : [cur.f(cur.lo), cur.f(cur.hi)];
+  document.getElementById('legend').innerHTML = `<b style="color:var(--ink)">${esc(cur.t)}</b><div class="bar">${b.join('')}</div><div class="ends"><span>${esc(e[0])}</span><span>${esc(e[1])}</span></div>`;
+}
+function style(f) {
+  const p = f.properties, on = sel === p.id;
+  return {fillColor: col(p[cur.k], cur), fillOpacity: 1, color: on ? '#fff' : (kind === 'tc' ? '#777' : '#555'), weight: on ? 2.5 : .6};
+}
+function tip(p) {
+  const v = p[cur.k];
+  return `<b>${esc(p.n)}</b>${p.b ? ' · ' + esc(p.b) : ''}${p.cl ? '<br>' + esc(p.cl) + ' centre' : ''}<br>${esc(cur.t)}: <b>${v == null ? 'no data' : esc(cur.f(v))}</b>` +
+    (p.units_26 != null ? `<br>${Math.round(p.units_26)} rated shop units` : '') + (p.venues != null ? ` · ${Math.round(p.venues)} food venues` : '');
+}
+function card(p) {
+  const f = (v, fn) => v == null ? '–' : fn(v), n = v => v == null ? '–' : Math.round(v);
+  document.getElementById('card').innerHTML = `<h3>${esc(p.n)}</h3><p class="sub">${esc(p.b || '')}${p.cl ? ' · ' + esc(p.cl) + ' town centre' : ''}</p>
+  <div class="kv"><div><b>${f(p.lci_26, v => v.toFixed(2))}</b>street character index</div><div><b>${f(p.lci_ch, sg)}</b>change 2017–26</div>
+  <div><b>${f(p.cs_26, pct)}</b>character share</div><div><b>${f(p.cf_26, pct)}</b>chain formats${p.cf_ch != null ? ' (' + (p.cf_ch > 0 ? '+' : '') + (p.cf_ch * 100).toFixed(1) + ' pt)' : ''}</div>
+  <div><b>${n(p.units_26)}</b>rated shop units</div><div><b>${n(p.venues)}</b>food venues</div>
+  <div><b>${n(p.n_new_wave)}</b>new-wave independents</div><div><b>${n(p.n_traditional)}</b>traditional independents</div>
+  <div><b>${f(p.chain_share, pct)}</b>food chains</div><div><b>${n(p.awaiting)}</b>awaiting first inspection</div>
+  <div><b>${n(p.pub_26)} / ${n(p.cafe_26)} / ${n(p.restaurant_26)}</b>pubs / cafés / restaurants</div><div><b>${n(p.takeaway_26)} / ${n(p.betting_26)}</b>takeaways / betting</div>
+  <div><b>${n(p.bb_cu)} / ${n(p.bb_cr)}</b>cultural / craft butchers &amp; bakers</div>
+  <div><b>${f(p.organic, sg)}</b>organic change index</div><div><b>${f(p.tide, sg)}</b>rising tide index</div></div>`;
+}
+const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
+function streetLayer(b64) {
+  const bin = atob(b64.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const dv = new DataView(buf), x0 = dv.getFloat64(0, true), y0 = dv.getFloat64(8, true), q = dv.getFloat64(16, true);
+  const u = new Uint16Array(buf, 24), G = 2000, grid = new Map();
+  for (let i = 0; i < u.length;) {
+    const c = u[i], n = u[i + 1], o = i + 2; let a = 1e9, b = 1e9, e = -1, f = -1;
+    for (let j = 0; j < n; j++) { const x = u[o + 2 * j], y = u[o + 2 * j + 1]; if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const w = {c, o, n, a, b, e, f, s: 0};
+    for (let gx = Math.floor(a / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(b / G); gy <= Math.floor(f / G); gy++) {
+      const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(w); }
+    i = o + 2 * n;
+  }
+  const R = 6378137 * Math.PI, dpr = Math.min(2, window.devicePixelRatio || 1); let stamp = 0;
+  const SL = L.GridLayer.extend({createTile(t) {
+    const cv = document.createElement('canvas'), sz = 256; cv.width = cv.height = sz * dpr; cv.style.width = cv.style.height = sz + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = 'round';
+    const res = 2 * R / (sz * 2 ** t.z), mx = -R + t.x * sz * res, my = R - t.y * sz * res, pad = 8 * res;
+    const ua = (mx - pad - x0) / q, ue = (mx + sz * res + pad - x0) / q, uf = (my + pad - y0) / q, ub = (my - sz * res - pad - y0) / q;
+    if (ue < 0 || uf < 0 || ua > 65535 || ub > 65535) return cv;
+    const st = ++stamp, by = {};
+    for (let gx = Math.floor(Math.max(0, ua) / G); gx <= Math.floor(Math.min(65535, ue) / G); gx++)
+      for (let gy = Math.floor(Math.max(0, ub) / G); gy <= Math.floor(Math.min(65535, uf) / G); gy++)
+        for (const w of grid.get(gx * 65536 + gy) || []) {
+          if (w.s === st || w.e < ua || w.a > ue || w.f < ub || w.b > uf) continue;
+          w.s = st; (by[w.c] = by[w.c] || []).push(w); }
+    const px = x => (x0 + x * q - mx) / res, py = y => (my - y0 - y * q) / res;
+    const trace = w => { ctx.moveTo(px(u[w.o]), py(u[w.o + 1])); for (let j = 1; j < w.n; j++) ctx.lineTo(px(u[w.o + 2 * j]), py(u[w.o + 2 * j + 1])); };
+    if (by[10]) { ctx.beginPath(); by[10].forEach(trace); ctx.fillStyle = '#0d1a10'; ctx.fill('evenodd'); }
+    if (by[9]) { ctx.beginPath(); by[9].forEach(trace); ctx.fillStyle = '#0e1c26'; ctx.fill('evenodd'); }
+    const zw = Math.max(.45, Math.min(2.4, (t.z - 9) / 4));
+    if (by[8] && t.z >= 11) { ctx.beginPath(); by[8].forEach(trace); ctx.strokeStyle = '#3d3742'; ctx.lineWidth = 1.1 * zw; ctx.setLineDash([4 * zw, 3 * zw]); ctx.stroke(); ctx.setLineDash([]); }
+    for (const [c, col, wd] of ST.slice().reverse()) {
+      if (!by[c] || (c === 4 && t.z < 12) || (c === 5 && t.z < 14) || (c === 3 && t.z < 11)) continue;
+      ctx.beginPath(); by[c].forEach(trace); ctx.strokeStyle = col; ctx.lineWidth = wd * zw; ctx.stroke();
+    }
+    return cv;
+  }});
+  return new SL({maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
+    attribution: 'Streets &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+}
+function showLabels() {
+  // rank filter by zoom, then greedy collision test (bigger places first) so names never overlap
+  if (!labelL) return;
+  const z = map.getZoom(), lim = z < 11.5 ? 0 : z < 13.5 ? 1 : 2, ms = [], boxes = [];
+  let i = 0; labelL.eachLayer(m => { ms.push([labelL._r[i++], m]); });
+  ms.sort((a, b) => a[0] - b[0]);
+  for (const [r, m] of ms) {
+    const el = m.getElement(); if (!el) continue;
+    let show = r <= lim;
+    if (show) {
+      const p = map.latLngToContainerPoint(m.getLatLng()), w = (m._n.length * (r === 0 ? 9.5 : r === 1 ? 7 : 6.2)) / 2 + 4, h = r === 0 ? 10 : 8;
+      const bx = [p.x - w, p.y - h, p.x + w, p.y + h];
+      show = !boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
+      if (show) boxes.push(bx);
+    }
+    el.style.display = show ? '' : 'none';
+  }
+}
+function streets() {
+  fetch('streets.txt').then(r => r.ok ? r.text() : null).then(b64 => { if (b64) streetLayer(b64).addTo(map); }).catch(() => {});
+  map.createPane('lab'); map.getPane('lab').style.zIndex = 440; map.getPane('lab').style.pointerEvents = 'none';
+  const lb = D.labels || [];
+  labelL = L.layerGroup(lb.map(([la, lo, n, r]) => L.marker([la, lo], {pane: 'lab', interactive: false,
+    icon: L.divIcon({className: '', html: `<div class="plab r${r}">${esc(n)}</div>`, iconSize: [0, 0]})})));
+  { let i = 0; labelL.eachLayer(m => { m._n = lb[i++][2]; }); }
+  labelL._r = lb.map(x => x[3]);
+  map.on('zoomend moveend', showLabels);
+  labelL.addTo(map); setTimeout(showLabels, 0);
+}
+function draw() {
+  if (layer) map.removeLayer(layer);
+  if (kind === 'none') { layer = null; return; }
+  layer = L.geoJSON(D[kind], {style, onEachFeature: (f, ly) => {
+    ly.bindTooltip(() => tip(f.properties), {sticky: true});
+    ly.on('click', () => { sel = f.properties.id; card(f.properties); layer.setStyle(style); });
+  }}).addTo(map);
+  legend();
+}
+fetch('hs_data.json').then(r => r.json()).then(d => {
+  D = d;
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true}).setView([51.505, -0.11], 10.5);
+  map.createPane('lad'); map.getPane('lad').style.zIndex = 420; map.getPane('lad').style.pointerEvents = 'none';
+  L.geoJSON(d.lad, {pane: 'lad', style: {color: '#3a3f3d', weight: 1, fill: false}}).addTo(map);
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = LAY.map(L => `<button data-k="${L.k}" aria-pressed="${L === cur}">${esc(L.t)}</button>`).join('');
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = LAY.find(L => L.k === b.dataset.k);
+    tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (layer) layer.setStyle(style); legend(); });
+  const tg = k => { kind = k; sel = null; [['tHS', 'hs'], ['tTC', 'tc'], ['tNO', 'none']].forEach(([id, v]) => document.getElementById(id).setAttribute('aria-pressed', k === v)); draw(); };
+  document.getElementById('tHS').onclick = () => tg('hs'); document.getElementById('tTC').onclick = () => tg('tc'); document.getElementById('tNO').onclick = () => tg('none');
+  streets();
+  draw();
+  murals();
+  shops();
+}).catch(() => { document.getElementById('map').textContent = 'Could not load hs_data.json.'; });
+</script>
+
+</body>
+</html>
