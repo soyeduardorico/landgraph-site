@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<meta charset="utf-8">
+<title>How guests describe London's neighbourhoods</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* VOICE a research map read like a data page; IDEA what visitors noticed, street by street, decade by decade
+   COLOUR black ground (house map family); red = said more than London that year, blue = less */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--hi:#e8553a;--lo:#4f86c6}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.04;margin:0 0 12px;border-top:4px solid var(--ink);padding-top:14px}
+h2{font-size:22px;margin:0 0 6px;border-top:4px solid var(--ink);padding-top:12px}
+.lede{color:var(--mut);max-width:880px;margin:0 0 20px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:14px;position:sticky;top:0;background:var(--bg);z-index:1000}
+.seg{display:flex;border:1px solid var(--rule)}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;padding:8px 12px;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#000}
+select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:300px}
+.lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.play{background:none;border:1px solid var(--rule);color:var(--ink);min-height:36px;padding:0 12px;cursor:pointer;font:600 13px Inter}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+#map{height:min(72vh,720px);min-height:420px;background:#000;border:1px solid var(--rule)}
+.panel{border:1px solid var(--rule);padding:14px 16px;background:var(--soft);min-width:0}
+.panel h3{margin:0;font-size:20px}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.k{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+#cloud{width:100%;height:250px;display:block}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend .ramp{height:10px;width:160px;background:linear-gradient(90deg,#2f6fb8,#4f86c6,#26292a,#e8553a,#ff8a5c)}
+.prof{display:grid;grid-template-columns:86px 1fr 52px;gap:3px 8px;align-items:center;font-size:13px}
+.prof .tr{height:12px;position:relative;background:#1c1f1e}
+.prof .tr i{position:absolute;top:0;bottom:0}
+.prof .tr b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#6b706d}
+.prof .v{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.prof .on{color:var(--acc);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:none;color:var(--ink);padding:4px 9px;font:500 13px Inter;cursor:pointer;min-height:30px}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:22px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font:12px Inter,sans-serif}
+.comp{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.comp span{color:var(--ink)}
+.note{color:var(--mut);font-size:13px}
+.foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}
+.foot a{color:var(--mut)}
+.plab{color:#9aa09c;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.plab.r0{font-size:14px;color:#c9cdca;text-transform:uppercase;letter-spacing:.06em}
+.plab.r2{font-size:11px;color:#7d837f;font-weight:400}
+.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-pane > svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
+.leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
+.leaflet-control-attribution a{color:#a3a8a5!important}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+</style>
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#2b2d2c !important;border-bottom-color:#4a4e4c !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#a3a8a5 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+  <h1>How guests describe London's neighbourhoods</h1>
+  <p class="lede">What visitors staying in London homes wrote about the streets around them, 2012–2026: which places they called lively, trendy, quiet, edgy or posh, which themes they wrote about, and which words they used. Each neighbourhood is compared with London in the same years, because the way people write reviews changes over time.</p>
+  <div class="bar">
+    <div><div class="lbl">Show</div><div class="seg" id="mode"><button data-m="tag" class="on">Descriptions</button><button data-m="topic">Themes</button><button data-m="word">Words</button></div></div>
+    <div><div class="lbl" id="itemlbl">Description</div><select id="item"></select></div>
+    <div><div class="lbl">Years</div><div class="seg" id="per"></div></div>
+    <button class="play" id="play" aria-label="Play through the years">▶ Play</button>
+  </div>
+  <div class="grid">
+    <div>
+      <div id="map"></div>
+      <div class="legend"><span>less than London</span><span class="ramp"></span><span>more than London</span><span>· grey: too few reviews</span><span id="legv"></span></div>
+    </div>
+    <div class="panel">
+      <h3 id="aname">All of London</h3>
+      <div class="sub" id="asub">Click a neighbourhood on the map. Click it again to return to all of London.</div>
+      <div class="k" id="cloudk">Words of the period</div>
+      <svg id="cloud" role="img" aria-label="Word cloud"></svg>
+      <div class="k">Descriptions compared with London</div>
+      <div class="prof" id="prof"></div>
+      <div class="k">Themes across the years</div>
+      <svg id="tmix" width="100%" height="150"></svg>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <h2>Word usage</h2>
+      <p class="note">Share of review sentences about the area that use the word, each year across London; dots: the selected neighbourhood.</p>
+      <div class="chips" id="wchips"></div>
+      <svg id="wchart" width="100%" height="260"></svg>
+    </div>
+    <div>
+      <h2>How the word is used</h2>
+      <p class="note" id="compn">Words that appear with it most often in the selected years.</p>
+      <div class="comp" id="comp"></div>
+      <h2 style="margin-top:22px">Themes</h2>
+      <p class="note">What the guests' sentences are about, by the words they share.</p>
+      <div id="tlist"></div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <h2>London over the years</h2>
+    <p class="note">Share of sentences about the area carrying each description, all of London.</p>
+    <div class="chips" id="tchips"></div>
+    <svg id="lchart" width="100%" height="260"></svg>
+  </div>
+  <div class="foot">Sources: Inside Airbnb (insideairbnb.com, CC BY 4.0), review sentences about the area from London listings live in September 2026; only listings still active then are included, so early years are thinner. Street map © OpenStreetMap contributors. Neighbourhoods: ONS MSOA 2021 boundaries (OGL); each neighbourhood draws on reviews within about 1 km. Research estimates, not official statistics. No review text or names are shown.</div>
+</div>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let D, WORDS = null, map, geo, labelL, mode = 'tag', item = 0, per = 0, sel = null, word = 'trendy', ltags = ['trendy', 'lively', 'quiet', 'edgy'];
+const TN = {lively: 'Lively', edgy: 'Edgy', safe: 'Safe', trendy: 'Trendy', posh: 'Posh', quiet: 'Quiet', changing: 'Changing', diverse: 'Diverse', amenities: 'Shops & food'};
+const COLS = ['#ff6a45', '#3fc1b0', '#e0b83a', '#5b8de0', '#c77dff', '#9ad06b', '#ff8fb0', '#7fd3f7', '#d9a066', '#b0b6b3', '#f2e36b', '#6be0c0', '#ff5d8f', '#8fa3ff'];
+function heat(v, s) { // v relative, s scale → colour
+  if (v == null || isNaN(v)) return null;
+  const t = Math.max(-1, Math.min(1, v / s));
+  const a = [38, 41, 42], hi = t > 0 ? [255, 106, 69] : [79, 134, 198], k = Math.pow(Math.abs(t), .8);
+  return `rgb(${a.map((x, i) => Math.round(x + (hi[i] - x) * k)).join(',')})`;
+}
+function P() { return D.periods[per]; }
+function val(f) {
+  const p = P();
+  if (mode === 'tag') { const r = f.tags[p]; return r ? r[item] : null; }
+  if (mode === 'topic') { const r = f.tp[p]; return r ? r[item] - D.london.topic_period[p][item] : null; }
+  const r = f.wa[p]; if (!r) return null; const L0 = D.london.period_share[p][item];
+  return L0 > 0 ? Math.log2((r[item] + L0 * .25) / (L0 * 1.25)) : null;
+}
+function scale() { return mode === 'tag' ? [0.02, 0.06, 0.03, 0.08, 0.03, 0.1, 0.01, 0.03, 0.1][item] : mode === 'topic' ? 0.04 : 2; }
+function legv() {
+  const s = scale();
+  $('#legv').textContent = mode === 'tag' ? `· full colour at ±${Math.round(s * 100)} points` : mode === 'topic' ? `· full colour at ±${Math.round(s * 100)} points of the theme mix` : '· full colour at about 4× or ¼ of London';
+}
+function style(f) {
+  const c = heat(val(f), scale());
+  const on = sel && sel.c === f.c;
+  return {color: on ? '#ff6a45' : '#000', weight: on ? 2.5 : .4, fillColor: c || '#1a1c1b', fillOpacity: c ? .78 : .55};
+}
+function items() {
+  const s = $('#item'); s.innerHTML = '';
+  const list = mode === 'tag' ? D.tags.map(t => TN[t]) : mode === 'topic' ? D.topics.map(t => t.name) : D.watch.map(w => w.replace(/-/g, ' '));
+  list.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t; s.appendChild(o); });
+  if (mode === 'word') item = Math.max(0, D.watch.indexOf(word));
+  else if (item >= list.length) item = 0;
+  s.value = item;
+  $('#itemlbl').textContent = mode === 'tag' ? 'Description' : mode === 'topic' ? 'Theme' : 'Word';
+}
+function redraw() { geo.setStyle(f => style(f.properties)); legv(); panel(); comp(); wchart(); }
+// ---------- map
+function feat(f) { return {type: 'Feature', properties: f, geometry: {type: f.t === 'P' ? 'Polygon' : 'MultiPolygon', coordinates: f.g}}; }
+const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
+function streetLayer(b64) {
+  const bin = atob(b64.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const dv = new DataView(buf), x0 = dv.getFloat64(0, true), y0 = dv.getFloat64(8, true), q = dv.getFloat64(16, true);
+  const u = new Uint16Array(buf, 24), G = 2000, grid = new Map();
+  for (let i = 0; i < u.length;) {
+    const c = u[i], n = u[i + 1], o = i + 2; let a = 1e9, b = 1e9, e = -1, f = -1;
+    for (let j = 0; j < n; j++) { const x = u[o + 2 * j], y = u[o + 2 * j + 1]; if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const w = {c, o, n, a, b, e, f, s: 0};
+    for (let gx = Math.floor(a / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(b / G); gy <= Math.floor(f / G); gy++) {
+      const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(w); }
+    i = o + 2 * n;
+  }
+  const R = 6378137 * Math.PI, dpr = Math.min(2, window.devicePixelRatio || 1); let stamp = 0;
+  const SL = L.GridLayer.extend({createTile(t) {
+    const cv = document.createElement('canvas'), sz = 256; cv.width = cv.height = sz * dpr; cv.style.width = cv.style.height = sz + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = 'round';
+    const res = 2 * R / (sz * 2 ** t.z), mx = -R + t.x * sz * res, my = R - t.y * sz * res, pad = 8 * res;
+    const ua = (mx - pad - x0) / q, ue = (mx + sz * res + pad - x0) / q, uf = (my + pad - y0) / q, ub = (my - sz * res - pad - y0) / q;
+    if (ue < 0 || uf < 0 || ua > 65535 || ub > 65535) return cv;
+    const st = ++stamp, by = {};
+    for (let gx = Math.floor(Math.max(0, ua) / G); gx <= Math.floor(Math.min(65535, ue) / G); gx++)
+      for (let gy = Math.floor(Math.max(0, ub) / G); gy <= Math.floor(Math.min(65535, uf) / G); gy++)
+        for (const w of grid.get(gx * 65536 + gy) || []) {
+          if (w.s === st || w.e < ua || w.a > ue || w.f < ub || w.b > uf) continue;
+          w.s = st; (by[w.c] = by[w.c] || []).push(w); }
+    const px = x => (x0 + x * q - mx) / res, py = y => (my - y0 - y * q) / res;
+    const trace = w => { ctx.moveTo(px(u[w.o]), py(u[w.o + 1])); for (let j = 1; j < w.n; j++) ctx.lineTo(px(u[w.o + 2 * j]), py(u[w.o + 2 * j + 1])); };
+    if (by[9]) { ctx.beginPath(); by[9].forEach(trace); ctx.fillStyle = '#0e1c26'; ctx.fill('evenodd'); }
+    const zw = Math.max(.45, Math.min(2.4, (t.z - 9) / 4));
+    for (const [c, col, wd] of ST.slice().reverse()) {
+      if (!by[c] || (c === 4 && t.z < 12) || (c === 5 && t.z < 14) || (c === 3 && t.z < 11)) continue;
+      ctx.beginPath(); by[c].forEach(trace); ctx.strokeStyle = col; ctx.lineWidth = wd * zw * .8; ctx.globalAlpha = .9; ctx.stroke();
+    }
+    return cv;
+  }});
+  return new SL({pane: 'streets', maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
+    attribution: 'Streets &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+}
+function showLabels() {
+  if (!labelL) return;
+  const z = map.getZoom(), lim = z < 11.5 ? 0 : z < 13.5 ? 1 : 2, ms = [], boxes = [];
+  let i = 0; labelL.eachLayer(m => { ms.push([labelL._r[i++], m]); });
+  ms.sort((a, b) => a[0] - b[0]);
+  for (const [r, m] of ms) {
+    const el = m.getElement(); if (!el) continue;
+    let show = r <= lim;
+    if (show) {
+      const p = map.latLngToContainerPoint(m.getLatLng()), w = (m._n.length * (r === 0 ? 9.5 : r === 1 ? 7 : 6.2)) / 2 + 4, h = r === 0 ? 10 : 8;
+      const bx = [p.x - w, p.y - h, p.x + w, p.y + h];
+      show = !boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
+      if (show) boxes.push(bx);
+    }
+    el.style.display = show ? '' : 'none';
+  }
+}
+function initMap() {
+  map = L.map('map', {zoomSnap: .25, minZoom: 9, maxZoom: 16, attributionControl: true}).setView([51.505, -0.11], 10.25);
+  map.createPane('streets'); map.getPane('streets').style.zIndex = 450; map.getPane('streets').style.pointerEvents = 'none';
+  map.getPane('streets').style.opacity = .55;
+  map.createPane('lab'); map.getPane('lab').style.zIndex = 460; map.getPane('lab').style.pointerEvents = 'none';
+  geo = L.geoJSON(D.areas.map(feat), {style: f => style(f.properties), onEachFeature: (f, l) => l.on('click', () => {
+    sel = sel && sel.c === f.properties.c ? null : f.properties; redraw(); })}).addTo(map);
+  fetch('streets.txt').then(r => r.ok ? r.text() : null).then(b64 => { if (b64) streetLayer(b64).addTo(map); }).catch(() => {});
+  const lb = D.labels || [];
+  labelL = L.layerGroup(lb.map(([la, lo, n, r]) => L.marker([la, lo], {pane: 'lab', interactive: false,
+    icon: L.divIcon({className: '', html: `<div class="plab r${r}">${esc(n)}</div>`, iconSize: [0, 0]})})));
+  { let i = 0; labelL.eachLayer(m => { m._n = lb[i++][2]; }); }
+  labelL._r = lb.map(x => x[3]);
+  map.on('zoomend moveend', showLabels); labelL.addTo(map); setTimeout(showLabels, 0);
+}
+// ---------- word cloud
+const cvs = document.createElement('canvas').getContext('2d');
+function cloud(list, title) {
+  const svg = $('#cloud'), W = svg.clientWidth || 380, H = 250;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  $('#cloudk').textContent = title;
+  if (!list || !list.length) { svg.innerHTML = `<text x="8" y="24">Too few reviews in these years.</text>`; return; }
+  const mx = Math.max(...list.map(x => x[1])), mn = Math.min(...list.map(x => x[1])), zmax = Math.max(...list.map(x => x[2]));
+  const boxes = [], out = [];
+  for (const [w, n, z] of list.slice(0, 40)) {
+    const fs = 12 + 26 * Math.sqrt((n - mn) / Math.max(1, mx - mn));
+    cvs.font = `700 ${fs}px Inter, sans-serif`;
+    const tw = cvs.measureText(w.replace(/-/g, ' ')).width + 4, th = fs * .95;
+    let placed = false;
+    for (let s = 0; s < 1400 && !placed; s++) {
+      const a = s * .35, r = 2.2 * Math.sqrt(s) * 3;
+      const x = W / 2 + r * Math.cos(a) * 1.5 - tw / 2, y = H / 2 + r * Math.sin(a) * .8;
+      const b = [x, y - th, x + tw, y + 2];
+      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
+      if (boxes.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1])) continue;
+      boxes.push(b); placed = true;
+      const k = Math.min(1, z / Math.max(zmax, 1));
+      const col = k > .66 ? '#ff6a45' : k > .33 ? '#f3b49c' : '#cfd3d0';
+      out.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="font:700 ${fs.toFixed(1)}px Inter,sans-serif;fill:${col}">${esc(w.replace(/-/g, ' '))}<title>${esc(w)}: ${n} sentences</title></text>`);
+    }
+  }
+  svg.innerHTML = out.join('');
+}
+// ---------- side panel
+function panel() {
+  const p = P();
+  if (!sel) {
+    $('#aname').textContent = 'All of London';
+    const a = +p.slice(0, 4), e = 2000 + +p.slice(-2), nn = D.years.reduce((t, y, i) => t + (y >= a && y <= e ? D.london.n[i] : 0), 0);
+    $('#asub').textContent = `${nn.toLocaleString()} sentences about the area in ${p}. Click a neighbourhood on the map.`;
+    cloud(D.london.cloud[p], `Words that stood out in ${p}, compared with the other years`);
+  } else {
+    const n = sel.n[p];
+    $('#aname').textContent = `Around ${sel.p}`;
+    $('#asub').textContent = `${sel.b} · ${n ? n.toLocaleString() + ' sentences about the area within about 1 km in ' + p : 'too few reviews in ' + p}. Click again for all of London.`;
+    const go = () => cloud(WORDS && WORDS[sel.c] ? WORDS[sel.c][p] : null, `Words that set it apart from London, ${p}`);
+    if (WORDS) go(); else { cloud([], 'Loading words…'); fetch('words.json').then(r => r.json()).then(w => { WORDS = w; go(); }); }
+  }
+  // description profile
+  const pr = $('#prof'); let h = '';
+  D.tags.forEach((t, i) => {
+    let v = null;
+    if (sel) { const r = sel.tags[p]; v = r ? r[i] : null; }
+    const sc = [0.02, 0.06, 0.03, 0.08, 0.03, 0.1, 0.01, 0.03, 0.1][i] * 1.6;
+    let bar = '';
+    if (v != null) { const w = Math.min(50, Math.abs(v) / sc * 50); bar = v > 0 ? `<i style="left:50%;width:${w}%;background:#e8553a"></i>` : `<i style="right:50%;width:${w}%;background:#4f86c6"></i>`; }
+    const lv = D.london.tag[t], yi = D.years.map((y, k) => [y, lv[k]]).filter(([y, x]) => x != null && y >= +p.slice(0, 4) && y <= 2000 + +p.slice(-2));
+    const lmean = yi.length ? yi.reduce((a, b) => a + b[1], 0) / yi.length : null;
+    h += `<div class="${mode === 'tag' && item === i ? 'on' : ''}">${TN[t]}</div><div class="tr"><b></b>${bar}</div><div class="v">${v == null ? (sel ? '–' : (lmean == null ? '–' : Math.round(lmean * 100) + '%')) : (v > 0 ? '+' : '') + (v * 100).toFixed(1)}</div>`;
+  });
+  pr.innerHTML = h + `<div></div><div class="note" style="font-size:12px">${sel ? 'points above or below London in the same years' : 'London share of sentences about the area'}</div><div></div>`;
+  tmix();
+}
+function tmix() {
+  const svg = $('#tmix'), W = svg.clientWidth || 360, H = 150, pad = 70, bw = (W - pad - 10) / D.periods.length;
+  let h = '';
+  D.periods.forEach((p, j) => {
+    const r = sel ? sel.tp[p] : D.london.topic_period[p];
+    const x = pad + j * bw + 4;
+    h += `<text x="${x + bw / 2 - 4}" y="${H - 4}" text-anchor="middle" style="font-size:11px${j === per ? ';fill:#ededed;font-weight:700' : ''}">${p}</text>`;
+    if (!r) { h += `<text x="${x + 4}" y="60" style="font-size:11px">–</text>`; return; }
+    const s = r.reduce((a, b) => a + b, 0) || 1; let y = 6;
+    r.forEach((v, k) => { const hh = (H - 28) * v / s; h += `<rect x="${x}" y="${y.toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${Math.max(0, hh - .5).toFixed(1)}" fill="${COLS[k]}" opacity="${mode === 'topic' && item !== k ? .35 : .9}"><title>${esc(D.topics[k].name)}: ${(100 * v / s).toFixed(1)}%</title></rect>`; y += hh; });
+  });
+  h += `<text x="0" y="16" style="font-size:11px">${sel ? 'this area' : 'London'}</text><text x="0" y="30" style="font-size:11px">theme mix</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+}
+// ---------- word usage
+function wchips() {
+  $('#wchips').innerHTML = D.watch.map(w => `<button class="chip${w === word ? ' on' : ''}" data-w="${w}">${esc(w.replace(/-/g, ' '))}</button>`).join('');
+  $('#wchips').querySelectorAll('.chip').forEach(b => b.onclick = () => { word = b.dataset.w; if (mode === 'word') { item = D.watch.indexOf(word); $('#item').value = item; } wchips(); redraw(); });
+}
+function lines(svg, series, yfmt, dots) {
+  const W = svg.clientWidth || 600, H = +svg.getAttribute('height'), l = 46, r = 12, t = 12, b = 26;
+  const ys = D.years, all = series.flatMap(s => s.v.filter(v => v != null)).concat((dots || []).map(d => d[1]));
+  const ymax = Math.max(1e-6, ...all) * 1.1;
+  const X = i => l + (W - l - r) * i / (ys.length - 1), Y = v => t + (H - t - b) * (1 - v / ymax);
+  let h = '';
+  for (let k = 0; k <= 4; k++) { const v = ymax * k / 4; h += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1f2221"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${yfmt(v)}</text>`; }
+  ys.forEach((y, i) => { if (y % 2 === 0) h += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${y}</text>`; });
+  D.periods.forEach((p, j) => { if (j === per) { const a = ys.indexOf(+p.slice(0, 4)), e = ys.indexOf(2000 + +p.slice(-2)); h = `<rect x="${X(a) - 6}" y="${t}" width="${X(e) - X(a) + 12}" height="${H - t - b}" fill="#141716"/>` + h; } });
+  for (const s of series) {
+    let d = ''; s.v.forEach((v, i) => { if (v == null) return; d += (d && s.v[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
+    h += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2"/>`;
+    const li = s.v.map((v, i) => [v, i]).filter(x => x[0] != null).pop();
+    if (li) h += `<text x="${Math.min(W - r - 4, X(li[1]) + 4)}" y="${Y(li[0]) - 6}" text-anchor="end" style="fill:${s.c};font-weight:600">${esc(s.n)}</text>`;
+  }
+  for (const [i, v, lab] of dots || []) h += `<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#ff6a45" stroke="#000"><title>${esc(lab)}</title></circle>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+}
+function wchart() {
+  const k = D.watch.indexOf(word), pct = v => (v * 100).toFixed(v * 100 < 1 ? 2 : 1) + '%';
+  const dots = [];
+  if (sel) D.periods.forEach(p => { const r = sel.wa[p]; if (r) { const mid = (+p.slice(0, 4) + 2000 + +p.slice(-2)) / 2; dots.push([D.years.indexOf(Math.round(mid)), r[k], `Around ${sel.p}, ${p}: ${pct(r[k])}`]); } });
+  lines($('#wchart'), [{n: `“${word.replace(/-/g, ' ')}”, London`, c: '#ededed', v: D.london.word[word]}], pct, dots);
+}
+function comp() {
+  const p = P(), c = (D.companions[p] || {})[word];
+  $('#compn').textContent = c ? `“${word.replace(/-/g, ' ')}” in ${c.n.toLocaleString()} London sentences in ${p}; the words that come with it most often:` : `“${word.replace(/-/g, ' ')}” is too rare in ${p} to show its companions.`;
+  if (!c) { $('#comp').innerHTML = ''; return; }
+  const mx = Math.max(...c.w.map(x => x[1]));
+  $('#comp').innerHTML = c.w.map(([w, n]) => `<span style="font-size:${13 + 9 * Math.sqrt(n / mx)}px">${esc(w.replace(/-/g, ' '))}</span><small class="note">${n}</small>`).join('');
+}
+function tlist() {
+  $('#tlist').innerHTML = D.topics.map((t, k) => `<div style="margin:5px 0;font-size:13.5px"><span style="display:inline-block;width:10px;height:10px;background:${COLS[k]};margin-right:7px"></span><b>${esc(t.name)}</b> <span class="note">${esc(t.words.slice(0, 8).join(', '))}</span></div>`).join('');
+}
+function lchart() {
+  $('#tchips').innerHTML = D.tags.map(t => `<button class="chip${ltags.includes(t) ? ' on' : ''}" data-t="${t}">${TN[t]}</button>`).join('');
+  $('#tchips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const t = b.dataset.t; ltags = ltags.includes(t) ? ltags.filter(x => x !== t) : ltags.concat([t]); lchart(); });
+  lines($('#lchart'), ltags.map((t, i) => ({n: TN[t], c: COLS[D.tags.indexOf(t)], v: D.london.tag[t]})), v => Math.round(v * 100) + '%');
+}
+// ---------- controls
+function controls() {
+  $('#per').innerHTML = D.periods.map((p, j) => `<button data-p="${j}" class="${j === per ? 'on' : ''}">${p}</button>`).join('');
+  $('#per').querySelectorAll('button').forEach(b => b.onclick = () => { per = +b.dataset.p; controls(); redraw(); });
+}
+$('#mode').querySelectorAll('button').forEach(b => b.onclick = () => {
+  mode = b.dataset.m; $('#mode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); items(); redraw(); });
+$('#item').onchange = e => { item = +e.target.value; if (mode === 'word') { word = D.watch[item]; wchips(); } redraw(); };
+let timer = null;
+$('#play').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $('#play').textContent = '▶ Play'; return; }
+  $('#play').textContent = '❚❚ Pause';
+  timer = setInterval(() => { per = (per + 1) % D.periods.length; controls(); redraw(); }, 1600);
+};
+fetch('map_data.json').then(r => r.json()).then(d => {
+  D = d; item = D.tags.indexOf('trendy'); items(); controls(); initMap(); wchips(); tlist(); lchart(); redraw();
+  addEventListener('resize', () => { panel(); wchart(); lchart(); });
+});
+})();
+</script>
+
+</body>
+</html>
