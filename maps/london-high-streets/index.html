@@ -32,6 +32,8 @@ h1{font:800 clamp(32px,4.4vw,50px)/1.02 'Sofia Sans Condensed',sans-serif;letter
 .row .tg{flex:1}
 .mtg{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;text-align:left}
 .mtg i{width:12px;height:12px;border-radius:50%;background:var(--mu);flex:none;border:1px solid #000}
+.btg i{background:linear-gradient(90deg,#f0a640 50%,#5fd0c4 50%) !important}
+.cat{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px}.cat span{display:flex;align-items:center;gap:6px}.cat i{width:14px;height:14px;display:inline-block}
 .mtg small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
 .mtg[aria-pressed=true] small{color:#3a3f3c}
 :root{--mu:#ff5ccd}
@@ -115,6 +117,7 @@ body{font-feature-settings:"tnum" 1}
   <div class="side">
     <div class="row"><button class="tg" id="tHS" aria-pressed="true">High streets</button><button class="tg" id="tTC" aria-pressed="false">Town centres</button><button class="tg" id="tNO" aria-pressed="false">Streets only</button></div>
     <button class="tg mtg" id="tMU" aria-pressed="true"><i></i><span>Iconic murals <span id="nMU"></span><small>Composed murals in Geograph photos, Mural craft index 4–5 of 5</small></span></button>
+    <button class="tg mtg btg" id="tBB" aria-pressed="false"><i></i><span>Butchers and bakers <span id="nBB"></span><small>Orange = halal or community shop (cultural), teal = artisan or premium (craft)</small></span></button>
     <div class="tabs" id="tabs"></div>
     <div class="legend" id="legend"></div>
     <div id="card"><p class="sub">Click a high street.</p></div>
@@ -126,7 +129,7 @@ body{font-feature-settings:"tnum" 1}
 <p><b>Change 2017–26.</b> On individual high streets, neither kind of gentrification goes with a character gain. In town centres it does a little: where the neighbourhood's graduate share rose most, the centre's character rose more. Big jumps on small streets (Hornchurch's Sutton's Lane, Gants Hill) are mostly a few units changing use.</p>
 <p><b>The new wave.</b> The streets highest on the New-wave food index are the ones a Londoner would name: Chatsworth Road in Homerton, Herne Hill, Crystal Palace, Highbury Park, Highgate, Kennington, Southwark Park Road, Maida Vale. The new wave sits where graduates already are, not (yet) where they are arriving, and is weakest where the rising tide is strongest. Read it as a street-level tendency, not a list of venues.</p>
 <p><b>Sources.</b> The indices are derived from open official data such as the business rates lists and the food hygiene register, using data processing. GLA High Street Data Service boundaries; VOA rating lists 2010–2026; FSA food hygiene register; ONS and Census for neighbourhoods.</p>
-</div>
+<p><b>Two kinds of character.</b> Butchers and bakeries split two ways: halal and community shops (Turkish, Polish, Caribbean, Afghan naan...) on one side, artisan and premium shops on the other. Both go with a lively street; community shops keep the food chains out, artisan ones come with the new-wave scene. Streets are coloured by which kind sits on them; the mixed ones (purple) are where the two meet. Shop types are derived from the businesses' names in the food hygiene register using text processing.</p></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -142,6 +145,7 @@ const LAY = [
   {k: 'nw_share', t: 'New-wave food index', d: 'seq', lo: 0, hi: .15, f: pct},
   {k: 'organic', t: 'Organic change index', d: 'heat', lo: -1.2, hi: 1.2, f: sg},
   {k: 'tide', t: 'Rising tide index', d: 'heat', lo: -1.5, hi: 1.5, f: sg},
+  {k: 'bb_mix', t: 'Butcher and baker mix', d: 'cat', lo: 0, hi: 3, f: v => CAT[v][0]},
 ];
 let cur = LAY[0], kind = 'hs', D, map, layer, sel, mural, labelL;
 const SET = {gable: 'gable or side wall', frontage: 'shopfront or façade', lot: 'empty lot or hoarding', underpass: 'under a bridge', railway: 'railway or waterside', other: 'other setting'};
@@ -156,10 +160,25 @@ function murals() {
   const b = document.getElementById('tMU');
   b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? mural.addTo(map) : map.removeLayer(mural); };
 }
+const CAT = [['neither', '#2a2e2c'], ['cultural only', '#f0a640'], ['craft only', '#5fd0c4'], ['both: mixed', '#b98cff']];
+const BBC = {cultural: '#f0a640', craft: '#5fd0c4'};
+let shopsL;
+function shops() {
+  
+  map.createPane('bb'); map.getPane('bb').style.zIndex = 445;
+  const R = L.canvas({pane: 'bb', padding: .3});
+  shopsL = L.layerGroup((D.shops || []).map(([la, lo, n, k, st]) =>
+    L.circleMarker([la, lo], {renderer: R, pane: 'bb', radius: 3.5, color: '#000', weight: 1, fillColor: BBC[st], fillOpacity: .95})
+      .bindPopup(`<b>${esc(n)}</b><div class="m">${esc(st === 'cultural' ? 'halal or community' : 'artisan or premium')} ${esc(k)}</div>`, {maxWidth: 260})));
+  document.getElementById('nBB').textContent = '(' + (D.shops || []).length.toLocaleString('en-GB') + ')';
+  const b = document.getElementById('tBB');
+  b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? shopsL.addTo(map) : map.removeLayer(shopsL); };
+}
 const C = {lo: [255, 106, 69], mid: [74, 79, 77], hi: [63, 193, 176], cold: [70, 130, 225], hot: [255, 84, 50], dark: [40, 44, 42], bright: [230, 240, 120]};
 const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
 function col(v, L) {
   if (v == null) return '#000';
+  if (L.d === 'cat') return CAT[v] ? CAT[v][1] : '#000';
   let t = Math.max(0, Math.min(1, (v - L.lo) / (L.hi - L.lo)));
   if (L.d === 'rev') t = 1 - t;
   if (L.d === 'seq') return 'rgb(' + mix(C.dark, C.bright, t) + ')';
@@ -167,6 +186,7 @@ function col(v, L) {
   return 'rgb(' + (t < .5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, (t - .5) * 2)) + ')';
 }
 function legend() {
+  if (cur.d === 'cat') { document.getElementById('legend').innerHTML = `<b style="color:var(--ink)">${esc(cur.t)}</b><div class="cat">${CAT.map(([t, c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div><div class="ends"><span>Shops within 50 m of the street</span></div>`; return; }
   const n = 9, b = [];
   for (let i = 0; i < n; i++) b.push(`<i style="background:${col(cur.lo + (cur.hi - cur.lo) * i / (n - 1), cur)}"></i>`);
   const e = cur.d === 'rev' ? [cur.f(cur.hi) + ' (more chains)', cur.f(cur.lo)] : [cur.f(cur.lo), cur.f(cur.hi)];
@@ -190,6 +210,7 @@ function card(p) {
   <div><b>${n(p.n_new_wave)}</b>new-wave independents</div><div><b>${n(p.n_traditional)}</b>traditional independents</div>
   <div><b>${f(p.chain_share, pct)}</b>food chains</div><div><b>${n(p.awaiting)}</b>awaiting first inspection</div>
   <div><b>${n(p.pub_26)} / ${n(p.cafe_26)} / ${n(p.restaurant_26)}</b>pubs / cafés / restaurants</div><div><b>${n(p.takeaway_26)} / ${n(p.betting_26)}</b>takeaways / betting</div>
+  <div><b>${n(p.bb_cu)} / ${n(p.bb_cr)}</b>cultural / craft butchers &amp; bakers</div>
   <div><b>${f(p.organic, sg)}</b>organic change index</div><div><b>${f(p.tide, sg)}</b>rising tide index</div></div>`;
 }
 const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
@@ -286,6 +307,7 @@ fetch('hs_data.json').then(r => r.json()).then(d => {
   streets();
   draw();
   murals();
+  shops();
 }).catch(() => { document.getElementById('map').textContent = 'Could not load hs_data.json.'; });
 </script>
 
