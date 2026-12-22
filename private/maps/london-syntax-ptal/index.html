@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<meta charset="utf-8">
+<title>Transport access and street network: London</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* VOICE a research map read like a data page; IDEA two ways of being "well placed" side by side: public transport
+   (PTAL) and the street grid (space syntax), and where chains and independents sit on them
+   COLOUR black ground (house map family); red = more / higher, blue = less / lower */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--hi:#e8553a;--lo:#4f86c6}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.04;margin:0 0 12px;border-top:4px solid var(--ink);padding-top:14px}
+h2{font-size:22px;margin:30px 0 6px;border-top:4px solid var(--ink);padding-top:12px}
+h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--mut);max-width:900px;margin:0 0 14px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:12px;position:sticky;top:0;background:var(--bg);z-index:1000}
+select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:320px}
+.lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+label.tg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer;min-height:36px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:900px){.duo{grid-template-columns:1fr}}
+.mp{height:min(68vh,700px);min-height:380px;background:#000;border:1px solid var(--rule)}
+@media (max-width:900px){.mp{height:52vh;min-height:320px}}
+.ptitle{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0 0 4px;font:600 13px Inter}
+.ptitle span{color:var(--mut);font-weight:400}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap;min-height:20px}
+.legend .ramp{height:10px;width:150px}
+.legend .sw{display:inline-flex;gap:0}.legend .sw i{width:16px;height:10px;display:inline-block}
+.panel{border:1px solid var(--rule);padding:14px 16px;background:var(--soft);min-width:0;margin-top:12px}
+.note{color:var(--mut);font-size:13px}
+.cardg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.rad{display:grid;grid-template-columns:70px repeat(6,1fr);gap:3px;font-size:12px;align-items:center}
+.rad div{text-align:center;font-variant-numeric:tabular-nums}.rad .h{color:var(--mut)}.rad .c{padding:3px 0;color:#000;font-weight:600}
+.rad .r{text-align:left;color:var(--mut)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px;margin-top:10px}
+.chart{min-width:0}
+.chart svg{width:100%;display:block}
+svg text{fill:var(--mut);font:12px Inter,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:4px 0}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.ctl button{background:none;border:1px solid var(--rule);color:var(--mut);font:600 12.5px Inter;padding:5px 10px;min-height:32px;cursor:pointer}
+.ctl button.on{background:var(--ink);color:#000;border-color:var(--ink)}
+table.gt{border-collapse:collapse;font-size:12.5px;width:100%}
+table.gt td,table.gt th{padding:5px 4px;text-align:center;border:1px solid #000;font-variant-numeric:tabular-nums}
+table.gt th{color:var(--mut);font-weight:600;font-size:11px;background:none}
+.find p{max-width:900px;margin:0 0 10px}
+.find b{color:var(--ink)}
+.foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}
+.foot a{color:var(--mut)}
+.plab{color:#b9bdba;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.plab.r0{font-size:14px;color:#dfe2e0;text-transform:uppercase;letter-spacing:.06em}
+.plab.r2{font-size:11px;color:#8d938f;font-weight:400}
+.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
+.leaflet-control-attribution a{color:#a3a8a5!important}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+</style>
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#2b2d2c !important;border-bottom-color:#4a4e4c !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#a3a8a5 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+  <h1>Transport access and the street network, London</h1>
+  <p class="lede">Two ways a place can be well connected, side by side. <b>Public transport access</b> is TfL's PTAL: how many buses, trains and Tube services can be reached on foot from each 100 m square, and how often they run. <b>The street network</b> is measured the space-syntax way on every street segment of OpenStreetMap: <b>integration</b> says how easily a street is reached from all the others within a walking or driving radius, with the fewest changes of direction; <b>choice</b> says how often it lies on the simplest routes between them, that is, how much through-movement it can carry. Small radii (400–800 m) describe the neighbourhood, 2 km the district, 5–10 km the city.</p>
+  <div class="bar">
+    <div><div class="lbl">Left map</div><select id="ls"></select></div>
+    <div><div class="lbl">Right map</div><select id="rs"></select></div>
+    <label class="tg"><input type="checkbox" id="ven"> Food, drink and shops (from zoom 13): <span style="color:#ff6a45">●</span> chains <span style="color:#7fd4c1">●</span> new-wave independents <span style="color:#c9cdca">●</span> other independents</label>
+  </div>
+  <div class="duo">
+    <div><div class="ptitle" id="lt"></div><div id="ml" class="mp"></div><div class="legend" id="lg0"></div></div>
+    <div><div class="ptitle" id="rt"></div><div id="mr" class="mp"></div><div class="legend" id="lg1"></div></div>
+  </div>
+  <div class="panel" id="card"><span class="note">Click any street on either map to see its integration and choice at every radius and the public transport access around it. The two maps move together.</span></div>
+
+  <h2>Where chains and independents sit on the network</h2>
+  <div class="find" id="find"></div>
+  <div class="charts">
+    <div class="chart">
+      <h3>Chance a venue is a chain, percentage points per standard deviation</h3>
+      <div class="note">Each radius estimated separately, integration and choice together, within borough, controlling for the kind of business (café, pub, takeaway, shop, supermarket); bars are 95% intervals (clustered by neighbourhood). Above zero: chains more likely.</div>
+      <div class="key"><span><i style="background:#ff6a45"></i>choice</span><span><i style="background:#7fd4c1"></i>integration</span></div>
+      <svg id="c1" height="250"></svg>
+    </div>
+    <div class="chart">
+      <h3>Character units in the rating list, percentage points per standard deviation</h3>
+      <div class="note">Share of pubs, cafés, restaurants, galleries and hotels among those units plus takeaways, betting shops, drive-throughs, supermarkets, retail warehouses, petrol stations and large shops (VOA 2026, by postcode). Above zero: more character.</div>
+      <div class="key"><span><i style="background:#ff6a45"></i>choice</span><span><i style="background:#7fd4c1"></i>integration</span></div>
+      <svg id="c2" height="250"></svg>
+    </div>
+    <div class="chart">
+      <h3>Chain share along the network</h3>
+      <div class="note">Venues ranked by their street's position among all London streets (by length); share that are chains in each twentieth.</div>
+      <div class="ctl" id="cm"><button data-m="ch" class="on">Choice</button><button data-m="int">Integration</button></div>
+      <div class="key" id="ck"></div>
+      <svg id="c3" height="260"></svg>
+    </div>
+    <div class="chart">
+      <h3>How concentrated on the network, by decile</h3>
+      <div class="note">Share of venues on each tenth of London's street length, divided by a tenth. 1 = spread evenly; 10 would mean all venues on that tenth. Streets with no through-movement at all are tied and share the lowest bar.</div>
+      <div class="ctl" id="lm"></div>
+      <div class="key"><span><i style="background:#ff6a45"></i>chains</span><span><i style="background:#c9cdca"></i>independents</span><span><i style="background:#7fd4c1"></i>new-wave</span></div>
+      <svg id="c4" height="260"></svg>
+    </div>
+  </div>
+  <h2>Local through-streets and city through-routes</h2>
+  <p class="note" style="max-width:900px">Streets in the top tenth of London's street length for choice at 800 m (local through-movement) and at 10 km (city through-movement).</p>
+  <div style="overflow-x:auto"><table class="gt" id="tt"></table></div>
+  <h2>Neighbourhood integration and district choice together</h2>
+  <p class="note" style="max-width:900px">Streets split by integration at 800 m (thirds of London's street length) and by choice at 2 km (tenths). Cells: independent venues per km of street, with the chain share in small print. Brighter = more venues.</p>
+  <div style="overflow-x:auto"><table class="gt" id="gt"></table></div>
+
+  <div class="foot">Sources: Transport for London PTAL grids 2015 (London Datastore, Open Government Licence) and 2023 (TfL GIS hub), TfL WebCAT base-year and 2031 scenario grids (planned services; TfL WebCAT terms); street network &copy; OpenStreetMap contributors (ODbL), our own angular integration and choice computed with cityseer on the dual (segment) graph, so values are analogues of, not identical to, Space Syntax Ltd's OpenMapping; FSA food hygiene register (venue locations, chain names matched to a list of brands, new-wave labels from names by a language model); VOA non-domestic rating list 2026 by postcode. PTAL change 2015–23 partly reflects TfL's change of method. Motorways and isolated slip roads show odd integration values at short radii (few connections within reach). No business names on this page.</div>
+</div>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let D, SEG, PT, VEN, maps = [], layers = [null, null], sel = [], venL = [null, null];
+const RL = r => r >= 1000 ? (r / 1000) + ' km' : r + ' m';
+const R = 6378137 * Math.PI, DPR = Math.min(2, window.devicePixelRatio || 1);
+const PTC = ['#16202b', '#1f3b5c', '#2f5f9a', '#3f86c0', '#6fb0b5', '#d8c25a', '#f0954a', '#e8553a', '#ff2f6d'];
+function heat(t) {   // -1..1 → blue … dark … red
+  t = Math.max(-1, Math.min(1, t)); const a = [38, 41, 42], hi = t > 0 ? [255, 106, 69] : [79, 134, 198], k = Math.pow(Math.abs(t), .8);
+  return `rgb(${a.map((x, i) => Math.round(x + (hi[i] - x) * k)).join(',')})`;
+}
+const SR = ['#16263f', '#1f3f6e', '#2f6aa8', '#5c8fb8', '#b9b06a', '#e8a33f', '#f26b3a', '#ff2f2f'];  // low → high
+const CUT = [128, 179, 204, 224, 237, 245, 251];   // percentile classes: <50, 50–70, 70–80, 80–88, 88–93, 93–96, 96–98.5, top 1.5%
+const cls = v => { let c = 0; while (c < 7 && v >= CUT[c]) c++; return c; };
+const SW = [.35, .45, .6, .8, 1.1, 1.5, 2.0, 2.6], SA = [.45, .55, .7, .8, .9, 1, 1, 1];
+function LAYS() {
+  const L = [{k: 'p15', n: 'Public transport access (PTAL) 2015'}, {k: 'p23', n: 'Public transport access (PTAL) 2023'},
+    {k: 'pch', n: 'PTAL change 2015–23'}, {k: 'ppl', n: 'TfL planned change to 2031'}];
+  D.radii.forEach((r, i) => L.push({k: 'int' + r, n: 'Integration ' + RL(r), v: 2 * i}));
+  D.radii.forEach((r, i) => L.push({k: 'ch' + r, n: 'Choice ' + RL(r), v: 2 * i + 1}));
+  return L;
+}
+function decode(b64) { const s = atob(b64.trim()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+// ---- segments: header x0 y0 q (f64), records: u16 n, 12 u8 values, n × (u16 x, u16 y)
+function loadSeg(buf) {
+  const dv = new DataView(buf), x0 = dv.getFloat64(0, true), y0 = dv.getFloat64(8, true), q = dv.getFloat64(16, true);
+  const u8 = new Uint8Array(buf), recs = [], G = 1500, grid = new Map();
+  let o = 24;
+  while (o < buf.byteLength) {
+    const n = dv.getUint16(o, true), vo = o + 2, co = o + 14; let a = 1e9, b = 1e9, e = -1, f = -1;
+    for (let j = 0; j < n; j++) { const x = dv.getUint16(co + 4 * j, true), y = dv.getUint16(co + 4 * j + 2, true); if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const w = {n, vo, co, a, b, e, f, s: 0, i: recs.length}; recs.push(w);
+    for (let gx = Math.floor(a / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(b / G); gy <= Math.floor(f / G); gy++) {
+      const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(w); }
+    o = co + 4 * n;
+  }
+  return {dv, u8, x0, y0, q, recs, grid, G, stamp: 0};
+}
+function segsIn(S, ua, ub, ue, uf) {
+  const st = ++S.stamp, out = [];
+  for (let gx = Math.floor(Math.max(0, ua) / S.G); gx <= Math.floor(Math.min(65535, ue) / S.G); gx++)
+    for (let gy = Math.floor(Math.max(0, ub) / S.G); gy <= Math.floor(Math.min(65535, uf) / S.G); gy++)
+      for (const w of S.grid.get(gx * 65536 + gy) || []) {
+        if (w.s === st || w.e < ua || w.a > ue || w.f < ub || w.b > uf) continue; w.s = st; out.push(w); }
+  return out;
+}
+// ---- PTAL: u16 gx, u16 gy, u8 b15, u8 b23, i8 change, i8 plan (8 bytes)
+function loadPT(buf) {
+  const dv = new DataView(buf), n = buf.byteLength / 8, P = D.ptal, cells = new Map(), G = 40, grid = new Map();
+  const mx = new Float64Array(n), my = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const gx = dv.getUint16(8 * i, true), gy = dv.getUint16(8 * i + 2, true), X = gx / 100, Y = gy / 100;
+    const T = [X, Y, 1, X * X, X * Y, Y * Y, X * X * X, Y * Y * Y, X * X * Y, X * Y * Y];
+    mx[i] = T.reduce((s, t, j) => s + t * P.ax[j], 0); my[i] = T.reduce((s, t, j) => s + t * P.ay[j], 0);
+    cells.set(gx * 65536 + gy, i);
+    const k = Math.floor(gx / G) * 65536 + Math.floor(gy / G); (grid.get(k) || grid.set(k, []).get(k)).push(i);
+  }
+  const sc = Math.hypot(P.ax[0], P.ay[0]) / 100;   // map metres per 100 m cell (coefficients per 10 km)
+  return {dv, n, mx, my, cells, grid, G, sc,
+    val(i, k) { if (k === 'p15') return dv.getUint8(8 * i + 4); if (k === 'p23') return dv.getUint8(8 * i + 5);
+      if (k === 'pch') return dv.getInt8(8 * i + 6); return dv.getInt8(8 * i + 7); }};
+}
+function ptColor(k, v) {
+  if (k === 'p15' || k === 'p23') return v > 8 ? null : PTC[v];
+  if (v === -128) return null; return heat(v / 40 / .6);
+}
+const Tile = L.GridLayer.extend({
+  initialize(opts) { L.setOptions(this, opts); },
+  createTile(t) {
+    const cv = document.createElement('canvas'), sz = 256; cv.width = cv.height = sz * DPR; cv.style.width = cv.style.height = sz + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(DPR, DPR); ctx.lineCap = ctx.lineJoin = 'round';
+    const res = 2 * R / (sz * 2 ** t.z), mx = -R + t.x * sz * res, my = R - t.y * sz * res;
+    this.options.draw(ctx, t.z, res, mx, my, sz);
+    return cv;
+  }
+});
+function drawSeg(ctx, z, res, mx, my, sz, vi, faint) {
+  const S = SEG, pad = 8 * res;
+  const ua = (mx - pad - S.x0) / S.q, ue = (mx + sz * res + pad - S.x0) / S.q, uf = (my + pad - S.y0) / S.q, ub = (my - sz * res - pad - S.y0) / S.q;
+  if (ue < 0 || uf < 0 || ua > 65535 || ub > 65535) return;
+  const ws = segsIn(S, ua, ub, ue, uf), px = x => (S.x0 + x * S.q - mx) / res, py = y => (my - S.y0 - y * S.q) / res;
+  const trace = w => { ctx.moveTo(px(S.dv.getUint16(w.co, true)), py(S.dv.getUint16(w.co + 2, true)));
+    for (let j = 1; j < w.n; j++) ctx.lineTo(px(S.dv.getUint16(w.co + 4 * j, true)), py(S.dv.getUint16(w.co + 4 * j + 2, true))); };
+  const zw = Math.max(.35, Math.min(2.6, (z - 9) / 3.2));
+  if (faint) { ctx.beginPath(); ws.forEach(trace); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = .6 * zw; ctx.stroke(); return; }
+  const by = SR.map(() => []);
+  for (const w of ws) by[cls(S.u8[w.vo + vi])].push(w);
+  by.forEach((arr, c) => { if (!arr.length) return; ctx.beginPath(); arr.forEach(trace); ctx.strokeStyle = SR[c];
+    ctx.globalAlpha = SA[c]; ctx.lineWidth = zw * SW[c] * 1.3; ctx.stroke(); });
+  ctx.globalAlpha = 1;
+}
+function drawPT(ctx, z, res, mx, my, sz, k) {
+  const P = PT, x1 = mx + sz * res, y0 = my - sz * res, half = P.sc / 2, pd = P.sc;
+  const inv = (X, Y) => 0;  // cells bucketed by grid index; scan buckets overlapping (approx via bounds)
+  const s = Math.max(1, P.sc / res + .6);
+  for (const [key, arr] of P.grid) {
+    // quick bucket reject using its first cell's position
+    const i0 = arr[0]; const bx = P.mx[i0], byy = P.my[i0], span = P.G * P.sc * 1.5;
+    if (bx > x1 + span || bx < mx - span || byy < y0 - span || byy > my + span) continue;
+    for (const i of arr) {
+      const cx = P.mx[i], cy = P.my[i]; if (cx < mx - pd || cx > x1 + pd || cy < y0 - pd || cy > my + pd) continue;
+      const c = ptColor(k, P.val(i, k)); if (!c) continue;
+      ctx.fillStyle = c; ctx.fillRect((cx - half - mx) / res, (my - cy - half) / res, s, s);
+    }
+  }
+}
+function drawVen(ctx, z, res, mx, my, sz) {
+  if (z < 13) return;
+  const x1 = mx + sz * res, y0 = my - sz * res, r = z >= 15 ? 3 : 2.2;
+  const COL = ['#ff6a45', '#7fd4c1', '#c9cdca'];
+  for (const kk of [2, 1, 0]) { ctx.fillStyle = COL[kk]; ctx.globalAlpha = kk === 2 ? .7 : .95;
+    for (const v of VEN) { if (v[2] !== kk || v[3] < mx || v[3] > x1 || v[4] < y0 || v[4] > my) continue;
+      ctx.beginPath(); ctx.arc((v[3] - mx) / res, (my - v[4]) / res, r, 0, 7); ctx.fill(); } }
+  ctx.globalAlpha = 1;
+}
+function setLayer(p) {
+  const L = LAYS()[sel[p]], m = maps[p];
+  if (layers[p]) m.removeLayer(layers[p]);
+  const isPT = !L.k.startsWith('int') && !L.k.startsWith('ch');
+  layers[p] = new Tile({pane: 'data', maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+    draw: (ctx, z, res, mx, my, sz) => { if (isPT) { drawPT(ctx, z, res, mx, my, sz, L.k); drawSeg(ctx, z, res, mx, my, sz, 0, true); }
+      else drawSeg(ctx, z, res, mx, my, sz, L.v, false); }});
+  layers[p].addTo(m);
+  $(p ? '#rt' : '#lt').innerHTML = `${esc(L.n)} <span>${isPT ? '100 m squares' : 'street segments'}</span>`;
+  let h;
+  if (L.k === 'p15' || L.k === 'p23') h = `<span>PTAL</span><span class="sw">${PTC.map((c, i) => `<i style="background:${c}" title="${D.bands[i]}"></i>`).join('')}</span><span>0 (none) … 6b (best)</span>`;
+  else if (isPT) h = `<span>${L.k === 'pch' ? 'lost access' : 'less service planned'}</span><span class="ramp" style="background:linear-gradient(90deg,${[-1, -.5, 0, .5, 1].map(heat).join(',')})"></span><span>${L.k === 'pch' ? 'gained access' : 'more service planned'}</span><span>· full colour at ±80%</span>`;
+  else h = `<span>bottom half</span><span class="sw">${SR.map(c => `<i style="background:${c}"></i>`).join('')}</span><span>top 1.5% of London's street length</span><span>· classes: 50, 70, 80, 88, 93, 96, 98.5th percentile</span>`;
+  $(p ? '#lg1' : '#lg0').innerHTML = h;
+  history.replaceState(null, '', '#' + sel.join(','));
+}
+function venLayer(p) {
+  if (venL[p]) { maps[p].removeLayer(venL[p]); venL[p] = null; }
+  if (!$('#ven').checked) return;
+  venL[p] = new Tile({pane: 'ven', maxZoom: 18, keepBuffer: 2, updateWhenZooming: false, draw: drawVen}).addTo(maps[p]);
+}
+function labels(m) {
+  const lb = D.labels || [], g = L.layerGroup(lb.map(([la, lo, n, r]) => { const mk = L.marker([la, lo], {pane: 'lab', interactive: false,
+    icon: L.divIcon({className: '', html: `<div class="plab r${r}">${esc(n)}</div>`, iconSize: [0, 0]})}); mk._n = n; mk._r = r; return mk; }));
+  const show = () => { const z = m.getZoom(), lim = z < 11.5 ? 0 : z < 13.5 ? 1 : 2, boxes = [], ms = [];
+    g.eachLayer(k => ms.push(k)); ms.sort((a, b) => a._r - b._r);
+    for (const k of ms) { const el = k.getElement(); if (!el) continue; let ok = k._r <= lim;
+      if (ok) { const p = m.latLngToContainerPoint(k.getLatLng()), w = k._n.length * (k._r === 0 ? 9.5 : k._r === 1 ? 7 : 6.2) / 2 + 4, h = k._r === 0 ? 10 : 8;
+        const bx = [p.x - w, p.y - h, p.x + w, p.y + h]; ok = !boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]); if (ok) boxes.push(bx); }
+      el.style.display = ok ? '' : 'none'; } };
+  m.on('zoomend moveend', show); g.addTo(m); setTimeout(show, 0);
+}
+let mark = [null, null];
+function click(e) {
+  const p = L.CRS.EPSG3857.project(e.latlng), S = SEG, u = (p.x - S.x0) / S.q, v = (p.y - S.y0) / S.q;
+  const tol = 14 * (2 * R / (256 * 2 ** e.target.getZoom())) / S.q;
+  let best = null, bd = 1e18;
+  for (const w of segsIn(S, u - tol, v - tol, u + tol, v + tol)) {
+    for (let j = 0; j < w.n - 1; j++) {
+      const ax = S.dv.getUint16(w.co + 4 * j, true), ay = S.dv.getUint16(w.co + 4 * j + 2, true), bx = S.dv.getUint16(w.co + 4 * j + 4, true), by = S.dv.getUint16(w.co + 4 * j + 6, true);
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / l2));
+      const d = (ax + t * dx - u) ** 2 + (ay + t * dy - v) ** 2; if (d < bd) { bd = d; best = w; } } }
+  if (!best || bd > tol * tol) return;
+  const pts = []; for (let j = 0; j < best.n; j++) pts.push(L.CRS.EPSG3857.unproject(L.point(S.x0 + S.dv.getUint16(best.co + 4 * j, true) * S.q, S.y0 + S.dv.getUint16(best.co + 4 * j + 2, true) * S.q)));
+  maps.forEach((m, i) => { if (mark[i]) m.removeLayer(mark[i]); mark[i] = L.polyline(pts, {color: '#fff', weight: 6, opacity: .9, pane: 'mark'}).addTo(m); });
+  // PTAL cell nearest the click
+  let pc = null, pd = 1e18;
+  for (const [key, arr] of PT.grid) { const i0 = arr[0]; if (Math.abs(PT.mx[i0] - p.x) > PT.G * PT.sc * 1.5 || Math.abs(PT.my[i0] - p.y) > PT.G * PT.sc * 1.5) continue;
+    for (const i of arr) { const d = (PT.mx[i] - p.x) ** 2 + (PT.my[i] - p.y) ** 2; if (d < pd) { pd = d; pc = i; } } }
+  const cell = v => `<div class="c" style="background:${SR[cls(v)]};color:${cls(v) >= 4 ? '#000' : '#fff'}">${Math.round(v / 2.55)}</div>`;
+  let h = `<div class="cardg"><div><h3>This street segment</h3><div class="note" style="margin-bottom:8px">Percentile among London's streets (by length): 100 = top.</div><div class="rad"><div></div>${D.radii.map(r => `<div class="h">${RL(r)}</div>`).join('')}`;
+  h += `<div class="r">Integration</div>${D.radii.map((r, i) => cell(S.u8[best.vo + 2 * i])).join('')}`;
+  h += `<div class="r">Choice</div>${D.radii.map((r, i) => cell(S.u8[best.vo + 2 * i + 1])).join('')}</div></div>`;
+  if (pc != null && pd < (PT.sc * 1.5) ** 2) {
+    const b15 = PT.val(pc, 'p15'), b23 = PT.val(pc, 'p23'), ch = PT.val(pc, 'pch'), pl = PT.val(pc, 'ppl');
+    const pct = x => x === -128 ? '–' : ((Math.exp(x / 40) - 1) * 100).toFixed(0).replace(/^(?!-)/, '+') + '%';
+    h += `<div><h3>Public transport access here</h3><div class="note" style="margin-bottom:8px">TfL's 100 m square nearest the click.</div>
+      <div class="rad" style="grid-template-columns:150px 1fr"><div class="r">PTAL 2015</div><div style="text-align:left">${D.bands[b15] ?? '–'}</div>
+      <div class="r">PTAL 2023</div><div style="text-align:left">${D.bands[b23] ?? '–'}</div>
+      <div class="r">Access index 2015→23</div><div style="text-align:left">${pct(ch)}</div>
+      <div class="r">TfL plan to 2031</div><div style="text-align:left">${pct(pl)}</div></div></div>`;
+  } else h += '<div><h3>Public transport access here</h3><div class="note">Outside TfL\'s grid.</div></div>';
+  $('#card').innerHTML = h + '</div>';
+}
+function initMaps() {
+  let syncing = false;
+  ['ml', 'mr'].forEach((id, i) => {
+    const m = L.map(id, {zoomSnap: .25, minZoom: 9, maxZoom: 17, attributionControl: true}).setView([51.51, -0.11], 11);
+    m.createPane('data').style.zIndex = 400; m.createPane('ven').style.zIndex = 420; m.createPane('mark').style.zIndex = 430;
+    m.createPane('lab').style.zIndex = 460; m.getPane('lab').style.pointerEvents = 'none'; m.getPane('ven').style.pointerEvents = 'none';
+    m.attributionControl.addAttribution('Streets &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · PTAL &copy; TfL');
+    m.on('move', () => { if (syncing) return; syncing = true; maps[1 - i] && maps[1 - i].setView(m.getCenter(), m.getZoom(), {animate: false}); syncing = false; });
+    m.on('click', click);
+    maps.push(m); labels(m);
+  });
+}
+// ---------------- charts
+function coefChart(svg, y) {
+  const W = svg.clientWidth || 420, H = 250, l = 46, r = 10, t = 12, b = 34;
+  const rows = D.coef.filter(c => c.y === y), vals = rows.flatMap(c => [c.lo, c.hi]);
+  const ym = Math.max(.01, ...vals.map(Math.abs)) * 1.1, X = i => l + (W - l - r) * (i + .5) / D.radii.length, Y = v => t + (H - t - b) * (1 - (v + ym) / (2 * ym));
+  const pp = y === 'charu' ? 'pts' : 'pts';
+  let h = '';
+  [-ym, -ym / 2, 0, ym / 2, ym].forEach(v => h += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v ? '#1c1f1e' : '#6b706d'}"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}</text>`);
+  D.radii.forEach((rr, i) => h += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle">${RL(rr)}</text>`);
+  h += `<text x="${l}" y="${H - 0}" >radius</text>`;
+  [['ch', '#ff6a45', 5], ['int', '#7fd4c1', -5]].forEach(([m, c, dx]) => {
+    const pts = D.radii.map((rr, i) => rows.find(q => q.m === m && q.r === rr)).map((q, i) => q && [X(i) + dx, Y(q.b), Y(q.lo), Y(q.hi)]).filter(Boolean);
+    pts.forEach(p => h += `<line x1="${p[0]}" x2="${p[0]}" y1="${p[2]}" y2="${p[3]}" stroke="${c}" stroke-width="2" opacity=".55"/>`);
+    h += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>`;
+    pts.forEach(p => h += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`);
+  });
+  svg.innerHTML = h;
+}
+const RC = ['#4f86c6', '#6fb0b5', '#d8c25a', '#ff6a45', '#e8553a', '#ff2f6d'];
+let cm = 'ch', lr = 2000, lmm = 'ch';
+function curveChart() {
+  const svg = $('#c3'), W = svg.clientWidth || 420, H = 260, l = 40, r = 10, t = 10, b = 30;
+  const rows = D.curves.filter(c => c.measure === cm), ys = rows.map(c => c.chain_share);
+  const y0 = Math.min(...ys) * .9, y1 = Math.max(...ys) * 1.05, X = p => l + (W - l - r) * p, Y = v => t + (H - t - b) * (1 - (v - y0) / (y1 - y0));
+  let h = '';
+  for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0) * k / 4; h += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c1f1e"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${(v * 100).toFixed(0)}%</text>`; }
+  [0, .25, .5, .75, 1].forEach(p => h += `<text x="${X(p)}" y="${H - 10}" text-anchor="middle">${p * 100}</text>`);
+  h += `<text x="${W - r}" y="${H - 10}" text-anchor="end" dy="-12">percentile of London streets →</text>`;
+  D.radii.forEach((rr, i) => { const pts = rows.filter(c => c.radius === rr).sort((a, b) => a.p_mid - b.p_mid);
+    h += `<polyline fill="none" stroke="${RC[i]}" stroke-width="2" points="${pts.map(c => X(c.p_mid) + ',' + Y(c.chain_share)).join(' ')}"/>`; });
+  svg.innerHTML = h;
+  $('#ck').innerHTML = D.radii.map((rr, i) => `<span><i style="background:${RC[i]}"></i>${RL(rr)}</span>`).join('');
+}
+function liftChart() {
+  const svg = $('#c4'), W = svg.clientWidth || 420, H = 260, l = 34, r = 10, t = 10, b = 30;
+  const rows = D.lift.filter(c => c.radius === lr && c.measure === lmm), mx = Math.max(...rows.map(c => c.lift)) * 1.08;
+  const gw = (W - l - r) / 10, Y = v => t + (H - t - b) * (1 - v / mx);
+  let h = '';
+  for (let v = 0; v <= mx; v += mx > 6 ? 2 : 1) h += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 1 ? '#6b706d' : '#1c1f1e'}"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  [['chain', '#ff6a45'], ['independent', '#c9cdca'], ['new_wave', '#7fd4c1']].forEach(([w, c], j) => {
+    rows.filter(q => q.who === w).forEach(q => { const x = l + (q.decile - 1) * gw + 3 + j * (gw - 6) / 3;
+      h += `<rect x="${x}" y="${Y(q.lift)}" width="${(gw - 6) / 3 - 1}" height="${H - b - Y(q.lift)}" fill="${c}"/>`; }); });
+  for (let d = 1; d <= 10; d++) h += `<text x="${l + (d - .5) * gw}" y="${H - 10}" text-anchor="middle">${d}</text>`;
+  svg.innerHTML = h;
+}
+function lctl() {
+  $('#lm').innerHTML = ['ch', 'int'].map(m => `<button data-m="${m}" class="${m === lmm ? 'on' : ''}">${m === 'ch' ? 'Choice' : 'Integration'}</button>`).join('') +
+    D.radii.map(rr => `<button data-r="${rr}" class="${rr === lr ? 'on' : ''}">${RL(rr)}</button>`).join('');
+  $('#lm').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.m) lmm = b.dataset.m; else lr = +b.dataset.r; lctl(); liftChart(); });
+}
+function gridTable() {
+  const g = D.grid, mx = Math.max(...g.map(c => c.indep_per_km));
+  const cols = [...Array(10)].map((_, i) => i + 1).filter(d => g.some(q => q.cd === d && q.km >= 20));
+  let h = '<tr><th>integration 800 m \\ choice 2 km</th>' + cols.map((d, i) => `<th>${d === 10 ? 'top tenth' : i === 0 ? 'tenths 1–' + d + ' (no through-movement)' : d}</th>`).join('') + '</tr>';
+  ['high', 'mid', 'low'].forEach(it => {
+    h += `<tr><th>${it} third</th>`;
+    for (const d of cols) { const c = g.find(q => q.it === it && q.cd === d);
+      if (!c || c.km < 20) { h += '<td>–</td>'; continue; }
+      const k = Math.sqrt(c.indep_per_km / mx), bg = `rgba(255,106,69,${(.08 + .85 * k).toFixed(2)})`;
+      h += `<td style="background:${bg};color:${k > .55 ? '#000' : '#ededed'}">${c.indep_per_km.toFixed(1)}<br><small>${(c.chain_share * 100).toFixed(0)}% chain</small></td>`; }
+    h += '</tr>';
+  });
+  $('#gt').innerHTML = h;
+}
+function typesTable() {
+  const N = {both: 'Both: high street on a city route', local_only: 'Local through-street only', city_only: 'City through-route only', neither: 'Neither'};
+  let h = '<tr><th></th><th>km of street</th><th>venues per km</th><th>chain share</th><th>new-wave share of independents</th><th>character units (rating list)</th></tr>';
+  ['local_only', 'both', 'city_only', 'neither'].forEach(k => { const t = D.types.find(q => q.stype === k); if (!t) return;
+    h += `<tr><th style="text-align:left">${N[k]}</th><td>${Math.round(t.km).toLocaleString()}</td><td>${t.venues_per_km.toFixed(1)}</td><td>${(t.chain_share * 100).toFixed(1)}%</td><td>${(t.nw_share_of_indep * 100).toFixed(1)}%</td><td>${(t.voa_character_share * 100).toFixed(1)}%</td></tr>`; });
+  $('#tt').innerHTML = h;
+}
+function charts() { coefChart($('#c1'), 'chain'); coefChart($('#c2'), 'charu'); curveChart(); liftChart(); }
+async function main() {
+  D = await (await fetch('map_data.json')).json();
+  const L0 = LAYS(), opts = L0.map((x, i) => `<option value="${i}">${esc(x.n)}</option>`).join('');
+  $('#ls').innerHTML = opts; $('#rs').innerHTML = opts;
+  const hs = location.hash.slice(1).split(',').map(Number);
+  sel = [hs.length === 2 && hs.every(x => x >= 0 && x < L0.length) ? hs[0] : 1, hs.length === 2 && hs.every(x => x >= 0 && x < L0.length) ? hs[1] : L0.findIndex(x => x.k === 'ch2000')];
+  $('#ls').value = sel[0]; $('#rs').value = sel[1];
+  $('#find').innerHTML = document.getElementById('findings').innerHTML;
+  initMaps();
+  const [sb, pb] = await Promise.all([fetch('segments.txt').then(r => r.text()), fetch('ptal.txt').then(r => r.text())]);
+  SEG = loadSeg(decode(sb)); PT = loadPT(decode(pb));
+  VEN = D.venues.map(([la, lo, k]) => { const p = L.CRS.EPSG3857.project(L.latLng(la, lo)); return [la, lo, k, p.x, p.y]; });
+  setLayer(0); setLayer(1);
+  $('#ls').onchange = e => { sel[0] = +e.target.value; setLayer(0); };
+  $('#rs').onchange = e => { sel[1] = +e.target.value; setLayer(1); };
+  $('#ven').onchange = () => { venLayer(0); venLayer(1); };
+  $('#cm').querySelectorAll('button').forEach(b => b.onclick = () => { cm = b.dataset.m; $('#cm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); curveChart(); });
+  lctl(); charts(); gridTable(); typesTable();
+  addEventListener('resize', () => { charts(); });
+}
+main();
+})();
+</script>
+<template id="findings">
+<p>All kinds of food, drink and shop businesses crowd onto the same streets: the tenth of London's street length with the most through-movement at 1.2–2 km holds about four times its share of venues, and the same goes for the most integrated tenth. Network position explains <b>independents</b> best at 1.2–2 km, where integration and choice matter about equally. <b>Chains</b> and generic uses (takeaways, betting shops, drive-throughs, petrol stations) follow choice more than integration: at 2 km choice explains 1.4 times as much of where chains are as integration does, 1.8 times for generic units, against 1.0 for independents.</p>
+<p><b>Among the venues on a street, the chain share hardly moves</b>: about 15–16% almost everywhere. It rises only at the two ends of the network: on the top 1% of streets by choice at 1.2–2 km (21%) or by integration at 800 m (28%), London's central shopping streets, and on the least integrated tenth (25%: retail parks, superstores and petrol stations off the grid). Where integration and choice are both high, chains gain more than either predicts alone.</p>
+<p><b>The split between local and generic is about which kind of through-movement a street carries.</b> Streets in the top tenth for choice at 800 m but not at 10 km (local through-streets) have 91% character units and 9.7% new-wave independents; city through-routes that are not local through-streets have 82% and 7.2%. Within borough and for the same kind of business, city routes have 3 points fewer character units (p 0.03) and 1.5 points fewer new-wave venues (p 0.004); the chain share does not differ (the brands in the food register are mostly coffee, sandwich and convenience chains that sit everywhere).</p>
+<p class="note">Cross-sectional, London only. The network has roads and pedestrian streets but no footpaths, so walking integration is approximate. Chains are matched from names in the food hygiene register; pub companies are invisible there.</p>
+</template>
+
+</body>
+</html>
