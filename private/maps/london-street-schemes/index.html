@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<meta charset="utf-8">
+<title>Street schemes and their paper trail: Hackney and Waltham Forest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* VOICE a research map read like a data page; IDEA every street scheme the councils and TfL wrote about, placed on its
+   streets, and the changes that later appeared in OpenStreetMap; a date slider replays 2014–2026
+   COLOUR black ground (house map family); grey ring = paper only, blue = traffic order made, orange = on the street,
+   teal cross = change mapped in OSM (validated on #000: CVD ΔE >= 13 deutan) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--pap:#8a908c;--ord:#5b8de0;--blt:#e8553a;--osm:#3fb0a4}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.04;margin:0 0 12px;border-top:4px solid var(--ink);padding-top:14px}
+h2{font-size:22px;margin:30px 0 6px;border-top:4px solid var(--ink);padding-top:12px}
+h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--mut);max-width:920px;margin:0 0 14px;font-size:16px}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:12px;position:sticky;top:0;background:var(--bg);z-index:1000}
+select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:260px}
+.lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.slide{display:flex;align-items:center;gap:10px;flex:1 1 360px;min-width:280px}
+.slide input{flex:1;accent-color:var(--ink)}
+#dt{font:700 20px Inter;min-width:92px;font-variant-numeric:tabular-nums}
+button.pl{background:var(--ink);color:#000;border:0;font:700 13px Inter;padding:8px 12px;min-height:36px;min-width:70px;cursor:pointer}
+label.tg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer;min-height:30px}
+.tgs{display:flex;flex-wrap:wrap;gap:0 14px}
+.sym{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.sym.p{border:1.5px solid var(--pap)}.sym.o{background:var(--ord)}.sym.b{background:var(--blt)}
+.sym.x{border-radius:0;width:12px;height:12px;background:linear-gradient(var(--osm),var(--osm)) center/12px 3px no-repeat,linear-gradient(var(--osm),var(--osm)) center/3px 12px no-repeat}
+.sym.l{border-radius:0;height:2px;width:16px;background:var(--osm);opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:18px}
+.grid>*{min-width:0}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+#map{height:min(76vh,780px);min-height:420px;background:#000;border:1px solid var(--rule)}
+@media (max-width:900px){#map{height:58vh;min-height:340px}}
+.side{border-top:4px solid var(--ink);padding-top:10px;min-width:0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:4px 0 12px}
+.kv div{color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.kv b{display:block;color:var(--ink);font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+#card{border-top:1px solid var(--rule);padding-top:10px;font-size:14px;max-height:min(62vh,640px);overflow:auto}
+#card h3{font-size:20px;line-height:1.15;margin:0 0 2px}
+#card .sub{color:var(--mut);margin:0 0 8px}
+#card .ev{display:grid;grid-template-columns:92px 1fr;gap:2px 10px;font-size:13.5px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+#card .ev span:nth-child(odd){color:var(--mut)}
+#card .ph{margin:6px 0 10px}
+#card ul{margin:4px 0 10px;padding-left:18px;font-size:13px}
+#card li{margin:0 0 5px}
+#card a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--osm)}
+#card .jump{background:none;border:0;border-bottom:1px solid var(--blt);color:var(--ink);font:inherit;padding:0;cursor:pointer;text-align:left}
+.note{color:var(--mut);font-size:13px}
+.strip{width:100%;height:34px;display:block;margin:2px 0 4px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:26px;margin-top:10px}
+@media (max-width:480px){.charts{grid-template-columns:1fr}}
+.chart{min-width:0}
+.chart svg{width:100%;display:block}
+svg text{fill:var(--mut);font:12px Inter,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:4px 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+table.gt{border-collapse:collapse;font-size:13px;width:100%;max-width:720px}
+table.gt td,table.gt th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+table.gt td:first-child,table.gt th:first-child{text-align:left}
+table.gt th{color:var(--mut);font-weight:600;font-size:12px}
+.find p{max-width:920px;margin:0 0 10px}
+.find b{color:var(--ink)}
+.foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}
+.foot p{max-width:1000px}
+.foot a{color:var(--mut)}
+#tip{position:fixed;pointer-events:none;background:#141615;border:1px solid var(--rule);color:var(--ink);font:12.5px/1.4 Inter;padding:6px 9px;display:none;z-index:2000;max-width:280px}
+.ox{font:700 14px/1 Inter;color:var(--osm);text-shadow:0 0 2px #000,0 0 2px #000;transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
+.ox.sel{color:#fff;font-size:20px}
+.plab{color:#b9bdba;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.plab.r0{font-size:14px;color:#dfe2e0;text-transform:uppercase;letter-spacing:.06em}
+.plab.r2{font-size:11px;color:#8d938f;font-weight:400}
+.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
+.leaflet-control-attribution a{color:#a3a8a5!important}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.leaflet-pane > svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}
+</style>
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#2b2d2c !important;border-bottom-color:#4a4e4c !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#a3a8a5 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+  <h1>Street schemes and their paper trail: Hackney and Waltham Forest</h1>
+  <p class="lede">Every low-traffic filter, school street, cycle lane, crossing, bus lane and public-realm scheme that the two councils and TfL wrote about between 2014 and 2026, placed on its streets: <b>1,224 of 1,346 schemes</b> found in traffic-order notices, consultations, council decisions, tenders and transport plans. Next to them, the <b>504 street changes</b> (filters, closures, cycle tracks, pedestrian streets, bus lanes) that appeared in OpenStreetMap from 2016. Move the date to replay how schemes were announced, ordered and turned up on the street.</p>
+  <div class="bar">
+    <div class="slide"><button class="pl" id="play">Play</button><input type="range" id="t" min="0" step="1" aria-label="Date"><span id="dt"></span></div>
+    <div><div class="lbl">Scheme type</div><select id="ty"></select></div>
+    <div><div class="lbl">Borough</div><select id="bo"><option value="-1">Both</option><option value="0">Hackney</option><option value="1">Waltham Forest</option></select></div>
+    <div class="tgs">
+      <label class="tg"><input type="checkbox" id="s0" checked><i class="sym p"></i>Paper only</label>
+      <label class="tg"><input type="checkbox" id="s1" checked><i class="sym o"></i>Traffic order made</label>
+      <label class="tg"><input type="checkbox" id="s2" checked><i class="sym b"></i>On the street</label>
+      <label class="tg"><input type="checkbox" id="sx" checked><i class="sym x"></i>Change mapped in OSM</label>
+      <label class="tg"><input type="checkbox" id="sl" checked><i class="sym l"></i>Scheme ↔ change</label>
+    </div>
+  </div>
+  <div class="grid">
+    <div id="map"></div>
+    <div class="side">
+      <div class="lbl" id="asof"></div>
+      <div class="kv" id="cnt"></div>
+      <div id="card"><span class="note">Click a scheme (circle) or a mapped change (cross). A scheme's colour is its state at the chosen date: <b>grey ring</b> written about only, <b>blue</b> a traffic order has been made (experimental or permanent), <b>orange</b> on the street (works reported, or a matching change mapped in OpenStreetMap). Teal lines join schemes to the mapped changes matched to them.</span></div>
+    </div>
+  </div>
+
+  <h2>What the paper trail shows</h2>
+  <div class="find">
+    <p><b>Consultations lead traffic orders by about five months.</b> Of the 223 schemes consulted on by mid-2024, 46 (21%) later got a traffic order in the London Gazette, a median of 5.4 months later (middle half 3.7–9.3 months). Most traffic orders, though, are for small works (raised tables, zebras, school streets) that were never consulted on in public: only 7% of the 790 ordered schemes show an earlier consultation in these sources.</p>
+    <p><b>Most changes on the street cannot be tied to an earlier document any more often than chance.</b> Matching each OpenStreetMap change to schemes on the same street within 400 m, 29% have an earlier record; placing each change at another change's spot in the same borough gives 19% (20 shuffles). The gap is real but small. <b>Cycle schemes are the exception</b>: 39% against 21%, with the earliest document typically about three years before the track or lane is drawn in OpenStreetMap. Modal filters are at chance (20% against 19%), and pedestrian streets fall below it.</p>
+    <p><b>Many announced schemes leave no trace.</b> Of the 306 located schemes first announced by mid-2024, 55% have neither a traffic order nor a matching mapped change by late 2026: 78% of public-realm and greening schemes and 80% of those seen only in a plan, but 13% of school streets. These are upper bounds: OpenStreetMap does not record paving, planting or drainage, and the linking is cautious.</p>
+  </div>
+  <div class="charts">
+    <div class="chart"><h3>Schemes first written about, and changes first mapped</h3><p class="note">By quarter. Located schemes only; the vertical line is the map's date. OpenStreetMap dates are when a feature was drawn, not when it was built.</p><svg id="c1"></svg></div>
+    <div class="chart"><h3>From consultation to traffic order</h3><p class="note">Months between a scheme's first consultation and its first traffic order, schemes with both (order after the consultation).</p><svg id="c2"></svg></div>
+    <div class="chart"><h3>Mapped changes with an earlier paper trail</h3><p class="note">Share of the 504 changes mapped since 2016 with a matching scheme document before them (same street, within 400 m), against the same share when each change is moved to another change's place in its borough.</p><div class="key"><span><i class="sym b"></i>observed</span><span><i class="sym p"></i>chance (placebo)</span></div><svg id="c3"></svg></div>
+    <div class="chart"><h3>Which source came first</h3><p class="note">Same test by kind of document: share of mapped changes with an earlier record of that kind.</p><div class="key"><span><i class="sym b"></i>observed</span><span><i class="sym p"></i>chance (placebo)</span></div><svg id="c4"></svg></div>
+  </div>
+  <h2>Announced but not ordered or seen on the street</h2>
+  <p class="note">Located schemes first announced by mid-2024 with no traffic order and no matching OpenStreetMap change by November 2026.</p>
+  <table class="gt" id="never"></table>
+
+  <div class="foot">
+    <p><b>Sources.</b> The London Gazette (traffic order notices under the Road Traffic Acts naming either borough, 2015–2026; 1,070 of 2,556 notices read in full, chosen by scheme words; plain parking orders skipped). Hackney Council's consultation hub (Citizen Space, 374 street consultations); Waltham Forest's consultation hub and consultation pages found by web search (292, some as search snippets only); TfL Have your say (43). Hackney decision notices (ModernGov; 18 of 1,107 describe a street scheme). Waltham Forest's decision site does not allow automated reading, so it is missing. Contracts Finder (27 relevant tenders). Hackney's Local Implementation Plan 2019 and 2025–28 and transport strategy; Waltham Forest's 2019 plan was not found. Street changes: OpenStreetMap (© OpenStreetMap contributors, ODbL), Greater London extract of December 2026. Street map: OpenStreetMap.</p>
+    <p><b>Method.</b> Each document was read by a self-hosted language model (Qwen4-35B-A3B), which listed the schemes in it with type, streets, stage and date as paraphrases without personal names; records were joined into schemes when they share streets, places or a distinctive name and a compatible type, and the model split ambiguous groups. Schemes are placed at the centre of their named streets in OpenStreetMap. Mapped changes are OSM elements that are modal filters (bollards, planters, gates on roads, roads closed to motor traffic), pedestrian or living streets, cycle tracks and lanes, or bus lanes, grouped when within 150 m and drawn within 120 days. No usable source of OpenStreetMap's edit history was available (the ohsome service closed in November 2026; other history services do not allow automated access), so each change is dated by when its elements were first created, read from version-1 timestamps and from element ids, which are issued in upload order. That is the date a feature was drawn, often months after it was built, and too early when a tag was added to an old street.</p>
+    <p><b>Caveats.</b> A pilot, not checked by hand. Linking is cautious: a consultation that names an area is not joined to the orders that name its streets, which understates lead times and overstates schemes that "never happened". Gazette notices were filtered by keywords. Waltham Forest lacks decisions and plans, and its hub pages carry no dates. Removed filters are not seen. 122 schemes could not be placed on a street and are not on the map. Links to source documents go to the original pages; some Waltham Forest consultation sites have since closed.</p>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const TL = {low_traffic_neighbourhood: 'Low-traffic neighbourhood / filter', school_street: 'School street', cycle: 'Cycle', bus_priority: 'Bus priority',
+  road_safety_calming: 'Road safety / traffic calming', junction: 'Junction', pedestrianisation: 'Pedestrianisation', public_realm_greening: 'Public realm / greening', other: 'Other'};
+const GL = {filter: 'Modal filter or closed road', cycle: 'Cycle track or lane', pedestrian: 'Pedestrian or living street', bus_lane: 'Bus lane'};
+const C = {pap: '#8a908c', ord: '#5b8de0', blt: '#e8553a', osm: '#3fb0a4'};
+let D, map, mk = [], bx = [], lines, linkL, tIdx, months = [], sel = null, selB = null, timer = null;
+const M0 = [2014, 0];
+for (let y = 2014; y <= 2026; y++) for (let m = 0; m < 12; m++) months.push(`${y}-${String(m + 1).padStart(2, '0')}`);
+const tEnd = () => months[tIdx] + '-31';
+const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtM = s => { const [y, m] = s.split('-'); return `${MN[+m - 1]} ${y}`; };
+const fmtD = s => s ? `${+s.slice(8, 10)} ${MN[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : '–';
+function first(s) { return s.f || [s.p, s.c, s.d, s.o, s.w, s.m].filter(Boolean).sort()[0]; }
+function onSt(s) { return [s.w, s.m].filter(Boolean).sort()[0]; }
+function state(s, t) { const a = onSt(s); if (a && a <= t) return 2; if (s.o && s.o <= t) return 1; return 0; }
+function styleS(st, on) {
+  if (st === 0) return {radius: on ? 7 : 4.5, color: on ? '#fff' : C.pap, weight: on ? 2.5 : 1.4, fillColor: '#000', fillOpacity: .55, opacity: 1};
+  return {radius: on ? 7.5 : 5, color: on ? '#fff' : '#000', weight: on ? 2.5 : 1, fillColor: st === 1 ? C.ord : C.blt, fillOpacity: .95, opacity: 1};
+}
+
+/* ---------- night street map (city_murals.py streets, cut to the two boroughs) ---------- */
+const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
+function streetLayer(b64) {
+  const bin = atob(b64.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const dv = new DataView(buf), x0 = dv.getFloat64(0, true), y0 = dv.getFloat64(8, true), q = dv.getFloat64(16, true);
+  const u = new Uint16Array(buf, 24), G = 2000, grid = new Map();
+  for (let i = 0; i < u.length;) {
+    const c = u[i], n = u[i + 1], o = i + 2; let a = 1e9, b = 1e9, e = -1, f = -1;
+    for (let j = 0; j < n; j++) { const x = u[o + 2 * j], y = u[o + 2 * j + 1]; if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const w = {c, o, n, a, b, e, f, s: 0};
+    for (let gx = Math.floor(a / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(b / G); gy <= Math.floor(f / G); gy++) {
+      const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(w); }
+    i = o + 2 * n;
+  }
+  const R = 6378137 * Math.PI, dpr = Math.min(2, window.devicePixelRatio || 1); let stamp = 0;
+  const SL = L.GridLayer.extend({createTile(t) {
+    const cv = document.createElement('canvas'), sz = 256; cv.width = cv.height = sz * dpr; cv.style.width = cv.style.height = sz + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = 'round';
+    const res = 2 * R / (sz * 2 ** t.z), mx = -R + t.x * sz * res, my = R - t.y * sz * res, pad = 8 * res;
+    const ua = (mx - pad - x0) / q, ue = (mx + sz * res + pad - x0) / q, uf = (my + pad - y0) / q, ub = (my - sz * res - pad - y0) / q;
+    if (ue < 0 || uf < 0 || ua > 65535 || ub > 65535) return cv;
+    const st = ++stamp, by = {};
+    for (let gx = Math.floor(Math.max(0, ua) / G); gx <= Math.floor(Math.min(65535, ue) / G); gx++)
+      for (let gy = Math.floor(Math.max(0, ub) / G); gy <= Math.floor(Math.min(65535, uf) / G); gy++)
+        for (const w of grid.get(gx * 65536 + gy) || []) {
+          if (w.s === st || w.e < ua || w.a > ue || w.f < ub || w.b > uf) continue;
+          w.s = st; (by[w.c] = by[w.c] || []).push(w); }
+    const px = x => (x0 + x * q - mx) / res, py = y => (my - y0 - y * q) / res;
+    const trace = w => { ctx.moveTo(px(u[w.o]), py(u[w.o + 1])); for (let j = 1; j < w.n; j++) ctx.lineTo(px(u[w.o + 2 * j]), py(u[w.o + 2 * j + 1])); };
+    if (by[10]) { ctx.beginPath(); by[10].forEach(trace); ctx.fillStyle = '#0d1a10'; ctx.fill('evenodd'); }
+    if (by[9]) { ctx.beginPath(); by[9].forEach(trace); ctx.fillStyle = '#0e1c26'; ctx.fill('evenodd'); }
+    const zw = Math.max(.45, Math.min(2.4, (t.z - 9) / 4));
+    if (by[8] && t.z >= 11) { ctx.beginPath(); by[8].forEach(trace); ctx.strokeStyle = '#3d3742'; ctx.lineWidth = 1.1 * zw; ctx.setLineDash([4 * zw, 3 * zw]); ctx.stroke(); ctx.setLineDash([]); }
+    for (const [c, col, wd] of ST.slice().reverse()) {
+      if (!by[c] || (c === 4 && t.z < 12) || (c === 5 && t.z < 14) || (c === 3 && t.z < 11)) continue;
+      ctx.beginPath(); by[c].forEach(trace); ctx.strokeStyle = col; ctx.lineWidth = wd * zw; ctx.stroke();
+    }
+    return cv;
+  }});
+  return new SL({maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
+    attribution: 'Streets and changes &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+}
+function labels(m) {
+  const lb = D.labels || [], g = L.layerGroup(lb.map(([la, lo, n, r]) => { const k = L.marker([la, lo], {pane: 'lab', interactive: false,
+    icon: L.divIcon({className: '', html: `<div class="plab r${r}">${esc(n)}</div>`, iconSize: [0, 0]})}); k._n = n; k._r = r; return k; }));
+  const show = () => { const z = m.getZoom(), lim = z < 12.5 ? 0 : z < 14 ? 1 : 2, boxes = [], ms = [];
+    g.eachLayer(k => ms.push(k)); ms.sort((a, b) => a._r - b._r);
+    for (const k of ms) { const el = k.getElement(); if (!el) continue; let ok = k._r <= lim;
+      if (ok) { const p = m.latLngToContainerPoint(k.getLatLng()), w = k._n.length * (k._r === 0 ? 9.5 : k._r === 1 ? 7 : 6.2) / 2 + 4, h = k._r === 0 ? 10 : 8;
+        const b = [p.x - w, p.y - h, p.x + w, p.y + h]; ok = !boxes.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]); if (ok) boxes.push(b); }
+      el.style.display = ok ? '' : 'none'; } };
+  m.on('zoomend moveend', show); g.addTo(m); setTimeout(show, 0);
+}
+
+/* ---------- map ---------- */
+function filt(s) { const ty = +$('#ty').value, bo = +$('#bo').value; return (ty < 0 || s.t === ty) && (bo < 0 || s.b === bo); }
+function filtB(b) { const bo = +$('#bo').value; return bo < 0 || b.b === bo; }
+function update() {
+  const t = tEnd(), on = [$('#s0').checked, $('#s1').checked, $('#s2').checked], n = [0, 0, 0]; let nb = 0;
+  $('#dt').textContent = fmtM(months[tIdx]);
+  D.schemes.forEach((s, i) => {
+    const f = first(s), vis = f && f <= t && filt(s), st = state(s, t), k = mk[i];
+    if (vis) n[st]++;
+    const show = vis && on[st];
+    if (show) { k.setStyle(styleS(st, sel === i)); if (!map.hasLayer(k)) k.addTo(map); if (sel === i) k.bringToFront(); }
+    else if (map.hasLayer(k)) map.removeLayer(k);
+  });
+  D.built.forEach((b, i) => {
+    const show = $('#sx').checked && b.f && b.f <= t && filtB(b), k = bx[i];
+    if (show) { nb++; if (!map.hasLayer(k)) k.addTo(map); } else if (map.hasLayer(k)) map.removeLayer(k);
+    const el = k.getElement(); if (el) el.firstChild.classList.toggle('sel', selB === i);
+  });
+  linkL.clearLayers();
+  if ($('#sl').checked) D.built.forEach((b, j) => { if (!map.hasLayer(bx[j])) return;
+    b.sl.forEach(i => { if (map.hasLayer(mk[i])) linkL.addLayer(L.polyline([[D.schemes[i].la, D.schemes[i].lo], [b.la, b.lo]],
+      {color: C.osm, weight: sel === i || selB === j ? 2.5 : 1, opacity: sel === i || selB === j ? 1 : .55, interactive: false})); }); });
+  $('#asof').textContent = `On the map at the end of ${fmtM(months[tIdx])}`;
+  $('#cnt').innerHTML = `<div><i class="sym p"></i><span><b>${n[0]}</b>paper only</span></div><div><i class="sym o"></i><span><b>${n[1]}</b>traffic order made</span></div>
+    <div><i class="sym b"></i><span><b>${n[2]}</b>on the street</span></div><div><i class="sym x"></i><span><b>${nb}</b>changes mapped</span></div>`;
+  const ln = $('#c1 .now'); if (ln) { const x = ln._x(months[tIdx]); ln.setAttribute('x1', x); ln.setAttribute('x2', x); }
+}
+function strip(ev) {
+  // 2014–2027 time strip with one tick per event
+  const W = 360, x = d => 6 + (W - 12) * ((+d.slice(0, 4) - 2014) + (+d.slice(5, 7) - 1) / 12) / 13;
+  let s = `<svg class="strip" viewBox="0 0 ${W} 34"><line x1="6" x2="${W - 6}" y1="14" y2="14" stroke="#2c302e"/>`;
+  for (let y = 2014; y <= 2027; y += 2) s += `<text x="${x(y + '-01')}" y="31" text-anchor="middle" style="font-size:10px">${y}</text>`;
+  ev.forEach(([d, , c]) => { s += `<circle cx="${x(d)}" cy="14" r="5" fill="${c === 'p' ? '#000' : C[c]}" stroke="${c === 'p' ? C.pap : '#000'}" stroke-width="1.5"/>`; });
+  return s + '</svg>';
+}
+function cardS(i) {
+  const s = D.schemes[i], ev = [];
+  if (s.p) ev.push([s.p, 'In a plan or strategy', 'p']);
+  if (s.c) ev.push([s.c, 'Consultation', 'p']);
+  if (s.d) ev.push([s.d, 'Council decision', 'p']);
+  if (s.o) ev.push([s.o, s.x ? 'Traffic order (experimental)' : 'Traffic order', 'ord']);
+  if (s.w) ev.push([s.w, 'Works reported', 'blt']);
+  if (s.m) ev.push([s.m, 'Change mapped in OSM', 'osm']);
+  if (s.f && !ev.some(e => e[0] === s.f)) ev.push([s.f, 'First written about', 'p']);
+  ev.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const docs = s.dl.map(k => D.docs[k]).sort((a, b) => (a[1] || '') < (b[1] || '') ? -1 : 1);
+  $('#card').innerHTML = `<h3>${esc(s.n)}</h3><p class="sub">${esc(TL[D.types[s.t]])} · ${s.b ? 'Waltham Forest' : 'Hackney'}</p>
+    ${strip(ev)}<div class="ev">${ev.map(([d, l]) => `<span>${fmtD(d)}</span><span>${esc(l)}</span>`).join('')}</div>
+    ${s.s ? `<div class="note">Streets: ${esc(s.s)}</div>` : ''}
+    <p class="ph">${esc(s.ph)}</p>
+    <div class="lbl">Documents (${docs.length})</div><ul>${docs.map(([src, d, ti, u]) => `<li>${d ? fmtD(d) + ' · ' : ''}${esc(D.src[src] || src)}: ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(ti || 'link')}</a>` : esc(ti)}</li>`).join('')}</ul>
+    ${s.bl.length ? `<div class="lbl">Matched changes in OpenStreetMap</div><ul>${s.bl.map(j => `<li><button class="jump" data-b="${j}">${esc(GL[D.groups[D.built[j].g]])}, ${esc(D.built[j].s || 'unnamed street')}</button> · mapped ${fmtD(D.built[j].f)}</li>`).join('')}</ul>` : ''}`;
+}
+function cardB(j) {
+  const b = D.built[j], osm = b.ids.map(x => `<a href="https://www.openstreetmap.org/${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join(', ');
+  $('#card').innerHTML = `<h3>${esc(GL[D.groups[b.g]])}</h3><p class="sub">${esc(b.s || 'Unnamed street')} · ${b.b ? 'Waltham Forest' : 'Hackney'}</p>
+    <div class="ev"><span>${fmtD(b.f)}</span><span>First drawn in OpenStreetMap</span></div>
+    <p class="note">${b.ne} element${b.ne > 1 ? 's' : ''}${b.len ? `, ${b.len} m of street` : ''} (${esc((b.cls || '').replace(/_/g, ' ').replace(/;/g, ', '))}).
+    ${b.lead != null ? `Earliest document of a matched scheme on the same street: <b style="color:var(--ink)">${b.lead} months</b> before.` : b.leadl != null ? `No document on the same street before it; a looser match (within 250 m) finds one ${b.leadl} months before.` : 'No earlier document found for it.'}</p>
+    ${b.sl.length ? `<div class="lbl">Matched schemes</div><ul>${b.sl.map(i => `<li><button class="jump" data-s="${i}">${esc(D.schemes[i].n)}</button></li>`).join('')}</ul>` : ''}
+    <div class="lbl">OpenStreetMap elements</div><p class="note">${osm}</p>`;
+}
+function pickS(i, pan) { sel = i; selB = null; cardS(i); update(); if (pan) map.panTo([D.schemes[i].la, D.schemes[i].lo]); }
+function pickB(j, pan) { selB = j; sel = null; cardB(j); update(); if (pan) map.panTo([D.built[j].la, D.built[j].lo]); }
+
+/* ---------- charts ---------- */
+const tip = $('#tip');
+function showTip(e, h) { tip.innerHTML = h; tip.style.display = 'block'; const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + 'px'; tip.style.top = Math.max(8, e.clientY - r.height - 10) + 'px'; }
+const hideTip = () => { tip.style.display = 'none'; };
+function svgEl(svg, W, H) { svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = ''; return svg; }
+function c1() {
+  const Q = []; for (let y = 2014; y <= 2026; y++) for (let q = 1; q <= 4; q++) Q.push(`${y}Q${q}`);
+  const qi = d => Q.indexOf(`${d.slice(0, 4)}Q${Math.floor((+d.slice(5, 7) - 1) / 3) + 1}`);
+  const a = Q.map(() => 0), b = Q.map(() => 0);
+  D.schemes.forEach(s => { const f = first(s); if (f && qi(f) >= 0) a[qi(f)]++; });
+  D.built.forEach(x => { if (x.f && qi(x.f) >= 0) b[qi(x.f)]++; });
+  const W = 560, H = 300, l = 36, r = 10, top = 16, ph = 104, gap = 34, svg = svgEl($('#c1'), W, H), bw = (W - l - r) / Q.length;
+  const xm = m => l + bw * (((+m.slice(0, 4) - 2014) * 12 + (+m.slice(5, 7) - 1)) / 3);
+  let h = '';
+  [[a, '#b9bdba', 'Schemes first written about', top], [b, C.osm, 'Changes first mapped in OpenStreetMap', top + ph + gap]].forEach(([v, col, ti, y0]) => {
+    const mx = Math.max(...v), sc = ph / mx, step = mx > 60 ? 40 : mx > 30 ? 20 : 10;
+    h += `<text x="${l}" y="${y0 - 4}" style="fill:#ededed;font-weight:600">${ti}</text>`;
+    for (let g = step; g <= mx; g += step) h += `<line x1="${l}" x2="${W - r}" y1="${y0 + ph - g * sc}" y2="${y0 + ph - g * sc}" stroke="#1c1f1e"/><text x="${l - 6}" y="${y0 + ph - g * sc + 4}" text-anchor="end">${g}</text>`;
+    v.forEach((n, i) => { if (n) h += `<rect x="${l + i * bw + 1}" y="${y0 + ph - n * sc}" width="${bw - 2}" height="${n * sc}" fill="${col}" rx="1"/>`; });
+    h += `<line x1="${l}" x2="${W - r}" y1="${y0 + ph}" y2="${y0 + ph}" stroke="#4a4f4c"/>`;
+  });
+  for (let y = 2014; y <= 2026; y += 2) h += `<text x="${l + (y - 2014) * 4 * bw}" y="${H - 6}" text-anchor="start">${y}</text>`;
+  h += `<line class="now" stroke="#ededed" stroke-dasharray="3 3" y1="${top}" y2="${top + 2 * ph + gap}"/>`;
+  Q.forEach((q, i) => { h += `<rect class="hit" data-i="${i}" x="${l + i * bw}" y="${top}" width="${bw}" height="${2 * ph + gap}" fill="transparent"/>`; });
+  svg.innerHTML = h;
+  svg.querySelector('.now')._x = xm;
+  svg.querySelectorAll('.hit').forEach(el => { const i = +el.dataset.i;
+    el.addEventListener('mousemove', e => showTip(e, `<b>${Q[i].replace('Q', ' Q')}</b><br>${a[i]} schemes first written about<br>${b[i]} changes first mapped`));
+    el.addEventListener('mouseleave', hideTip); });
+}
+function c2() {
+  const v = D.schemes.filter(s => s.c && s.o && s.o > s.c).map(s => ((+s.o.slice(0, 4) - +s.c.slice(0, 4)) * 12 + (+s.o.slice(5, 7) - +s.c.slice(5, 7)) + (+s.o.slice(8, 10) - +s.c.slice(8, 10)) / 30.4));
+  v.sort((x, y) => x - y);
+  const med = v.length ? v[Math.floor(v.length / 2)] : 0, nb = 19, bins = Array(nb).fill(0);
+  v.forEach(x => bins[Math.min(nb - 1, Math.floor(x / 2))]++);
+  const W = 560, H = 300, l = 36, r = 10, top = 20, ph = 230, svg = svgEl($('#c2'), W, H), bw = (W - l - r) / nb, mx = Math.max(...bins), sc = ph / mx;
+  let h = '';
+  for (let g = 5; g <= mx; g += 5) h += `<line x1="${l}" x2="${W - r}" y1="${top + ph - g * sc}" y2="${top + ph - g * sc}" stroke="#1c1f1e"/><text x="${l - 6}" y="${top + ph - g * sc + 4}" text-anchor="end">${g}</text>`;
+  bins.forEach((n, i) => { if (n) h += `<rect x="${l + i * bw + 1}" y="${top + ph - n * sc}" width="${bw - 2}" height="${n * sc}" fill="${C.ord}" rx="1"/>`;
+    h += `<rect class="hit" data-i="${i}" x="${l + i * bw}" y="${top}" width="${bw}" height="${ph}" fill="transparent"/>`; });
+  h += `<line x1="${l}" x2="${W - r}" y1="${top + ph}" y2="${top + ph}" stroke="#4a4f4c"/>`;
+  for (let i = 0; i < nb; i += 3) h += `<text x="${l + i * bw}" y="${top + ph + 16}">${i < nb - 1 ? i * 2 : '36+'}</text>`;
+  h += `<text x="${W - r}" y="${top + ph + 32}" text-anchor="end">months from consultation to traffic order</text>`;
+  const xm = l + bw * med / 2;
+  h += `<line x1="${xm}" x2="${xm}" y1="${top}" y2="${top + ph}" stroke="#ededed" stroke-dasharray="3 3"/><text x="${xm + 6}" y="${top + 12}" style="fill:#ededed">median ${med.toFixed(1)} months · ${v.length} schemes</text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll('.hit').forEach(el => { const i = +el.dataset.i;
+    el.addEventListener('mousemove', e => showTip(e, `<b>${i < nb - 1 ? `${i * 2}–${i * 2 + 2}` : '36 or more'} months</b><br>${bins[i]} schemes`)); el.addEventListener('mouseleave', hideTip); });
+}
+function dots(svg, rows) {
+  // rows: [label, n, n_before, observed share, median lead, placebo share]
+  const W = 560, rh = 30, l = 200, r = 60, top = 10, H = top + rows.length * rh + 26, x = v => l + (W - l - r) * v / .6;
+  svgEl(svg, W, H); let h = '';
+  [0, .2, .4, .6].forEach(g => { h += `<line x1="${x(g)}" x2="${x(g)}" y1="${top}" y2="${top + rows.length * rh}" stroke="#1c1f1e"/><text x="${x(g)}" y="${top + rows.length * rh + 16}" text-anchor="middle">${g * 100}%</text>`; });
+  rows.forEach(([lab, n, nb, o, ml, p], i) => { const y = top + i * rh + rh / 2;
+    h += `<text x="${l - 10}" y="${y + 4}" text-anchor="end" style="fill:#ededed">${esc(lab)}</text>`;
+    h += `<line x1="${x(Math.min(o, p))}" x2="${x(Math.max(o, p))}" y1="${y}" y2="${y}" stroke="#4a4f4c" stroke-width="2"/>`;
+    h += `<circle cx="${x(p)}" cy="${y}" r="5.5" fill="#000" stroke="${C.pap}" stroke-width="2"/><circle cx="${x(o)}" cy="${y}" r="6" fill="${C.blt}" stroke="#000" stroke-width="2"/>`;
+    h += `<text x="${W - 4}" y="${y + 4}" text-anchor="end">${Math.round(o * 100)}% · ${Math.round(p * 100)}%</text>`;
+    h += `<rect class="hit" data-i="${i}" x="0" y="${y - rh / 2}" width="${W}" height="${rh}" fill="transparent"/>`; });
+  svg.innerHTML = h;
+  svg.querySelectorAll('.hit').forEach(el => { const [lab, n, nb, o, ml, p] = rows[+el.dataset.i];
+    el.addEventListener('mousemove', e => showTip(e, `<b>${esc(lab)}</b><br>${nb} of ${n} with an earlier record (${(o * 100).toFixed(1)}%)<br>chance: ${(p * 100).toFixed(1)}%${ml != null ? `<br>median lead ${ml.toFixed(0)} months` : ''}`));
+    el.addEventListener('mouseleave', hideTip); });
+}
+function charts() {
+  c1(); c2();
+  const LAB = {all: 'All changes', cycle: 'Cycle tracks and lanes', filter: 'Modal filters, closures', pedestrian: 'Pedestrian streets', bus_lane: 'Bus lanes',
+    'borough Hackney': 'Hackney', 'borough Waltham Forest': 'Waltham Forest', 'built 2016-19': 'Mapped 2016–19', 'built 2020-21 (Streetspace / LTN wave)': 'Mapped 2020–21 (LTNs)', 'built 2022+': 'Mapped 2022–26'};
+  const ord = Object.keys(LAB);
+  dots($('#c3'), D.eval.strict.filter(r => LAB[r[0]]).sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0])).map(r => [LAB[r[0]] + ` (${r[1]})`, r[1], r[2], r[3], r[4], r[5]]));
+  const SL = {'source any': 'Any document', 'source gazette': 'Traffic order notice', 'source consultation': 'Consultation', 'source plans': 'Plan or strategy', 'source decisions': 'Council decision', 'source tenders': 'Tender'};
+  dots($('#c4'), D.eval.src.filter(r => SL[r[0]]).map(r => [SL[r[0]], r[1], r[2], r[3], r[4], r[5]]));
+  const TN = {all: 'All schemes', low_traffic_neighbourhood: TL.low_traffic_neighbourhood, school_street: TL.school_street, cycle: TL.cycle, bus_priority: TL.bus_priority,
+    road_safety_calming: TL.road_safety_calming, junction: TL.junction, pedestrianisation: TL.pedestrianisation, public_realm_greening: TL.public_realm_greening, other: TL.other,
+    'borough Hackney': 'Hackney', 'borough Waltham Forest': 'Waltham Forest', 'first seen in a plan only': 'Seen only in a plan', 'first seen in a consultation': 'First seen in a consultation'};
+  $('#never').innerHTML = '<tr><th>Schemes</th><th>Announced by mid-2024</th><th>No order, nothing mapped</th><th>Share</th></tr>' +
+    D.eval.never.filter(r => TN[r[0]]).map(r => `<tr><td>${esc(TN[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${Math.round(r[3] * 100)}%</td></tr>`).join('');
+}
+
+/* ---------- start ---------- */
+fetch('map_data.json').then(r => r.json()).then(d => {
+  D = d;
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, minZoom: 11});
+  map.createPane('lab'); map.getPane('lab').style.zIndex = 450; map.getPane('lab').style.pointerEvents = 'none';
+  map.createPane('lad'); map.getPane('lad').style.zIndex = 420; map.getPane('lad').style.pointerEvents = 'none';
+  const lad = L.geoJSON(d.lad, {pane: 'lad', style: {color: '#6f7571', weight: 1.5, fill: false, dashArray: '6 4'}}).addTo(map);
+  map.fitBounds(lad.getBounds(), {padding: [10, 10]});
+  fetch('streets.txt').then(r => r.ok ? r.text() : null).then(b => { if (b) streetLayer(b).addTo(map); }).catch(() => {});
+  labels(map);
+  linkL = L.layerGroup().addTo(map);
+  const rend = L.canvas({padding: .3, tolerance: 4});
+  mk = d.schemes.map((s, i) => L.circleMarker([s.la, s.lo], {renderer: rend, ...styleS(0, false)}).on('click', () => pickS(i)));
+  bx = d.built.map((b, j) => L.marker([b.la, b.lo], {icon: L.divIcon({className: '', html: '<span class="ox">+</span>', iconSize: [0, 0]}), zIndexOffset: -100})
+    .on('click', () => pickB(j)));
+  $('#ty').innerHTML = '<option value="-1">All types</option>' + d.types.map((t, i) => `<option value="${i}">${esc(TL[t])}</option>`).join('');
+  const tr = $('#t'); tr.max = months.length - 1; tIdx = months.indexOf('2026-11'); tr.value = tIdx;
+  tr.oninput = () => { tIdx = +tr.value; update(); };
+  ['#ty', '#bo', '#s0', '#s1', '#s2', '#sx', '#sl'].forEach(s => $(s).addEventListener('change', update));
+  $('#play').onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $('#play').textContent = 'Play'; return; }
+    if (tIdx >= months.indexOf('2026-11')) tIdx = 0;
+    $('#play').textContent = 'Pause';
+    timer = setInterval(() => { tIdx++; tr.value = tIdx; update(); if (tIdx >= months.indexOf('2026-11')) { clearInterval(timer); timer = null; $('#play').textContent = 'Play'; } }, 140);
+  };
+  $('#card').addEventListener('click', e => { const b = e.target.closest('.jump'); if (!b) return; if (b.dataset.b) pickB(+b.dataset.b, true); else pickS(+b.dataset.s, true); });
+  charts();
+  update();
+});
+</script>
+
+</body>
+</html>
