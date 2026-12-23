@@ -6,7 +6,7 @@
 <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
 <meta charset="utf-8">
-<title>Street schemes and their paper trail: Hackney and Waltham Forest</title>
+<title>Street schemes and their paper trail: London</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -67,6 +67,7 @@ svg text{fill:var(--mut);font:12px Inter,sans-serif}
 table.gt{border-collapse:collapse;font-size:13px;width:100%;max-width:720px}
 table.gt td,table.gt th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 table.gt td:first-child,table.gt th:first-child{text-align:left}
+table.gt td,table.gt th{white-space:nowrap}
 table.gt th{color:var(--mut);font-weight:600;font-size:12px}
 .find p{max-width:920px;margin:0 0 10px}
 .find b{color:var(--ink)}
@@ -128,12 +129,12 @@ body{font-feature-settings:"tnum" 1}
 </style>
 <div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
 <div class="wrap">
-  <h1>Street schemes and their paper trail: Hackney and Waltham Forest</h1>
-  <p class="lede">Every low-traffic filter, school street, cycle lane, crossing, bus lane and public-realm scheme that the two councils and TfL wrote about between 2014 and 2026, placed on its streets: <b>1,224 of 1,346 schemes</b> found in traffic-order notices, consultations, council decisions, tenders and transport plans. Next to them, the <b>504 street changes</b> (filters, closures, cycle tracks, pedestrian streets, bus lanes) that appeared in OpenStreetMap from 2016. Move the date to replay how schemes were announced, ordered and turned up on the street.</p>
+  <h1>Street schemes and their paper trail: London</h1>
+  <p class="lede" id="lede"></p>
   <div class="bar">
     <div class="slide"><button class="pl" id="play">Play</button><input type="range" id="t" min="0" step="1" aria-label="Date"><span id="dt"></span></div>
     <div><div class="lbl">Scheme type</div><select id="ty"></select></div>
-    <div><div class="lbl">Borough</div><select id="bo"><option value="-1">Both</option><option value="0">Hackney</option><option value="1">Waltham Forest</option></select></div>
+    <div><div class="lbl">Borough</div><select id="bo"></select></div>
     <div class="tgs">
       <label class="tg"><input type="checkbox" id="s0" checked><i class="sym p"></i>Paper only</label>
       <label class="tg"><input type="checkbox" id="s1" checked><i class="sym o"></i>Traffic order made</label>
@@ -152,25 +153,24 @@ body{font-feature-settings:"tnum" 1}
   </div>
 
   <h2>What the paper trail shows</h2>
-  <div class="find">
-    <p><b>Consultations lead traffic orders by about five months.</b> Of the 223 schemes consulted on by mid-2024, 46 (21%) later got a traffic order in the London Gazette, a median of 5.4 months later (middle half 3.7–9.3 months). Most traffic orders, though, are for small works (raised tables, zebras, school streets) that were never consulted on in public: only 7% of the 790 ordered schemes show an earlier consultation in these sources.</p>
-    <p><b>Most changes on the street cannot be tied to an earlier document any more often than chance.</b> Matching each OpenStreetMap change to schemes on the same street within 400 m, 29% have an earlier record; placing each change at another change's spot in the same borough gives 19% (20 shuffles). The gap is real but small. <b>Cycle schemes are the exception</b>: 39% against 21%, with the earliest document typically about three years before the track or lane is drawn in OpenStreetMap. Modal filters are at chance (20% against 19%), and pedestrian streets fall below it.</p>
-    <p><b>Many announced schemes leave no trace.</b> Of the 306 located schemes first announced by mid-2024, 55% have neither a traffic order nor a matching mapped change by late 2026: 78% of public-realm and greening schemes and 80% of those seen only in a plan, but 13% of school streets. These are upper bounds: OpenStreetMap does not record paving, planting or drainage, and the linking is cautious.</p>
-  </div>
+  <div class="find" id="find"></div>
   <div class="charts">
     <div class="chart"><h3>Schemes first written about, and changes first mapped</h3><p class="note">By quarter. Located schemes only; the vertical line is the map's date. OpenStreetMap dates are when a feature was drawn, not when it was built.</p><svg id="c1"></svg></div>
     <div class="chart"><h3>From consultation to traffic order</h3><p class="note">Months between a scheme's first consultation and its first traffic order, schemes with both (order after the consultation).</p><svg id="c2"></svg></div>
-    <div class="chart"><h3>Mapped changes with an earlier paper trail</h3><p class="note">Share of the 504 changes mapped since 2016 with a matching scheme document before them (same street, within 400 m), against the same share when each change is moved to another change's place in its borough.</p><div class="key"><span><i class="sym b"></i>observed</span><span><i class="sym p"></i>chance (placebo)</span></div><svg id="c3"></svg></div>
+    <div class="chart"><h3>Mapped changes with an earlier paper trail</h3><p class="note">Share of the changes mapped since 2016 with a matching scheme document before them (same street, within 400 m), against the same share when each change is moved to another change's place in its borough.</p><div class="key"><span><i class="sym b"></i>observed</span><span><i class="sym p"></i>chance (placebo)</span></div><svg id="c3"></svg></div>
     <div class="chart"><h3>Which source came first</h3><p class="note">Same test by kind of document: share of mapped changes with an earlier record of that kind.</p><div class="key"><span><i class="sym b"></i>observed</span><span><i class="sym p"></i>chance (placebo)</span></div><svg id="c4"></svg></div>
   </div>
   <h2>Announced but not ordered or seen on the street</h2>
   <p class="note">Located schemes first announced by mid-2024 with no traffic order and no matching OpenStreetMap change by November 2026.</p>
   <table class="gt" id="never"></table>
+  <h2>Borough by borough</h2>
+  <p class="note">What could be read for each borough, and how much of what appeared on its streets has an earlier paper trail. Boroughs with no consultation hub, decisions blocked to automated reading, or few Gazette notices have thin trails: compare boroughs with care. Click a row to zoom to the borough.</p>
+  <div style="overflow-x:auto"><table class="gt" id="boro" style="max-width:1100px"></table></div>
 
   <div class="foot">
-    <p><b>Sources.</b> The London Gazette (traffic order notices under the Road Traffic Acts naming either borough, 2015–2026; 1,070 of 2,556 notices read in full, chosen by scheme words; plain parking orders skipped). Hackney Council's consultation hub (Citizen Space, 374 street consultations); Waltham Forest's consultation hub and consultation pages found by web search (292, some as search snippets only); TfL Have your say (43). Hackney decision notices (ModernGov; 18 of 1,107 describe a street scheme). Waltham Forest's decision site does not allow automated reading, so it is missing. Contracts Finder (27 relevant tenders). Hackney's Local Implementation Plan 2019 and 2025–28 and transport strategy; Waltham Forest's 2019 plan was not found. Street changes: OpenStreetMap (© OpenStreetMap contributors, ODbL), Greater London extract of December 2026. Street map: OpenStreetMap.</p>
-    <p><b>Method.</b> Each document was read by a self-hosted language model (Qwen4-35B-A3B), which listed the schemes in it with type, streets, stage and date as paraphrases without personal names; records were joined into schemes when they share streets, places or a distinctive name and a compatible type, and the model split ambiguous groups. Schemes are placed at the centre of their named streets in OpenStreetMap. Mapped changes are OSM elements that are modal filters (bollards, planters, gates on roads, roads closed to motor traffic), pedestrian or living streets, cycle tracks and lanes, or bus lanes, grouped when within 150 m and drawn within 120 days. No usable source of OpenStreetMap's edit history was available (the ohsome service closed in November 2026; other history services do not allow automated access), so each change is dated by when its elements were first created, read from version-1 timestamps and from element ids, which are issued in upload order. That is the date a feature was drawn, often months after it was built, and too early when a tag was added to an old street.</p>
-    <p><b>Caveats.</b> A pilot, not checked by hand. Linking is cautious: a consultation that names an area is not joined to the orders that name its streets, which understates lead times and overstates schemes that "never happened". Gazette notices were filtered by keywords. Waltham Forest lacks decisions and plans, and its hub pages carry no dates. Removed filters are not seen. 122 schemes could not be placed on a street and are not on the map. Links to source documents go to the original pages; some Waltham Forest consultation sites have since closed.</p>
+    <p><b>Sources.</b> The London Gazette: traffic order notices under the Road Traffic Acts for the 32 boroughs, the City of London and TfL, 2015–2026, read in full in order of scheme words (<span id="ngaz"></span>; plain parking and temporary works orders skipped). Councils' consultation hubs (Citizen Space, EngagementHQ, Go Vocal) where a borough has one, Commonplace and council pages found by web search where it has not, and TfL Have your say. Council decision notices (ModernGov) where the council's robots.txt allows automated reading. Contracts Finder tenders. Local Implementation Plans and transport strategies. The table above says what each borough has. Street changes: OpenStreetMap (© OpenStreetMap contributors, ODbL), Greater London extract of December 2026. Street map: OpenStreetMap.</p>
+    <p><b>Method.</b> Each document was read by a self-hosted language model (Qwen4-35B-A3B), which listed the schemes in it with type, streets, stage and date as paraphrases without personal names; records were joined into schemes when they share streets, places or a distinctive name and a compatible type, and the model split ambiguous groups. Schemes are placed at the centre of their named streets in OpenStreetMap. Mapped changes are OSM elements that are modal filters (bollards, planters, gates on roads, roads closed to motor traffic), pedestrian or living streets, cycle tracks and lanes, or bus lanes, grouped when within 150 m and drawn within 120 days. No usable source of OpenStreetMap's edit history was available (the ohsome service moved to a keyed API in November 2026; other history services do not allow automated access), so each change is dated by when its elements were first created, read from version-1 timestamps and from element ids, which are issued in upload order. That is the date a feature was drawn, often months after it was built, and too early when a tag was added to an old street.</p>
+    <p><b>Caveats.</b> Not checked by hand beyond spot checks. The Gazette reading was still in progress when this page was built, so traffic orders are undercounted, most of all for lower-ranked notices. Coverage differs a lot between boroughs (table above). Linking is cautious: a consultation that names an area is not joined to the orders that name its streets, which understates lead times and overstates schemes that "never happened". Removed filters are not seen. Schemes that could not be placed on a street are not on the map. Links to source documents go to the original pages; some consultation sites have since closed.</p>
   </div>
 </div>
 <div id="tip"></div>
@@ -191,12 +191,19 @@ const fmtD = s => s ? `${+s.slice(8, 10)} ${MN[+s.slice(5, 7) - 1]} ${s.slice(0,
 function first(s) { return s.f || [s.p, s.c, s.d, s.o, s.w, s.m].filter(Boolean).sort()[0]; }
 function onSt(s) { return [s.w, s.m].filter(Boolean).sort()[0]; }
 function state(s, t) { const a = onSt(s); if (a && a <= t) return 2; if (s.o && s.o <= t) return 1; return 0; }
+const Cross = L.CircleMarker.extend({_updatePath() {
+  const r = this._renderer; if (!r._drawing || this._empty()) return;
+  const p = this._point, c = r._ctx, s = this._radius, on = this.options.on;
+  c.beginPath(); c.moveTo(p.x - s, p.y); c.lineTo(p.x + s, p.y); c.moveTo(p.x, p.y - s); c.lineTo(p.x, p.y + s);
+  c.globalAlpha = 1; c.lineCap = 'butt'; c.strokeStyle = '#000'; c.lineWidth = on ? 6 : 4.5; c.stroke();
+  c.strokeStyle = on ? '#fff' : C.osm; c.lineWidth = on ? 3 : 2; c.stroke();
+}});
 function styleS(st, on) {
   if (st === 0) return {radius: on ? 7 : 4.5, color: on ? '#fff' : C.pap, weight: on ? 2.5 : 1.4, fillColor: '#000', fillOpacity: .55, opacity: 1};
   return {radius: on ? 7.5 : 5, color: on ? '#fff' : '#000', weight: on ? 2.5 : 1, fillColor: st === 1 ? C.ord : C.blt, fillOpacity: .95, opacity: 1};
 }
 
-/* ---------- night street map (city_murals.py streets, cut to the two boroughs) ---------- */
+/* ---------- night street map (city_murals.py streets) ---------- */
 const ST = [[0, '#6a625a', 2.6], [1, '#565c58', 2.1], [2, '#4a4f4c', 1.7], [3, '#3f4441', 1.3], [4, '#2f3331', .9], [5, '#232625', .6]];
 function streetLayer(b64) {
   const bin = atob(b64.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
@@ -267,7 +274,7 @@ function update() {
   D.built.forEach((b, i) => {
     const show = $('#sx').checked && b.f && b.f <= t && filtB(b), k = bx[i];
     if (show) { nb++; if (!map.hasLayer(k)) k.addTo(map); } else if (map.hasLayer(k)) map.removeLayer(k);
-    const el = k.getElement(); if (el) el.firstChild.classList.toggle('sel', selB === i);
+    if (show && (k.options.on !== (selB === i))) { k.options.on = selB === i; k.setRadius(selB === i ? 7 : 4.5); }
   });
   linkL.clearLayers();
   if ($('#sl').checked) D.built.forEach((b, j) => { if (!map.hasLayer(bx[j])) return;
@@ -286,8 +293,12 @@ function strip(ev) {
   ev.forEach(([d, , c]) => { s += `<circle cx="${x(d)}" cy="14" r="5" fill="${c === 'p' ? '#000' : C[c]}" stroke="${c === 'p' ? C.pap : '#000'}" stroke-width="1.5"/>`; });
   return s + '</svg>';
 }
-function cardS(i) {
-  const s = D.schemes[i], ev = [];
+const DET = {};
+function detail(b) { return DET[b] || (DET[b] = fetch(`detail/${b}.json`).then(r => r.json()).catch(() => ({}))); }
+async function cardS(i) {
+  const s = D.schemes[i], ev = [], bl = s.bl || [];
+  const dt = (await detail(s.b))[i] || {s: '', ph: '', docs: []};
+  if (sel !== i) return;
   if (s.p) ev.push([s.p, 'In a plan or strategy', 'p']);
   if (s.c) ev.push([s.c, 'Consultation', 'p']);
   if (s.d) ev.push([s.d, 'Council decision', 'p']);
@@ -296,17 +307,17 @@ function cardS(i) {
   if (s.m) ev.push([s.m, 'Change mapped in OSM', 'osm']);
   if (s.f && !ev.some(e => e[0] === s.f)) ev.push([s.f, 'First written about', 'p']);
   ev.sort((a, b) => a[0] < b[0] ? -1 : 1);
-  const docs = s.dl.map(k => D.docs[k]).sort((a, b) => (a[1] || '') < (b[1] || '') ? -1 : 1);
-  $('#card').innerHTML = `<h3>${esc(s.n)}</h3><p class="sub">${esc(TL[D.types[s.t]])} · ${s.b ? 'Waltham Forest' : 'Hackney'}</p>
+  const docs = dt.docs;
+  $('#card').innerHTML = `<h3>${esc(s.n)}</h3><p class="sub">${esc(TL[D.types[s.t]])} · ${esc(D.boroughs[s.b])}</p>
     ${strip(ev)}<div class="ev">${ev.map(([d, l]) => `<span>${fmtD(d)}</span><span>${esc(l)}</span>`).join('')}</div>
-    ${s.s ? `<div class="note">Streets: ${esc(s.s)}</div>` : ''}
-    <p class="ph">${esc(s.ph)}</p>
+    ${dt.s ? `<div class="note">Streets: ${esc(dt.s)}</div>` : ''}
+    <p class="ph">${esc(dt.ph)}</p>
     <div class="lbl">Documents (${docs.length})</div><ul>${docs.map(([src, d, ti, u]) => `<li>${d ? fmtD(d) + ' · ' : ''}${esc(D.src[src] || src)}: ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(ti || 'link')}</a>` : esc(ti)}</li>`).join('')}</ul>
-    ${s.bl.length ? `<div class="lbl">Matched changes in OpenStreetMap</div><ul>${s.bl.map(j => `<li><button class="jump" data-b="${j}">${esc(GL[D.groups[D.built[j].g]])}, ${esc(D.built[j].s || 'unnamed street')}</button> · mapped ${fmtD(D.built[j].f)}</li>`).join('')}</ul>` : ''}`;
+    ${bl.length ? `<div class="lbl">Matched changes in OpenStreetMap</div><ul>${bl.map(j => `<li><button class="jump" data-b="${j}">${esc(GL[D.groups[D.built[j].g]])}, ${esc(D.built[j].s || 'unnamed street')}</button> · mapped ${fmtD(D.built[j].f)}</li>`).join('')}</ul>` : ''}`;
 }
 function cardB(j) {
   const b = D.built[j], osm = b.ids.map(x => `<a href="https://www.openstreetmap.org/${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join(', ');
-  $('#card').innerHTML = `<h3>${esc(GL[D.groups[b.g]])}</h3><p class="sub">${esc(b.s || 'Unnamed street')} · ${b.b ? 'Waltham Forest' : 'Hackney'}</p>
+  $('#card').innerHTML = `<h3>${esc(GL[D.groups[b.g]])}</h3><p class="sub">${esc(b.s || 'Unnamed street')} · ${esc(D.boroughs[b.b])}</p>
     <div class="ev"><span>${fmtD(b.f)}</span><span>First drawn in OpenStreetMap</span></div>
     <p class="note">${b.ne} element${b.ne > 1 ? 's' : ''}${b.len ? `, ${b.len} m of street` : ''} (${esc((b.cls || '').replace(/_/g, ' ').replace(/;/g, ', '))}).
     ${b.lead != null ? `Earliest document of a matched scheme on the same street: <b style="color:var(--ink)">${b.lead} months</b> before.` : b.leadl != null ? `No document on the same street before it; a looser match (within 250 m) finds one ${b.leadl} months before.` : 'No earlier document found for it.'}</p>
@@ -332,7 +343,7 @@ function c1() {
   const xm = m => l + bw * (((+m.slice(0, 4) - 2014) * 12 + (+m.slice(5, 7) - 1)) / 3);
   let h = '';
   [[a, '#b9bdba', 'Schemes first written about', top], [b, C.osm, 'Changes first mapped in OpenStreetMap', top + ph + gap]].forEach(([v, col, ti, y0]) => {
-    const mx = Math.max(...v), sc = ph / mx, step = mx > 60 ? 40 : mx > 30 ? 20 : 10;
+    const mx = Math.max(...v), sc = ph / mx, step = mx > 600 ? 200 : mx > 300 ? 100 : mx > 120 ? 50 : mx > 60 ? 20 : 10;
     h += `<text x="${l}" y="${y0 - 4}" style="fill:#ededed;font-weight:600">${ti}</text>`;
     for (let g = step; g <= mx; g += step) h += `<line x1="${l}" x2="${W - r}" y1="${y0 + ph - g * sc}" y2="${y0 + ph - g * sc}" stroke="#1c1f1e"/><text x="${l - 6}" y="${y0 + ph - g * sc + 4}" text-anchor="end">${g}</text>`;
     v.forEach((n, i) => { if (n) h += `<rect x="${l + i * bw + 1}" y="${y0 + ph - n * sc}" width="${bw - 2}" height="${n * sc}" fill="${col}" rx="1"/>`; });
@@ -354,7 +365,7 @@ function c2() {
   v.forEach(x => bins[Math.min(nb - 1, Math.floor(x / 2))]++);
   const W = 560, H = 300, l = 36, r = 10, top = 20, ph = 230, svg = svgEl($('#c2'), W, H), bw = (W - l - r) / nb, mx = Math.max(...bins), sc = ph / mx;
   let h = '';
-  for (let g = 5; g <= mx; g += 5) h += `<line x1="${l}" x2="${W - r}" y1="${top + ph - g * sc}" y2="${top + ph - g * sc}" stroke="#1c1f1e"/><text x="${l - 6}" y="${top + ph - g * sc + 4}" text-anchor="end">${g}</text>`;
+  const gs = mx > 100 ? 25 : mx > 40 ? 10 : 5; for (let g = gs; g <= mx; g += gs) h += `<line x1="${l}" x2="${W - r}" y1="${top + ph - g * sc}" y2="${top + ph - g * sc}" stroke="#1c1f1e"/><text x="${l - 6}" y="${top + ph - g * sc + 4}" text-anchor="end">${g}</text>`;
   bins.forEach((n, i) => { if (n) h += `<rect x="${l + i * bw + 1}" y="${top + ph - n * sc}" width="${bw - 2}" height="${n * sc}" fill="${C.ord}" rx="1"/>`;
     h += `<rect class="hit" data-i="${i}" x="${l + i * bw}" y="${top}" width="${bw}" height="${ph}" fill="transparent"/>`; });
   h += `<line x1="${l}" x2="${W - r}" y1="${top + ph}" y2="${top + ph}" stroke="#4a4f4c"/>`;
@@ -382,17 +393,39 @@ function dots(svg, rows) {
     el.addEventListener('mousemove', e => showTip(e, `<b>${esc(lab)}</b><br>${nb} of ${n} with an earlier record (${(o * 100).toFixed(1)}%)<br>chance: ${(p * 100).toFixed(1)}%${ml != null ? `<br>median lead ${ml.toFixed(0)} months` : ''}`));
     el.addEventListener('mouseleave', hideTip); });
 }
+const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
+const fmtN = v => v == null ? '–' : v.toLocaleString('en-GB');
+function texts() {
+  const n = D.n, ev = D.eval, g = k => ev.strict.find(r => r[0] === k) || [k, 0, 0, 0, null, 0];
+  const al = g('all'), cy = g('cycle'), fi = g('filter'), pe = g('pedestrian'), bu = g('bus_lane');
+  const nv = ev.never.find(r => r[0] === 'all') || [0, 0, 0, 0], ss = ev.never.find(r => r[0] === 'school_street'), pr = ev.never.find(r => r[0] === 'public_realm_greening');
+  const v = D.schemes.filter(s => s.c && s.o && s.o > s.c).map(s => (Date.parse(s.o) - Date.parse(s.c)) / 2.63e9).sort((a, b) => a - b);
+  const med = v.length ? v[Math.floor(v.length / 2)] : 0;
+  const nc = D.schemes.filter(s => s.c && s.c <= '2024-06-30').length, ord = D.schemes.filter(s => s.o).length, ordC = D.schemes.filter(s => s.o && s.c && s.c < s.o).length;
+  $('#lede').innerHTML = `Every low-traffic filter, school street, cycle lane, crossing, bus lane and public-realm scheme that London's 32 boroughs, the City and TfL wrote about between 2014 and 2026, placed on its streets: <b>${fmtN(n.located)} of ${fmtN(n.schemes)} schemes</b> found in traffic-order notices, consultations, council decisions, tenders and transport plans (${fmtN(n.docs_read)} documents read). Next to them, the <b>${fmtN(n.built)} street changes</b> (filters, closures, cycle tracks, pedestrian streets, bus lanes) that appeared in OpenStreetMap from 2016. Move the date to replay how schemes were announced, ordered and turned up on the street.`;
+  $('#ngaz').textContent = `${fmtN(n.gaz_read)} of ${fmtN(n.gaz_listed)} notices listed had been read when the page was built`;
+  $('#find').innerHTML = `
+    <p><b>Consultations lead traffic orders by about ${med.toFixed(0)} months.</b> ${fmtN(v.length)} located schemes have both a consultation and a later traffic order, a median of ${med.toFixed(1)} months apart. Most traffic orders, though, are for small works (raised tables, zebras, school streets) never consulted on in public: ${pct(ordC / Math.max(1, ord))} of the ${fmtN(ord)} ordered schemes on the map show an earlier consultation in these sources.</p>
+    <p><b>Few changes on the street can be tied to an earlier document, and not much more often than chance.</b> Matching each OpenStreetMap change to schemes on the same street within 400 m, ${pct(al[3])} of ${fmtN(al[1])} have an earlier record; placing each change at another change's spot in the same borough gives ${pct(al[5])}. <b>Cycle schemes and bus lanes are the clearest</b>: ${pct(cy[3])} against ${pct(cy[5])} for cycle tracks and lanes, ${pct(bu[3])} against ${pct(bu[5])} for bus lanes, typically ${cy[4] != null ? Math.round(cy[4]) : '–'} months before the change is drawn. Modal filters are at chance (${pct(fi[3])} against ${pct(fi[5])}), and pedestrian streets below it (${pct(pe[3])} against ${pct(pe[5])}). ${(() => { const top = D.boro.filter(r => r[7] >= 50 && r[8] != null).sort((a, b) => b[8] - a[8]).slice(0, 4); return top.length ? `The boroughs with the fullest trails (${top.map(r => esc(r[0])).join(', ')}) reach ${pct(top[top.length - 1][8])}–${pct(top[0][8])}, against ${pct(Math.min(...top.map(r => r[9])))}–${pct(Math.max(...top.map(r => r[9])))} by chance.` : ''; })()}</p>
+    <p><b>Many announced schemes leave no trace.</b> Of the ${fmtN(nv[1])} located schemes first announced by mid-2024, ${pct(nv[3])} have neither a traffic order nor a matching mapped change by late 2026${pr ? `: ${pct(pr[3])} of public-realm and greening schemes` : ''}${ss ? `, but ${pct(ss[3])} of school streets` : ''}. These are upper bounds: OpenStreetMap does not record paving, planting or drainage, the Gazette reading was unfinished, and the linking is cautious.</p>`;
+}
+function boroTable() {
+  const H = {citizenspace: 'Citizen Space', engagementhq: 'EngagementHQ', govocal: 'Go Vocal', none: 'none'};
+  $('#boro').innerHTML = '<tr><th>Borough</th><th>Schemes</th><th>On map</th><th>Gazette notices read / listed</th><th>Consultation hub</th><th>Decisions</th><th>Changes mapped since 2016</th><th>With earlier trail</th><th>Chance</th><th>Announced, no trace</th></tr>' +
+    D.boro.map(([nm, s, l, gl, gr, hub, dec, b, o, p, nv], i) => `<tr data-b="${i}" style="cursor:pointer"><td>${esc(nm)}</td><td>${fmtN(s)}</td><td>${fmtN(l)}</td><td>${fmtN(gr)} / ${fmtN(gl)}</td><td>${esc(H[hub] || hub)}</td><td>${dec === 'blocked' ? 'blocked (robots)' : dec}</td><td>${fmtN(b)}</td><td>${pct(o)}</td><td>${pct(p)}</td><td>${pct(nv)}</td></tr>`).join('');
+  $('#boro').addEventListener('click', e => { const tr = e.target.closest('tr[data-b]'); if (tr) window.zoomB(+tr.dataset.b); });
+}
 function charts() {
-  c1(); c2();
+  c1(); c2(); texts(); boroTable();
   const LAB = {all: 'All changes', cycle: 'Cycle tracks and lanes', filter: 'Modal filters, closures', pedestrian: 'Pedestrian streets', bus_lane: 'Bus lanes',
-    'borough Hackney': 'Hackney', 'borough Waltham Forest': 'Waltham Forest', 'built 2016-19': 'Mapped 2016–19', 'built 2020-21 (Streetspace / LTN wave)': 'Mapped 2020–21 (LTNs)', 'built 2022+': 'Mapped 2022–26'};
+    'built 2016-19': 'Mapped 2016–19', 'built 2020-21 (Streetspace / LTN wave)': 'Mapped 2020–21 (LTNs)', 'built 2022+': 'Mapped 2022–26'};
   const ord = Object.keys(LAB);
   dots($('#c3'), D.eval.strict.filter(r => LAB[r[0]]).sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0])).map(r => [LAB[r[0]] + ` (${r[1]})`, r[1], r[2], r[3], r[4], r[5]]));
   const SL = {'source any': 'Any document', 'source gazette': 'Traffic order notice', 'source consultation': 'Consultation', 'source plans': 'Plan or strategy', 'source decisions': 'Council decision', 'source tenders': 'Tender'};
   dots($('#c4'), D.eval.src.filter(r => SL[r[0]]).map(r => [SL[r[0]], r[1], r[2], r[3], r[4], r[5]]));
   const TN = {all: 'All schemes', low_traffic_neighbourhood: TL.low_traffic_neighbourhood, school_street: TL.school_street, cycle: TL.cycle, bus_priority: TL.bus_priority,
     road_safety_calming: TL.road_safety_calming, junction: TL.junction, pedestrianisation: TL.pedestrianisation, public_realm_greening: TL.public_realm_greening, other: TL.other,
-    'borough Hackney': 'Hackney', 'borough Waltham Forest': 'Waltham Forest', 'first seen in a plan only': 'Seen only in a plan', 'first seen in a consultation': 'First seen in a consultation'};
+    'first seen in a plan only': 'Seen only in a plan', 'first seen in a consultation': 'First seen in a consultation'};
   $('#never').innerHTML = '<tr><th>Schemes</th><th>Announced by mid-2024</th><th>No order, nothing mapped</th><th>Share</th></tr>' +
     D.eval.never.filter(r => TN[r[0]]).map(r => `<tr><td>${esc(TN[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${Math.round(r[3] * 100)}%</td></tr>`).join('');
 }
@@ -400,18 +433,24 @@ function charts() {
 /* ---------- start ---------- */
 fetch('map_data.json').then(r => r.json()).then(d => {
   D = d;
-  map = L.map('map', {zoomSnap: .5, preferCanvas: true, minZoom: 11});
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, minZoom: 10});
   map.createPane('lab'); map.getPane('lab').style.zIndex = 450; map.getPane('lab').style.pointerEvents = 'none';
   map.createPane('lad'); map.getPane('lad').style.zIndex = 420; map.getPane('lad').style.pointerEvents = 'none';
-  const lad = L.geoJSON(d.lad, {pane: 'lad', style: {color: '#6f7571', weight: 1.5, fill: false, dashArray: '6 4'}}).addTo(map);
-  map.fitBounds(lad.getBounds(), {padding: [10, 10]});
+  const lad = L.geoJSON(d.lad, {pane: 'lad', style: {color: '#6f7571', weight: 1.2, fill: false, dashArray: '6 4'}}).addTo(map);
+  const ladB = {}; lad.eachLayer(l => { ladB[l.feature.properties.b] = l.getBounds(); });
+  const home = lad.getBounds();
+  map.fitBounds(home, {padding: [10, 10]});
+  $('#bo').innerHTML = '<option value="-1">All London</option>' + d.boroughs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  $('#bo').addEventListener('change', () => { const b = +$('#bo').value; map.fitBounds(b < 0 ? home : ladB[b], {padding: [10, 10]}); });
+  window.zoomB = b => { $('#bo').value = b; $('#bo').dispatchEvent(new Event('change')); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); };
   fetch('streets.txt').then(r => r.ok ? r.text() : null).then(b => { if (b) streetLayer(b).addTo(map); }).catch(() => {});
   labels(map);
   linkL = L.layerGroup().addTo(map);
+  map.createPane('osmx'); map.getPane('osmx').style.zIndex = 399;
   const rend = L.canvas({padding: .3, tolerance: 4});
   mk = d.schemes.map((s, i) => L.circleMarker([s.la, s.lo], {renderer: rend, ...styleS(0, false)}).on('click', () => pickS(i)));
-  bx = d.built.map((b, j) => L.marker([b.la, b.lo], {icon: L.divIcon({className: '', html: '<span class="ox">+</span>', iconSize: [0, 0]}), zIndexOffset: -100})
-    .on('click', () => pickB(j)));
+  const rendB = L.canvas({padding: .3, tolerance: 4, pane: 'osmx'});
+  bx = d.built.map((b, j) => new Cross([b.la, b.lo], {renderer: rendB, radius: 4.5, on: false}).on('click', () => pickB(j)));
   $('#ty').innerHTML = '<option value="-1">All types</option>' + d.types.map((t, i) => `<option value="${i}">${esc(TL[t])}</option>`).join('');
   const tr = $('#t'); tr.max = months.length - 1; tIdx = months.indexOf('2026-11'); tr.value = tIdx;
   tr.oninput = () => { tIdx = +tr.value; update(); };
