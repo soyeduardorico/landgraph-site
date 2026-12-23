@@ -44,6 +44,11 @@ table.gt{border-collapse:collapse;font-size:13px;width:100%;max-width:1100px}
 table.gt td,table.gt th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.gt td:first-child,table.gt th:first-child{text-align:left}
 table.gt th{color:var(--mut);font-weight:600;font-size:12px;cursor:pointer}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:1100px}@media (max-width:800px){.hm{grid-template-columns:1fr}}
+table.hmt{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}
+table.hmt td{height:18px;padding:0 4px;font-variant-numeric:tabular-nums}table.hmt td.c{min-width:22px}
+table.hmt th{font-weight:600;color:var(--mut);font-size:11px;text-align:center}table.hmt td:first-child{white-space:nowrap;color:var(--ink);text-align:left}
+.tag{color:var(--mut);font-size:11px;margin-left:4px}
 .foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}.foot p{max-width:1000px}
 .plab{color:#b9bdba;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;transform:translate(-50%,-50%)}
 .plab.r0{font-size:14px;color:#dfe2e0;text-transform:uppercase;letter-spacing:.06em}.plab.r2{font-size:11px;color:#8d938f;font-weight:400}
@@ -115,9 +120,18 @@ body{font-feature-settings:"tnum" 1}
   <h2>Borough by borough</h2>
   <p class="note">Per 100 km of road. Single links: new connecting lines with evidence of being built (construction phase or an active-travel street type) that are not part of a new estate's street grid. Street grids: new neighbourhoods' streets and paths. Filters: modal filters and closures first tagged since 2016 (OpenStreetMap edit history). Click a column to sort, a row to zoom.</p>
   <div style="overflow-x:auto"><table class="gt" id="tab"></table></div>
+  <div id="synsec" style="display:none">
+  <h2>Network effect: walking gained, through-driving cut</h2>
+  <div class="find" id="synfind"></div>
+  <p class="note"><b>Walking reach gained</b>: street length that existed in 2014 reachable within 800 m along the network from each existing junction, with the new links against without them (links with evidence of being built; "all lines" also counts lines new in OpenStreetMap only). Only old streets count, so a new estate's own streets add nothing unless they shorten walks between existing streets. <b>Through-routes on local streets</b>: shortest car routes up to 5 km that pass along residential and unclassified streets (betweenness), today against 1 January 2015, with each filter and closure dated by when it first appeared in OpenStreetMap. <b>Local relative to main roads</b>: the local change net of the main-road change, since every cut also shortens the reach of all routes. <b>Syntax-aware index</b>: average of the walking gain and the local-street shift, each standardised across boroughs. Click a column to sort.</p>
+  <div style="overflow-x:auto"><table class="gt" id="syntab"></table></div>
+  <h2>Year by year</h2>
+  <p class="note">Left: walking reach gained by the links that appeared in that year (%). Right: change in through-routes on local streets during that year (%; blue = fewer, red = more). Rows in the order of the syntax-aware index. Hover a cell for its value.</p>
+  <div class="hm" id="hm"></div>
+  </div>
   <div class="foot">
     <p><b>Sources.</b> OpenStreetMap (© OpenStreetMap contributors, ODbL): today's network from the Geofabrik Greater London extract of December 2026; the network of 1 January 2014, edit histories of filters and construction phases from the ohsome API (HeiGIT). Borough effort index and Healthy Streets Scorecard 2025 (Healthy Streets Scorecard coalition) as in the street-schemes analysis.</p>
-    <p><b>Method and caveats.</b> A line that is new in OpenStreetMap may be an old path mapped late, which is why the grey class is off by default; orange lines changed from highway=construction (or proposed) to a real street, so they were built in the period; teal lines are active-travel street types, likely but not certainly built. Sidewalks and crossings mapped as separate footways are left out. The walking saving compares the shortest route between the new line's ends on the new line with the shortest route on the 2014-type network (capped at 20 times; 5 km search). Dates are known only for lines that went through a construction phase. A first pass: the syntax effect (change in integration) per borough is the next step.</p>
+    <p><b>Method and caveats.</b> A line that is new in OpenStreetMap may be an old path mapped late, which is why the grey class is off by default; orange lines changed from highway=construction (or proposed) to a real street, so they were built in the period; teal lines are active-travel street types, likely but not certainly built. Sidewalks and crossings mapped as separate footways are left out. The walking saving compares the shortest route between the new line's ends on the new line with the shortest route on the 2014-type network (capped at 20 times; 5 km search). Dates are known only for lines that went through a construction phase. The network effect uses cityseer (shortest paths on today's OpenStreetMap network, undirected: one-way streets and turn bans are not modelled, so rat-runs that depend on them are missed); betweenness counts possible routes, not traffic. Filters and closures are dated by when they first appeared in OpenStreetMap, which can lag the scheme; undated cuts count as old. Lines are dated by the end of their construction phase or the start of their current cycleway / pedestrian / living-street tagging.</p>
   </div>
 </div>
 <script>
@@ -217,6 +231,30 @@ function table() {
     const tr = e.target.closest('tr[data-b]'); if (tr) { $('#bo').value = tr.dataset.b; $('#bo').dispatchEvent(new Event('change')); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
   draw();
 }
+function mix(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; }
+function heat(v, cap) { if (v == null) return '#000'; const t = Math.min(1, Math.abs(v) / cap);
+  return v >= 0 ? mix('#1a1c1b', '#e8553a', t) : mix('#1a1c1b', '#5b8de0', t); }
+function syn() {
+  const S = D.syn; if (!S || !S.table) return; $('#synsec').style.display = '';
+  const H = ['Borough', 'Walking reach gained, built links (%)', 'Old street km gaining ≥10%', 'Walking reach gained, all lines (%)', 'Local through-routes 2015→now (%)', 'Local relative to main roads 2015→now (%)', 'Syntax-aware index', 'Effort index'];
+  let ord = 6, dir = -1;
+  const draw = () => {
+    const rows = S.table.map((r, i) => [...r, i]).sort((a, b) => ord === 0 ? (a[0] < b[0] ? -1 : 1) : dir * ((a[ord] ?? -1e9) - (b[ord] ?? -1e9)));
+    $('#syntab').innerHTML = '<tr>' + H.map((h, j) => `<th data-j="${j}" style="white-space:normal;max-width:130px">${h}${j === ord ? (dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>' +
+      rows.map(r => `<tr data-b="${r[9]}" style="cursor:pointer"><td>${esc(r[0])}<span class="tag">${r[8] ? 'inner' : 'outer'}</span></td>${r.slice(1, 8).map(v => `<td>${v == null ? '–' : v.toLocaleString('en-GB')}</td>`).join('')}</tr>`).join('');
+  };
+  $('#syntab').addEventListener('click', e => { const th = e.target.closest('th'); if (th) { const j = +th.dataset.j; dir = j === ord ? -dir : -1; ord = j; draw(); return; }
+    const tr = e.target.closest('tr[data-b]'); if (tr) { $('#bo').value = tr.dataset.b; $('#bo').dispatchEvent(new Event('change')); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
+  draw();
+  const order = S.table.map((r, i) => [r[6] ?? -9, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const q = (arr) => { const v = arr.flat().filter(x => x != null).map(Math.abs).sort((a, b) => a - b); return v[Math.floor(v.length * .95)] || 1; };
+  const one = (key, title, unit) => { const M = S[key], cap = q(M);
+    return `<div><div class="lbl">${title}</div><table class="hmt"><tr><th></th>${S.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}</tr>` +
+      order.map(i => `<tr><td>${esc(D.boroughs[i])}</td>${M[i].map((v, j) => `<td class="c" style="background:${heat(v, cap)}" title="${esc(D.boroughs[i])} ${S.years[j]}: ${v == null ? 'no data' : v.toFixed(2) + unit}"></td>`).join('')}</tr>`).join('') + '</table></div>'; };
+  $('#hm').innerHTML = one('walk', 'Walking reach gained, by year the link appeared', ' %') + one('motor', 'Change in local through-routes, by year', ' %');
+  const F = S.find || []; $('#synfind').innerHTML = F.map(p => `<p>${p}</p>`).join('');
+}
 fetch('map_data.json').then(r => r.json()).then(d => {
   D = d;
   const n = d.n;
@@ -236,7 +274,7 @@ fetch('map_data.json').then(r => r.json()).then(d => {
   $('#bo').innerHTML = '<option value="-1">All London</option>' + d.boroughs.map((b, i) => `<option value="${i}">${esc(b)}</option>`).join('');
   $('#bo').addEventListener('change', () => { const b = +$('#bo').value; map.fitBounds(b < 0 ? home : lb[b]); update(); });
   ['#kd', '#e0', '#e1', '#e2', '#fx', '#rx'].forEach(s => $(s).addEventListener('change', update));
-  table(); update();
+  table(); syn(); update();
 });
 </script>
 
