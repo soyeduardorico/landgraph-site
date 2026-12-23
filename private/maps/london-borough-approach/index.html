@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How London boroughs say they will run their streets</title>
+<meta name="claude:search" content="Comparison of London boroughs' street approaches from their 2019 transport plans (Local Implementation Plans): pedestrian priority, public space and engagement, business friendliness, scored by pairwise comparison, mapped and set against measured street change and the Healthy Streets Scorecard.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* VOICE research page; IDEA what boroughs promised for their streets in 2019, side by side and against what they did;
+   COLOUR black ground; diverging red (above the London middle / did more than promised) vs blue (below / promised more) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--hi:#e8553a;--lo:#5b8de0;--mid:#2a2d2b}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.04;margin:0 0 12px;border-top:4px solid var(--ink);padding-top:14px}
+h2{font-size:22px;margin:34px 0 6px;border-top:4px solid var(--ink);padding-top:12px}
+h3{font-size:17px;margin:14px 0 4px}
+.lede{color:var(--mut);max-width:920px;margin:0 0 14px;font-size:16px}.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:12px;position:sticky;top:0;background:var(--bg);z-index:1000}
+select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:300px}
+.lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}.grid>*{min-width:0}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+#map{height:min(70vh,700px);min-height:420px;background:#000;border:1px solid var(--rule)}
+.side{border-top:4px solid var(--ink);padding-top:10px;max-height:min(70vh,700px);overflow:auto}
+#card{font-size:14px}#card h3{font-size:22px;line-height:1.15;margin:0 0 4px}
+#card ul{padding-left:18px;margin:4px 0 10px}#card li{margin:3px 0}#card q{color:var(--mut);font-size:13px}
+.note{color:var(--mut);font-size:13px}
+.leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:160px;height:10px;background:linear-gradient(90deg,var(--lo),var(--mid),var(--hi))}
+.find p{max-width:920px;margin:0 0 10px}
+.pill{display:inline-block;border:1px solid var(--rule);padding:1px 7px;font-size:12px;color:var(--mut);margin-right:4px}
+table.gt{border-collapse:collapse;font-size:13px;width:100%;max-width:1150px}
+table.gt td,table.gt th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.gt td:first-child,table.gt th:first-child{text-align:left}
+table.gt th{color:var(--mut);font-weight:600;font-size:12px;cursor:pointer;white-space:normal;max-width:140px;vertical-align:bottom}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}@media (max-width:1000px){.charts{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font:11px Inter,sans-serif}svg .nm{fill:var(--ink)}
+.tip{position:fixed;pointer-events:none;background:#111312;border:1px solid var(--rule);padding:6px 9px;font-size:12.5px;z-index:2000;display:none;max-width:280px}
+.foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}.foot p{max-width:1000px}
+.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+.leaflet-pane > svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
+.blab{color:#dfe2e0;font:600 11px/1.1 Inter,sans-serif;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)}
+</style>
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#2b2d2c !important;border-bottom-color:#4a4e4c !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#a3a8a5 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="wrap">
+  <h1>How London boroughs say they will run their streets</h1>
+  <p class="lede" id="lede"></p>
+  <div class="bar">
+    <div><div class="lbl">Colour the map by</div><select id="ax">
+      <option value="pedestrian">Pedestrian priority</option><option value="public_space">Public space and engagement</option>
+      <option value="business">Business friendliness</option><option value="gap">Done vs promised (pedestrian)</option></select></div>
+    <div class="leg"><span id="legL"></span><i></i><span id="legR"></span></div>
+  </div>
+  <div class="grid">
+    <div id="map"></div>
+    <div class="side"><div class="lbl">Borough</div><div id="card"><span class="note">Dashed outline: no plan found (Havering). Click a borough for what its plan says on each theme: the summary and the points the comparison read, each with a short quote from the plan.</span></div></div>
+  </div>
+  <h2>What we found</h2>
+  <div class="find" id="find"></div>
+  <h2>Ranking with uncertainty</h2>
+  <p class="note">Score on each theme (London middle = 0; higher = the plan goes further), with the 90% interval from resampling the comparisons. Hover a dot for the borough.</p>
+  <div class="charts" id="rank"></div>
+  <h2>Promised and done</h2>
+  <p class="note">Pedestrian-priority score of the 2019 plan against the street-effort index (OpenStreetMap filters, cycle and pedestrian km, traffic orders and the Healthy Streets Scorecard, 2016–2026). Above the line (red): did more than the plan suggests; below (blue): promised more. Filled dots: inner London. Labels that would overlap are left out: hover a dot.</p>
+  <div id="sc"></div>
+  <h2>All boroughs</h2>
+  <p class="note">Click a column to sort, a row to open the borough.</p>
+  <div style="overflow-x:auto"><table class="gt" id="tab"></table></div>
+  <h2>How it was done</h2>
+  <div class="find">
+    <p><b>The documents.</b> In 2019 every London borough and the City wrote a Third Local Implementation Plan (LIP3) for the Mayor's Transport Strategy, to the same TfL guidance. Like neighbourhood plans, they are comparable documents. Camden, Islington and Tower Hamlets published theirs as a full transport strategy and Enfield as a transport plan; for the City of London the 2024 Transport Strategy (second edition) was used because its 2019 plan was not found. Havering's plan was not found online (no score). Documents were found by web search and checked by hand; three were downloaded by hand.</p>
+    <p><b>The summaries.</b> A language model (Qwen4, run on our own server) read each plan in parts and wrote a fixed-format summary per theme: a short summary and at most eight points, each with a short quote. Names of the borough and its places were removed, so the comparison does not know which borough is which (figures and programme names can still hint).</p>
+    <p><b>The comparison.</b> For each theme the model compared every pair of boroughs, in both orders, answering on a five-step scale (A much more / A slightly more / equal / B slightly more / B much more). Scores come from a Bradley–Terry model of all <span id="nj"></span> judgements. Checks: each summary against a reshuffled copy of itself (should be "equal"), agreement between the two orders, and split-half reliability (scores from one order against the other).</p>
+    <div style="overflow-x:auto"><table class="gt" id="diag"></table></div>
+    <p style="margin-top:14px"><b>Against what boroughs did.</b> Links are Spearman correlations and, in brackets, the standardised effect within inner and within outer London (OLS with an inner-London term, robust errors).</p>
+    <div style="overflow-x:auto"><table class="gt" id="tests"></table></div>
+  </div>
+  <div class="foot">
+    <p><b>Sources.</b> London boroughs' Third Local Implementation Plans (2018–2019) and transport strategies; Healthy Streets Scorecard (London Living Streets, London Cycling Campaign, CPRE London and partners); OpenStreetMap (© OpenStreetMap contributors, ODbL) and the London Gazette for the effort index; ONS boundaries (Open Government Licence).</p>
+    <p><b>Caveats.</b> A plan is a statement of intent written in 2019; the scores rate the plan, not the borough's later conduct. Longer strategy documents may read as more ambitious. The effort index counts what is visible in open data. Scores are relative to the 32 boroughs compared.</p>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const AX = {pedestrian: 'Pedestrian priority', public_space: 'Public space and engagement', business: 'Business friendliness'};
+let D, map, lay, sel = null; const small = [], SMALL = new Set(['City of London', 'Kensington and Chelsea', 'Hammersmith and Fulham', 'Westminster', 'Tower Hamlets', 'Islington']);
+const tip = $('#tip');
+function showTip(e, h) { tip.innerHTML = h; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - 290, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+function mix(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; }
+function col(v, cap) { if (v == null) return '#000'; const t = Math.min(1, Math.abs(v) / cap); return v >= 0 ? mix('#2a2d2b', '#e8553a', t) : mix('#2a2d2b', '#5b8de0', t); }
+function val(b, k) { return k === 'gap' ? b.gap : (b[k] ? b[k][0] : null); }
+function cap(k) { const v = D.b.map(b => val(b, k)).filter(x => x != null).map(Math.abs).sort((a, b) => a - b); return v[Math.floor(v.length * .9)] || 1; }
+function restyle() {
+  const k = $('#ax').value, c = cap(k);
+  lay.eachLayer(l => { const b = D.b.find(x => x.n === l.feature.properties.n);
+    l.setStyle({fillColor: col(val(b, k), c), fillOpacity: val(b, k) == null ? 0 : .88, color: b.n === sel ? '#fff' : (val(b, k) == null ? '#5d635f' : '#000'), weight: b.n === sel ? 3 : 1, dashArray: val(b, k) == null ? '4 3' : null}); });
+  $('#legL').textContent = k === 'gap' ? 'promised more' : 'less'; $('#legR').textContent = k === 'gap' ? 'did more' : 'more';
+}
+function rankOf(k, n) { const v = D.b.filter(b => b[k]).sort((a, b) => b[k][0] - a[k][0]); return v.findIndex(b => b.n === n) + 1; }
+function card(n) {
+  sel = n; const b = D.b.find(x => x.n === n); const N = D.b.filter(x => x.pedestrian).length;
+  if (!b.pedestrian) { $('#card').innerHTML = `<h3>${esc(n)}</h3><p class="note">No plan was found for this borough, so it has no score.</p>`; restyle(); return; }
+  let h = `<h3>${esc(n)}</h3><p class="note">${b.inner ? 'Inner' : 'Outer'} London · ${esc(b.ctx)}</p><p>`;
+  h += Object.keys(AX).map(k => `<span class="pill">${AX[k]}: ${rankOf(k, n)} of ${N}</span>`).join('') + '</p>';
+  if (b.effort != null) h += `<p class="note">Street-effort index ${b.effort.toFixed(2)} · Healthy Streets Scorecard 2025 ${b.hss ?? '–'} · ${b.gap >= 0 ? 'did more than the plan suggests' : 'promised more than was done'} (${b.gap.toFixed(2)})</p>`;
+  for (const k of Object.keys(AX)) { const d = b.d[k];
+    h += `<div class="lbl" style="margin-top:12px">${AX[k]}</div><p>${esc(d.s)}</p><ul>` + d.i.map(([p, q]) => `<li>${esc(p)}${q ? ` <q>${esc(q)}</q>` : ''}</li>`).join('') + '</ul>'; }
+  if (b.doc) h += `<p class="note">Read: ${b.doc.u ? `<a href="${esc(b.doc.u)}" target="_blank" rel="noopener" style="color:var(--mut)">${esc(b.doc.t)}</a>` : esc(b.doc.t)}${b.doc.p ? ` (${b.doc.p} pages)` : ''}${b.doc.m ? ', downloaded by hand' : ''}.</p>`;
+  $('#card').innerHTML = h; $('.side').scrollTop = 0; restyle();
+}
+function rankCharts() {
+  const W = 420, rh = 15, top = 20;
+  $('#rank').innerHTML = Object.keys(AX).map(k => {
+    const v = D.b.filter(b => b[k]).sort((a, b) => b[k][0] - a[k][0]);
+    const lo = Math.min(...v.map(b => b[k][1])), hi = Math.max(...v.map(b => b[k][2]));
+    const L = 168, R = W - 10, x = t => L + (t - lo) / (hi - lo) * (R - L), H = top + v.length * rh + 8;
+    let s = `<div><div class="lbl">${AX[k]}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${AX[k]} ranking">`;
+    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${top - 6}" y2="${H - 4}" stroke="#3a3f3c" stroke-dasharray="3 3"/><text x="${x(0)}" y="${top - 9}" text-anchor="middle">London middle</text>`;
+    v.forEach((b, i) => { const y = top + i * rh + 6;
+      s += `<g data-n="${esc(b.n)}" data-k="${k}" style="cursor:pointer"><rect x="0" y="${y - 7}" width="${W}" height="${rh}" fill="transparent"/>
+        <text class="nm" x="${L - 8}" y="${y + 4}" text-anchor="end">${esc(b.n.replace(' and ', ' & '))}</text>
+        <line x1="${x(b[k][1])}" x2="${x(b[k][2])}" y1="${y}" y2="${y}" stroke="#5d635f" stroke-width="2"/>
+        <circle cx="${x(b[k][0])}" cy="${y}" r="4.5" fill="${col(b[k][0], 2)}" stroke="#000" stroke-width="2"/></g>`; });
+    return s + '</svg></div>'; }).join('');
+  $('#rank').querySelectorAll('g[data-n]').forEach(g => {
+    g.addEventListener('mousemove', e => { const b = D.b.find(x => x.n === g.dataset.n), k = g.dataset.k;
+      showTip(e, `<b>${esc(b.n)}</b><br>${AX[k]}: ${b[k][0].toFixed(2)} (90%: ${b[k][1].toFixed(2)} to ${b[k][2].toFixed(2)})`); });
+    g.addEventListener('mouseleave', hideTip); g.addEventListener('click', () => { card(g.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  });
+}
+function scatter() {
+  const v = D.b.filter(b => b.pedestrian && b.effort != null), W = 760, H = 440, m = {l: 50, r: 20, t: 14, b: 42};
+  const xs = v.map(b => b.pedestrian[0]), ys = v.map(b => b.effort);
+  const x0 = Math.min(...xs) - .3, x1 = Math.max(...xs) + .3, y0 = Math.min(...ys) - .3, y1 = Math.max(...ys) + .3;
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = t => H - m.b - (t - y0) / (y1 - y0) * (H - m.t - m.b);
+  const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+  const sl = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:900px" role="img" aria-label="Pedestrian score against effort index">`;
+  for (const t of [-2, -1, 0, 1, 2, 3]) if (t >= x0 && t <= x1) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="#161817"/><text x="${X(t)}" y="${H - m.b + 16}" text-anchor="middle">${t}</text>`;
+  for (const t of [-1, 0, 1, 2, 3]) if (t >= y0 && t <= y1) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#161817"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle">Pedestrian priority in the 2019 plan →</text><text transform="translate(13 ${(H - m.b) / 2}) rotate(-90)" text-anchor="middle">Street-effort index →</text>`;
+  s += `<line x1="${X(x0)}" y1="${Y(my + sl * (x0 - mx))}" x2="${X(x1)}" y2="${Y(my + sl * (x1 - mx))}" stroke="#5d635f" stroke-width="2"/>`;
+  const placed = [];
+  const lab = b => { const x = X(b.pedestrian[0]) + 8, y = Y(b.effort), w = b.n.length * 5.6;
+    if (placed.some(p => Math.abs(p[1] - y) < 12 && x < p[0] + p[2] && p[0] < x + w)) return false; placed.push([x, y, w]); return true; };
+  v.sort((a, b) => Math.abs(b.effort - my) + Math.abs(b.pedestrian[0] - mx) - Math.abs(a.effort - my) - Math.abs(a.pedestrian[0] - mx));
+  v.forEach(b => { const r = b.effort - (my + sl * (b.pedestrian[0] - mx));
+    s += `<g data-n="${esc(b.n)}" style="cursor:pointer"><circle cx="${X(b.pedestrian[0])}" cy="${Y(b.effort)}" r="12" fill="transparent"/><circle cx="${X(b.pedestrian[0])}" cy="${Y(b.effort)}" r="5" fill="${b.inner ? col(r, 1) : '#000'}" stroke="${col(r, 1)}" stroke-width="2"/>
+      ${lab(b) ? `<text x="${X(b.pedestrian[0]) + 8}" y="${Y(b.effort) + 4}" style="font-size:10.5px">${esc(b.n.replace(' and ', ' & '))}</text>` : ''}</g>`; });
+  $('#sc').innerHTML = s + '</svg>';
+  $('#sc').querySelectorAll('g[data-n]').forEach(g => { g.addEventListener('mousemove', e => { const b = D.b.find(x => x.n === g.dataset.n);
+    showTip(e, `<b>${esc(b.n)}</b><br>Pedestrian score ${b.pedestrian[0].toFixed(2)} · effort ${b.effort.toFixed(2)}`); });
+    g.addEventListener('mouseleave', hideTip); g.addEventListener('click', () => { card(g.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); }); });
+}
+function table() {
+  const H = ['Borough', 'Pedestrian priority', 'Public space and engagement', 'Business friendliness', 'Street-effort index', 'Scorecard 2025', 'Done vs promised'];
+  const rows = D.b.filter(b => b.pedestrian).map(b => [b.n, b.pedestrian[0], b.public_space[0], b.business[0], b.effort, b.hss, b.gap]);
+  let ord = 1, dir = -1;
+  const draw = () => { const r = rows.slice().sort((a, b) => ord === 0 ? (a[0] < b[0] ? -1 : 1) : dir * ((a[ord] ?? -1e9) - (b[ord] ?? -1e9)));
+    $('#tab').innerHTML = '<tr>' + H.map((h, j) => `<th data-j="${j}">${h}${j === ord ? (dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>' +
+      r.map(x => `<tr data-n="${esc(x[0])}" style="cursor:pointer"><td>${esc(x[0])}</td>${x.slice(1).map(v => `<td>${v == null ? '–' : v.toFixed(2)}</td>`).join('')}</tr>`).join(''); };
+  $('#tab').addEventListener('click', e => { const th = e.target.closest('th'); if (th) { const j = +th.dataset.j; dir = j === ord ? -dir : -1; ord = j; draw(); return; }
+    const tr = e.target.closest('tr[data-n]'); if (tr) { card(tr.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
+  draw();
+}
+function texts() {
+  const v = D.b.filter(b => b.pedestrian), top = (k, n) => v.slice().sort((a, b) => b[k][0] - a[k][0]).slice(0, n).map(b => b.n).join(', ');
+  const bot = (k, n) => v.slice().sort((a, b) => a[k][0] - b[k][0]).slice(0, n).map(b => b.n).join(', ');
+  const g = v.filter(b => b.gap != null).sort((a, b) => a.gap - b.gap);
+  const T = (a, m) => D.tests.find(t => t.axis === a && t.measure === m);
+  $('#lede').innerHTML = `What <b>${D.n} of London's 33 local authorities</b> said about their streets in their 2019 transport plans, compared pairwise on three themes, and set against what they did afterwards. Scores are relative: 0 is the London middle.`;
+  const tp = T('pedestrian', 'Street-effort index'), tc = T('pedestrian', 'Scorecard change 2019→2025'), tb = T('business', 'Street-effort index'), ts = T('public_space', 'Street-effort index');
+  $('#find').innerHTML = [
+    `<b>Pedestrian priority.</b> Highest: ${top('pedestrian', 6)}. Lowest: ${bot('pedestrian', 6)}.`,
+    `<b>Public space and engagement</b> is led by ${top('public_space', 5)}; <b>business friendliness</b> by ${top('business', 5)}. The three themes go together but are not the same (pedestrian with business ${corr('pedestrian', 'business')}, with public space ${corr('pedestrian', 'public_space')}): plans strong on walking were not, on the whole, weaker on business.`,
+    `<b>Plans match what was done, for walking.</b> The pedestrian score tracks the street-effort index (Spearman ${tp.rho}; within inner and within outer London ${tp.b}, p ${tp.p}). Public space and engagement is weaker (${ts.rho}; ${ts.b}, p ${ts.p}); business friendliness says nothing about street change (${tb.rho}).`,
+    `<b>But the plans do not predict change.</b> No theme is linked with how much a borough's Healthy Streets Scorecard rose from 2019 to 2025 (pedestrian ${tc.rho}). Boroughs already far ahead in 2019 wrote the most ambitious plans: the plans describe where a borough was, not who accelerated.`,
+    `<b>Promised more than was done:</b> ${g.slice(0, 6).map(b => b.n).join(', ')}. <b>Did more than promised:</b> ${g.slice(-5).reverse().map(b => b.n).join(', ')}.`
+  ].map(p => `<p>${p}</p>`).join('');
+  $('#nj').textContent = D.judgements.toLocaleString('en-GB');
+  $('#diag').innerHTML = '<tr><th>Theme</th><th>Judgements</th><th>Same answer in both orders</th><th>Score of the borough shown first</th><th>"Equal" answers</th><th>Split-half reliability</th><th>Reshuffled copy not judged equal</th></tr>' +
+    D.diag.map(d => `<tr><td>${AX[d.axis]}</td><td>${d.judgements}</td><td>${Math.round(d.order_consistent * 100)}%</td><td>${d.first_shown_score.toFixed(2)}</td><td>${Math.round(d.equal_share * 100)}%</td><td>${d.split_half_spearman.toFixed(2)}</td><td>${Math.round(d.placebo_not_equal * 100)}%</td></tr>`).join('');
+  const ms = [...new Set(D.tests.map(t => t.measure))];
+  $('#tests').innerHTML = '<tr><th>Measure</th>' + Object.values(AX).map(a => `<th>${a}</th>`).join('') + '</tr>' +
+    ms.map(m => `<tr><td>${m}</td>${Object.keys(AX).map(a => { const t = T(a, m); return `<td>${t.rho} (${t.b}${t.p < .05 ? ', p ' + t.p : ''})</td>`; }).join('')}</tr>`).join('');
+}
+function corr(a, b) { const v = D.b.filter(x => x[a] && x[b]); const rk = arr => { const s = arr.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]); const r = []; s.forEach(([, i], j) => r[i] = j); return r; };
+  const ra = rk(v.map(x => x[a][0])), rb = rk(v.map(x => x[b][0])), n = v.length, ma = (n - 1) / 2;
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (ra[i] - ma) * (rb[i] - ma); saa += (ra[i] - ma) ** 2; sbb += (rb[i] - ma) ** 2; }
+  return (sab / Math.sqrt(saa * sbb)).toFixed(2); }
+fetch('page_data.json').then(r => r.json()).then(d => {
+  D = d;
+  map = L.map('map', {zoomSnap: .25, minZoom: 9, attributionControl: true});
+  lay = L.geoJSON(d.lad, {style: {weight: 1, color: '#000'}, onEachFeature: (f, l) => {
+    l.on('click', () => card(f.properties.n));
+    l.on('mousemove', e => { const b = D.b.find(x => x.n === f.properties.n), k = $('#ax').value, v = val(b, k);
+      showTip(e.originalEvent, `<b>${esc(b.n)}</b><br>${k === 'gap' ? 'Done vs promised' : AX[k]}: ${v == null ? 'no plan found' : v.toFixed(2)}`); });
+    l.on('mouseout', hideTip); }}).addTo(map);
+  map.fitBounds(lay.getBounds(), {padding: [6, 6]});
+  map.attributionControl.addAttribution('Boundaries: ONS (OGL)');
+  lay.eachLayer(l => { const c = l.getBounds().getCenter(), n = l.feature.properties.n;
+    const sm = SMALL.has(n); const nm = n.replace('Barking and Dagenham', 'Barking & Dag.').replace(' and ', ' & ').replace(' upon Thames', '').replace('City of London', 'City'); const mk = L.marker(c, {icon: L.divIcon({className: '', html: `<div class="blab">${esc(nm)}</div>`}), interactive: false});
+    if (sm) small.push(mk); else mk.addTo(map); });
+  const zs = () => small.forEach(m => map.getZoom() >= 11 ? m.addTo(map) : m.remove()); map.on('zoomend', zs); zs();
+  $('#ax').addEventListener('change', restyle);
+  texts(); restyle(); rankCharts(); scatter(); table();
+});
+</script>
+
+</body>
+</html>
