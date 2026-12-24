@@ -8,8 +8,8 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How London boroughs say they will run their streets</title>
-<meta name="claude:search" content="Comparison of London boroughs' street approaches from their 2019 transport plans (Local Implementation Plans): pedestrian priority, public space and engagement, business friendliness, scored by pairwise comparison, mapped and set against measured street change and the Healthy Streets Scorecard.">
+<title>London boroughs’ streets: what the plans said, what the orders show</title>
+<meta name="claude:search" content="Comparison of London boroughs' street approaches from their 2019 transport plans and from samples of their traffic orders 2019–2026 (Local Implementation Plans): pedestrian priority, public space and engagement, business friendliness, scored by pairwise comparison, mapped and set against measured street change and the Healthy Streets Scorecard.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 /* VOICE research page; IDEA what boroughs promised for their streets in 2019, side by side and against what they did;
@@ -92,24 +92,35 @@ body{font-feature-settings:"tnum" 1}
 </style>
 <div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Shared privately</span><a class="lg-r" href="../../index.html">← Shared maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
 <div class="wrap">
-  <h1>How London boroughs say they will run their streets</h1>
+  <h1>London boroughs’ streets: what the plans said, what the orders show</h1>
   <p class="lede" id="lede"></p>
   <div class="bar">
     <div><div class="lbl">Colour the map by</div><select id="ax">
-      <option value="pedestrian">Pedestrian priority</option><option value="public_space">Public space and engagement</option>
-      <option value="business">Business friendliness</option><option value="gap">Done vs promised (pedestrian)</option></select></div>
+      <optgroup label="The 2019 plan"><option value="pedestrian">Plan: pedestrian priority</option><option value="public_space">Plan: public space and engagement</option>
+      <option value="business">Plan: business friendliness</option></optgroup>
+      <optgroup label="Traffic orders 2019–2026"><option value="pr:pedestrian">Orders: pedestrian priority</option><option value="pr:public_space">Orders: public space and engagement</option>
+      <option value="pr:business">Orders: business friendliness</option></optgroup>
+      <optgroup label="Orders against the plan"><option value="pg:pedestrian">Orders vs plan: pedestrian</option><option value="pg:public_space">Orders vs plan: public space</option>
+      <option value="pg:business">Orders vs plan: business</option><option value="gap">Effort index vs plan: pedestrian</option></optgroup></select></div>
     <div class="leg"><span id="legL"></span><i></i><span id="legR"></span></div>
   </div>
   <div class="grid">
     <div id="map"></div>
-    <div class="side"><div class="lbl">Borough</div><div id="card"><span class="note">Dashed outline: no plan found (Havering). Click a borough for what its plan says on each theme: the summary and the points the comparison read, each with a short quote from the plan.</span></div></div>
+    <div class="side"><div class="lbl">Borough</div><div id="card"><span class="note">Dashed outline: no score on this layer (Havering has no plan). Click a borough for what its plan says on each theme and what a sample of its traffic orders shows: the summaries and the points the comparison read.</span></div></div>
   </div>
   <h2>What we found</h2>
   <div class="find" id="find"></div>
-  <h2>Ranking with uncertainty</h2>
+  <h2>Ranking from the plans</h2>
   <p class="note">Score on each theme (London middle = 0; higher = the plan goes further), with the 90% interval from resampling the comparisons. Hover a dot for the borough.</p>
   <div class="charts" id="rank"></div>
-  <h2>Promised and done</h2>
+  <h2>Said and done: the plan against the borough's own traffic orders</h2>
+  <p class="note">For each theme, the plan score (across) against the score from a random sample of the borough's own traffic orders in the London Gazette, 2019–2026 (up). Red: the orders go further than the plan, blue: the plan went further. Filled dots: inner London. Hover a dot.</p>
+  <div class="find" id="pfind"></div>
+  <div class="charts" id="psc"></div>
+  <h3 style="margin-top:20px">Ranking from the traffic orders</h3>
+  <p class="note">Score from the orders on each theme (London middle = 0), with the 90% interval. Includes Havering, which has no plan.</p>
+  <div class="charts" id="prank"></div>
+  <h2>Promised and done: the effort index</h2>
   <p class="note">Pedestrian-priority score of the 2019 plan against the street-effort index (OpenStreetMap filters, cycle and pedestrian km, traffic orders and the Healthy Streets Scorecard, 2016–2026). Above the line (red): did more than the plan suggests; below (blue): promised more. Filled dots: inner London. Labels that would overlap are left out: hover a dot.</p>
   <div id="sc"></div>
   <h2>All boroughs</h2>
@@ -121,12 +132,16 @@ body{font-feature-settings:"tnum" 1}
     <p><b>The summaries.</b> A language model (Qwen4, run on our own server) read each plan in parts and wrote a fixed-format summary per theme: a short summary and at most eight points, each with a short quote. Names of the borough and its places were removed, so the comparison does not know which borough is which (figures and programme names can still hint).</p>
     <p><b>The comparison.</b> For each theme the model compared every pair of boroughs, in both orders, answering on a five-step scale (A much more / A slightly more / equal / B slightly more / B much more). Scores come from a Bradley–Terry model of all <span id="nj"></span> judgements. Checks: each summary against a reshuffled copy of itself (should be "equal"), agreement between the two orders, and split-half reliability (scores from one order against the other).</p>
     <div style="overflow-x:auto"><table class="gt" id="diag"></table></div>
-    <p style="margin-top:14px"><b>Against what boroughs did.</b> Links are Spearman correlations and, in brackets, the standardised effect within inner and within outer London (OLS with an inner-London term, robust errors).</p>
+    <p style="margin-top:14px"><b>The traffic orders.</b> Boroughs publish every traffic order (filters, school streets, 20 mph, crossings, cycle lanes, pedestrian zones, loading and waiting) in the London Gazette, so practice is comparable across boroughs where plans and press releases are not. From the notices with street-scheme words read for the street-schemes map, each borough's own orders since 2019 were taken (orders by Transport for London on red routes left out; one record per scheme), and a fixed random sample of 60 per borough drawn (45–57 where fewer exist). Street, place, school and borough names were removed. The model wrote the same kind of summary per theme from the sample, a code-computed mix of order types and stages was added, and the same pairwise comparison was run (<span id="pnj"></span> judgements). The judge was told the samples are the same size, so it compares what kind of measures each borough made, not how many.</p>
+    <div style="overflow-x:auto"><table class="gt" id="pdiag"></table></div>
+    <p style="margin-top:14px"><b>Orders against the plan and against measured change.</b> Spearman correlations and, in brackets, the standardised effect within inner and within outer London.</p>
+    <div style="overflow-x:auto"><table class="gt" id="ptests"></table></div>
+    <p style="margin-top:14px"><b>Plans against what boroughs did.</b> Links are Spearman correlations and, in brackets, the standardised effect within inner and within outer London (OLS with an inner-London term, robust errors).</p>
     <div style="overflow-x:auto"><table class="gt" id="tests"></table></div>
   </div>
   <div class="foot">
-    <p><b>Sources.</b> London boroughs' Third Local Implementation Plans (2018–2019) and transport strategies; Healthy Streets Scorecard (London Living Streets, London Cycling Campaign, CPRE London and partners); OpenStreetMap (© OpenStreetMap contributors, ODbL) and the London Gazette for the effort index; ONS boundaries (Open Government Licence).</p>
-    <p><b>Caveats.</b> A plan is a statement of intent written in 2019; the scores rate the plan, not the borough's later conduct. Longer strategy documents may read as more ambitious. The effort index counts what is visible in open data. Scores are relative to the 32 boroughs compared.</p>
+    <p><b>Sources.</b> London boroughs' Third Local Implementation Plans (2018–2019) and transport strategies; Healthy Streets Scorecard (London Living Streets, London Cycling Campaign, CPRE London and partners); OpenStreetMap (© OpenStreetMap contributors, ODbL) and the London Gazette (traffic orders) for the order scores and the effort index; ONS boundaries (Open Government Licence).</p>
+    <p><b>Caveats.</b> A plan is a statement of intent written in 2019; the plan scores rate the plan, not the borough's later conduct. The order scores rate the kind of measures in a 60-order sample, not their number or whether they were built; a borough's Gazette notices cover traffic orders only (not works without an order, such as public-realm schemes or planting), and the notices were found by scheme words, so routine orders are under-represented. Longer strategy documents may read as more ambitious. The effort index counts what is visible in open data. Scores are relative to the 32 boroughs compared.</p>
   </div>
 </div>
 <div class="tip" id="tip"></div>
@@ -141,30 +156,40 @@ function hideTip() { tip.style.display = 'none'; }
 function mix(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b);
   return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; }
 function col(v, cap) { if (v == null) return '#000'; const t = Math.min(1, Math.abs(v) / cap); return v >= 0 ? mix('#2a2d2b', '#e8553a', t) : mix('#2a2d2b', '#5b8de0', t); }
-function val(b, k) { return k === 'gap' ? b.gap : (b[k] ? b[k][0] : null); }
+function val(b, k) { if (k === 'gap') return b.gap; const [p, a] = k.includes(':') ? k.split(':') : ['', k];
+  if (p === 'pr') return b.pr ? b.pr[a][0] : null; if (p === 'pg') return b.pg ? b.pg[a] : null; return b[a] ? b[a][0] : null; }
+function lab(k) { if (k === 'gap') return 'Effort index vs plan (pedestrian)'; const [p, a] = k.includes(':') ? k.split(':') : ['', k];
+  return (p === 'pr' ? 'Orders: ' : p === 'pg' ? 'Orders vs plan: ' : 'Plan: ') + AX[a].toLowerCase(); }
 function cap(k) { const v = D.b.map(b => val(b, k)).filter(x => x != null).map(Math.abs).sort((a, b) => a - b); return v[Math.floor(v.length * .9)] || 1; }
 function restyle() {
   const k = $('#ax').value, c = cap(k);
   lay.eachLayer(l => { const b = D.b.find(x => x.n === l.feature.properties.n);
     l.setStyle({fillColor: col(val(b, k), c), fillOpacity: val(b, k) == null ? 0 : .88, color: b.n === sel ? '#fff' : (val(b, k) == null ? '#5d635f' : '#000'), weight: b.n === sel ? 3 : 1, dashArray: val(b, k) == null ? '4 3' : null}); });
-  $('#legL').textContent = k === 'gap' ? 'promised more' : 'less'; $('#legR').textContent = k === 'gap' ? 'did more' : 'more';
+  const g = k === 'gap' || k.startsWith('pg:'); $('#legL').textContent = g ? 'plan went further' : 'less'; $('#legR').textContent = k === 'gap' ? 'did more' : (g ? 'orders went further' : 'more');
 }
 function rankOf(k, n) { const v = D.b.filter(b => b[k]).sort((a, b) => b[k][0] - a[k][0]); return v.findIndex(b => b.n === n) + 1; }
 function card(n) {
   sel = n; const b = D.b.find(x => x.n === n); const N = D.b.filter(x => x.pedestrian).length;
-  if (!b.pedestrian) { $('#card').innerHTML = `<h3>${esc(n)}</h3><p class="note">No plan was found for this borough, so it has no score.</p>`; restyle(); return; }
-  let h = `<h3>${esc(n)}</h3><p class="note">${b.inner ? 'Inner' : 'Outer'} London · ${esc(b.ctx)}</p><p>`;
-  h += Object.keys(AX).map(k => `<span class="pill">${AX[k]}: ${rankOf(k, n)} of ${N}</span>`).join('') + '</p>';
+  const PN = D.b.filter(x => x.pr).length, prank = (k, n) => D.b.filter(x => x.pr).sort((a, c) => c.pr[k][0] - a.pr[k][0]).findIndex(x => x.n === n) + 1;
+  let h = `<h3>${esc(n)}</h3><p class="note">${b.inner ? 'Inner' : 'Outer'} London${b.ctx ? ' · ' + esc(b.ctx) : ''}</p>`;
+  if (b.pedestrian) h += '<p><span class="note">Plan rank</span> ' + Object.keys(AX).map(k => `<span class="pill">${AX[k]}: ${rankOf(k, n)} of ${N}</span>`).join('') + '</p>';
+  else h += '<p class="note">No plan was found for this borough, so it has no plan score.</p>';
+  if (b.pr) h += '<p><span class="note">Orders rank</span> ' + Object.keys(AX).map(k => `<span class="pill">${AX[k]}: ${prank(k, n)} of ${PN}</span>`).join('') + '</p>';
   if (b.effort != null) h += `<p class="note">Street-effort index ${b.effort.toFixed(2)} · Healthy Streets Scorecard 2025 ${b.hss ?? '–'} · ${b.gap >= 0 ? 'did more than the plan suggests' : 'promised more than was done'} (${b.gap.toFixed(2)})</p>`;
-  for (const k of Object.keys(AX)) { const d = b.d[k];
-    h += `<div class="lbl" style="margin-top:12px">${AX[k]}</div><p>${esc(d.s)}</p><ul>` + d.i.map(([p, q]) => `<li>${esc(p)}${q ? ` <q>${esc(q)}</q>` : ''}</li>`).join('') + '</ul>'; }
+  if (b.mix) h += `<p class="note">Orders sample: ${esc(b.mix)}</p>`;
+  const blk = (d, t) => `<div class="note" style="margin-top:6px"><b style="color:var(--ink)">${t}</b></div><p style="margin:2px 0">${esc(d.s)}</p><ul>` + d.i.map(([p, q]) => `<li>${esc(p)}${q ? ` <q>${esc(q)}</q>` : ''}</li>`).join('') + '</ul>';
+  for (const k of Object.keys(AX)) {
+    h += `<div class="lbl" style="margin-top:14px;border-top:1px solid var(--rule);padding-top:8px">${AX[k]}</div>`;
+    if (b.d) h += blk(b.d[k], 'The plan (2019)');
+    if (b.pd) h += blk(b.pd[k], 'The orders (2019–2026)' + (b.pg && b.pg[k] != null ? ` · ${b.pg[k] >= 0 ? 'go further than the plan' : 'go less far than the plan'} (${b.pg[k].toFixed(2)})` : ''));
+  }
   if (b.doc) h += `<p class="note">Read: ${b.doc.u ? `<a href="${esc(b.doc.u)}" target="_blank" rel="noopener" style="color:var(--mut)">${esc(b.doc.t)}</a>` : esc(b.doc.t)}${b.doc.p ? ` (${b.doc.p} pages)` : ''}${b.doc.m ? ', downloaded by hand' : ''}.</p>`;
   $('#card').innerHTML = h; $('.side').scrollTop = 0; restyle();
 }
-function rankCharts() {
+function rankCharts(tgt = '#rank', get = (b, k) => b[k]) {
   const W = 420, rh = 15, top = 20;
-  $('#rank').innerHTML = Object.keys(AX).map(k => {
-    const v = D.b.filter(b => b[k]).sort((a, b) => b[k][0] - a[k][0]);
+  $(tgt).innerHTML = Object.keys(AX).map(k => {
+    const v = D.b.filter(b => get(b, k)).map(b => ({n: b.n, [k]: get(b, k)})).sort((a, b) => b[k][0] - a[k][0]);
     const lo = Math.min(...v.map(b => b[k][1])), hi = Math.max(...v.map(b => b[k][2]));
     const L = 168, R = W - 10, x = t => L + (t - lo) / (hi - lo) * (R - L), H = top + v.length * rh + 8;
     let s = `<div><div class="lbl">${AX[k]}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${AX[k]} ranking">`;
@@ -175,9 +200,9 @@ function rankCharts() {
         <line x1="${x(b[k][1])}" x2="${x(b[k][2])}" y1="${y}" y2="${y}" stroke="#5d635f" stroke-width="2"/>
         <circle cx="${x(b[k][0])}" cy="${y}" r="4.5" fill="${col(b[k][0], 2)}" stroke="#000" stroke-width="2"/></g>`; });
     return s + '</svg></div>'; }).join('');
-  $('#rank').querySelectorAll('g[data-n]').forEach(g => {
-    g.addEventListener('mousemove', e => { const b = D.b.find(x => x.n === g.dataset.n), k = g.dataset.k;
-      showTip(e, `<b>${esc(b.n)}</b><br>${AX[k]}: ${b[k][0].toFixed(2)} (90%: ${b[k][1].toFixed(2)} to ${b[k][2].toFixed(2)})`); });
+  $(tgt).querySelectorAll('g[data-n]').forEach(g => {
+    g.addEventListener('mousemove', e => { const b = D.b.find(x => x.n === g.dataset.n), k = g.dataset.k, v = get(b, k);
+      showTip(e, `<b>${esc(b.n)}</b><br>${AX[k]}: ${v[0].toFixed(2)} (90%: ${v[1].toFixed(2)} to ${v[2].toFixed(2)})`); });
     g.addEventListener('mouseleave', hideTip); g.addEventListener('click', () => { card(g.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); });
   });
 }
@@ -205,9 +230,51 @@ function scatter() {
     showTip(e, `<b>${esc(b.n)}</b><br>Pedestrian score ${b.pedestrian[0].toFixed(2)} · effort ${b.effort.toFixed(2)}`); });
     g.addEventListener('mouseleave', hideTip); g.addEventListener('click', () => { card(g.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); }); });
 }
+function pscatter() {
+  const W = 420, H = 380, m = {l: 40, r: 14, t: 12, b: 40};
+  $('#psc').innerHTML = Object.keys(AX).map(k => {
+    const v = D.b.filter(b => b[k] && b.pr), xs = v.map(b => b[k][0]), ys = v.map(b => b.pr[k][0]);
+    const x0 = Math.min(...xs) - .3, x1 = Math.max(...xs) + .3, y0 = Math.min(...ys) - .3, y1 = Math.max(...ys) + .3;
+    const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = t => H - m.b - (t - y0) / (y1 - y0) * (H - m.t - m.b);
+    const T = D.ptests.find(t => t.axis === k && t.measure.startsWith('Plan'));
+    let s = `<div><div class="lbl">${AX[k]} · Spearman ${T ? T.rho : '–'}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${AX[k]}: plan against orders">`;
+    for (let t = Math.ceil(x0); t <= x1; t++) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="#161817"/><text x="${X(t)}" y="${H - m.b + 15}" text-anchor="middle">${t}</text>`;
+    for (let t = Math.ceil(y0); t <= y1; t++) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#161817"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
+    s += `<text x="${(W + m.l) / 2}" y="${H - 5}" text-anchor="middle">Plan score →</text><text transform="translate(11 ${(H - m.b) / 2}) rotate(-90)" text-anchor="middle">Orders score →</text>`;
+    const placed = [], labl = (nm, x, y) => { const w = nm.length * 5.6; let lx = x + 7, anc = 'start';
+      if (lx + w > W) { lx = x - 7 - w; anc = 'end'; }
+      if (placed.some(p => Math.abs(p[1] - y) < 11 && lx < p[0] + p[2] && p[0] < lx + w)) return '';
+      placed.push([lx, y, w]); return `<text x="${anc === 'end' ? x - 7 : x + 7}" y="${y + 4}" text-anchor="${anc}" style="font-size:10px">${esc(nm)}</text>`; };
+    v.slice().sort((a, b) => Math.abs(b.pg[k]) - Math.abs(a.pg[k])).forEach(b => { const x = X(b[k][0]), y = Y(b.pr[k][0]), c = col(b.pg[k], 1.5);
+      s += `<g data-n="${esc(b.n)}" data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.5" fill="${b.inner ? c : '#000'}" stroke="${c}" stroke-width="2"/>
+        ${labl(b.n.replace(' and ', ' & ').replace(' upon Thames', ''), x, y)}</g>`; });
+    return s + '</svg></div>'; }).join('');
+  $('#psc').querySelectorAll('g[data-n]').forEach(g => { g.addEventListener('mousemove', e => { const b = D.b.find(x => x.n === g.dataset.n), k = g.dataset.k;
+    showTip(e, `<b>${esc(b.n)}</b><br>${AX[k]}<br>plan ${b[k][0].toFixed(2)} · orders ${b.pr[k][0].toFixed(2)}`); });
+    g.addEventListener('mouseleave', hideTip); g.addEventListener('click', () => { card(g.dataset.n); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); }); });
+  const PT = (a, m) => D.ptests.find(t => t.axis === a && t.measure === m) || {};
+  const ord = k => D.b.filter(b => b.pg && b.pg[k] != null).sort((a, b) => a.pg[k] - b.pg[k]);
+  const ptop = k => D.b.filter(b => b.pr).sort((a, b) => b.pr[k][0] - a.pr[k][0]);
+  const pe = PT('pedestrian', 'Plan score, same theme'), ps = PT('public_space', 'Plan score, same theme'), pb = PT('business', 'Plan score, same theme');
+  const ee = PT('pedestrian', 'Street-effort index'), ec = PT('pedestrian', 'Scorecard change 2019→2025');
+  const sig = t => t.p < .001 ? ', p < 0.001' : (t.p < .05 ? `, p ${t.p}` : ', not significant');
+  $('#pfind').innerHTML = [
+    `<b>Orders, pedestrian priority.</b> Highest: ${ptop('pedestrian').slice(0, 6).map(b => b.n).join(', ')}. Lowest: ${ptop('pedestrian').slice(-5).reverse().map(b => b.n).join(', ')}.`,
+    `<b>Do the orders follow the plan?</b> Pedestrian priority: Spearman ${pe.rho} (within inner / outer London ${pe.b}${sig(pe)}); public space and engagement ${ps.rho} (${ps.b}${sig(ps)}); business friendliness ${pb.rho} (${pb.b}${sig(pb)}). `,
+    `<b>Unlike the plans, the orders track change.</b> The order score for pedestrian priority goes with the effort index (Spearman ${ee.rho}) and, within inner and within outer London, with how much the Healthy Streets Scorecard rose from 2019 to 2025 (${ec.b}${sig(ec)}; across all boroughs only ${ec.rho}, because inner boroughs started high and rose less; the plan score: about 0 either way). Part of this is shared ground: the Scorecard counts low-traffic neighbourhoods and school streets, which are made by traffic orders.`,
+    `<b>Orders went further than the plan</b> (pedestrian): ${ord('pedestrian').slice(-5).reverse().map(b => b.n).join(', ')}. <b>Plan went further than the orders</b>: ${ord('pedestrian').slice(0, 5).map(b => b.n).join(', ')}.`
+  ].map(p => `<p>${p}</p>`).join('');
+  $('#pnj').textContent = (D.pjudgements || 0).toLocaleString('en-GB');
+  $('#pdiag').innerHTML = '<tr><th>Theme (orders)</th><th>Judgements</th><th>Same answer in both orders</th><th>Score of the borough shown first</th><th>"Equal" answers</th><th>Split-half reliability</th><th>Reshuffled copy not judged equal</th></tr>' +
+    D.pdiag.map(d => `<tr><td>${AX[d.axis]}</td><td>${d.judgements}</td><td>${Math.round(d.order_consistent * 100)}%</td><td>${d.first_shown_score.toFixed(2)}</td><td>${Math.round(d.equal_share * 100)}%</td><td>${d.split_half_spearman.toFixed(2)}</td><td>${Math.round(d.placebo_not_equal * 100)}%</td></tr>`).join('');
+  const ms = [...new Set(D.ptests.map(t => t.measure))];
+  $('#ptests').innerHTML = '<tr><th>Order score against</th>' + Object.values(AX).map(a => `<th>${a}</th>`).join('') + '</tr>' +
+    ms.map(m => `<tr><td>${m}</td>${Object.keys(AX).map(a => { const t = PT(a, m); return `<td>${t.rho ?? '–'} (${t.b ?? '–'}${t.p < .001 ? ', p < 0.001' : (t.p < .05 ? ', p ' + t.p : '')})</td>`; }).join('')}</tr>`).join('');
+}
 function table() {
-  const H = ['Borough', 'Pedestrian priority', 'Public space and engagement', 'Business friendliness', 'Street-effort index', 'Scorecard 2025', 'Done vs promised'];
-  const rows = D.b.filter(b => b.pedestrian).map(b => [b.n, b.pedestrian[0], b.public_space[0], b.business[0], b.effort, b.hss, b.gap]);
+  const H = ['Borough', 'Plan: pedestrian', 'Plan: public space', 'Plan: business', 'Orders: pedestrian', 'Orders: public space', 'Orders: business', 'Street-effort index', 'Scorecard 2025', 'Effort vs plan'];
+  const P = (b, k) => b.pr ? b.pr[k][0] : null, Q = (b, k) => b[k] ? b[k][0] : null;
+  const rows = D.b.filter(b => b.pedestrian || b.pr).map(b => [b.n, Q(b, 'pedestrian'), Q(b, 'public_space'), Q(b, 'business'), P(b, 'pedestrian'), P(b, 'public_space'), P(b, 'business'), b.effort, b.hss, b.gap]);
   let ord = 1, dir = -1;
   const draw = () => { const r = rows.slice().sort((a, b) => ord === 0 ? (a[0] < b[0] ? -1 : 1) : dir * ((a[ord] ?? -1e9) - (b[ord] ?? -1e9)));
     $('#tab').innerHTML = '<tr>' + H.map((h, j) => `<th data-j="${j}">${h}${j === ord ? (dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>' +
@@ -221,7 +288,7 @@ function texts() {
   const bot = (k, n) => v.slice().sort((a, b) => a[k][0] - b[k][0]).slice(0, n).map(b => b.n).join(', ');
   const g = v.filter(b => b.gap != null).sort((a, b) => a.gap - b.gap);
   const T = (a, m) => D.tests.find(t => t.axis === a && t.measure === m);
-  $('#lede').innerHTML = `What <b>${D.n} of London's 33 local authorities</b> said about their streets in their 2019 transport plans, compared pairwise on three themes, and set against what they did afterwards. Scores are relative: 0 is the London middle.`;
+  $('#lede').innerHTML = `What <b>${D.n} of London's 33 local authorities</b> said about their streets in their 2019 transport plans, and what a sample of each authority's own traffic orders from 2019 to 2026 shows (${D.pn} authorities), compared pairwise on three themes and set against measured street change. Scores are relative: 0 is the London middle.`;
   const tp = T('pedestrian', 'Street-effort index'), tc = T('pedestrian', 'Scorecard change 2019→2025'), tb = T('business', 'Street-effort index'), ts = T('public_space', 'Street-effort index');
   $('#find').innerHTML = [
     `<b>Pedestrian priority.</b> Highest: ${top('pedestrian', 6)}. Lowest: ${bot('pedestrian', 6)}.`,
@@ -247,7 +314,7 @@ fetch('page_data.json').then(r => r.json()).then(d => {
   lay = L.geoJSON(d.lad, {style: {weight: 1, color: '#000'}, onEachFeature: (f, l) => {
     l.on('click', () => card(f.properties.n));
     l.on('mousemove', e => { const b = D.b.find(x => x.n === f.properties.n), k = $('#ax').value, v = val(b, k);
-      showTip(e.originalEvent, `<b>${esc(b.n)}</b><br>${k === 'gap' ? 'Done vs promised' : AX[k]}: ${v == null ? 'no plan found' : v.toFixed(2)}`); });
+      showTip(e.originalEvent, `<b>${esc(b.n)}</b><br>${lab(k)}: ${v == null ? 'no plan found' : v.toFixed(2)}`); });
     l.on('mouseout', hideTip); }}).addTo(map);
   map.fitBounds(lay.getBounds(), {padding: [6, 6]});
   map.attributionControl.addAttribution('Boundaries: ONS (OGL)');
@@ -256,7 +323,7 @@ fetch('page_data.json').then(r => r.json()).then(d => {
     if (sm) small.push(mk); else mk.addTo(map); });
   const zs = () => small.forEach(m => map.getZoom() >= 11 ? m.addTo(map) : m.remove()); map.on('zoomend', zs); zs();
   $('#ax').addEventListener('change', restyle);
-  texts(); restyle(); rankCharts(); scatter(); table();
+  texts(); restyle(); rankCharts(); if (D.pn) { pscatter(); rankCharts('#prank', (b, k) => b.pr ? b.pr[k] : null); } scatter(); table();
 });
 </script>
 

@@ -128,9 +128,15 @@ body{font-feature-settings:"tnum" 1}
   <h2>Year by year</h2>
   <p class="note">Left: walking reach gained by the links that appeared in that year (%). Right: change in through-routes on local streets during that year (%; blue = fewer, red = more). Rows in the order of the syntax-aware index. Hover a cell for its value.</p>
   <div class="hm" id="hm"></div>
+  <div id="snapsec" style="display:none">
+  <h2>Like-for-like check: three OpenStreetMap snapshots</h2>
+  <div class="find" id="snapfind"></div>
+  <p class="note">Share of the length of shortest car routes up to 2 km that runs along residential, unclassified and living streets (betweenness-weighted), computed in the same way on the street network as mapped on 1 January 2014, 1 January 2020 and 1 December 2026. Change columns in percentage points; the last change column is relative to 2014 (blue = fewer through-routes on local streets). Click a column to sort.</p>
+  <div style="overflow-x:auto"><table class="gt" id="snaptab"></table></div>
+  </div>
   </div>
   <div class="foot">
-    <p><b>Sources.</b> OpenStreetMap (© OpenStreetMap contributors, ODbL): today's network from the Geofabrik Greater London extract of December 2026; the network of 1 January 2014, edit histories of filters and construction phases from the ohsome API (HeiGIT). Borough effort index and Healthy Streets Scorecard 2025 (Healthy Streets Scorecard coalition) as in the street-schemes analysis.</p>
+    <p><b>Sources.</b> OpenStreetMap (© OpenStreetMap contributors, ODbL): today's network from the Geofabrik Greater London extract of December 2026; the networks of 1 January 2014, 1 January 2020 and 1 December 2026, edit histories of filters and construction phases from the ohsome API (HeiGIT). Borough effort index and Healthy Streets Scorecard 2025 (Healthy Streets Scorecard coalition) as in the street-schemes analysis.</p>
     <p><b>Method and caveats.</b> A line that is new in OpenStreetMap may be an old path mapped late, which is why the grey class is off by default; orange lines changed from highway=construction (or proposed) to a real street, so they were built in the period; teal lines are active-travel street types, likely but not certainly built. Sidewalks and crossings mapped as separate footways are left out. The walking saving compares the shortest route between the new line's ends on the new line with the shortest route on the 2014-type network (capped at 20 times; 5 km search). Dates are known only for lines that went through a construction phase. The network effect uses cityseer (shortest paths on today's OpenStreetMap network, undirected: one-way streets and turn bans are not modelled, so rat-runs that depend on them are missed); betweenness counts possible routes, not traffic. Filters and closures are dated by when they first appeared in OpenStreetMap, which can lag the scheme; undated cuts count as old. Lines are dated by the end of their construction phase or the start of their current cycleway / pedestrian / living-street tagging.</p>
   </div>
 </div>
@@ -254,6 +260,16 @@ function syn() {
       order.map(i => `<tr><td>${esc(D.boroughs[i])}</td>${M[i].map((v, j) => `<td class="c" style="background:${heat(v, cap)}" title="${esc(D.boroughs[i])} ${S.years[j]}: ${v == null ? 'no data' : v.toFixed(2) + unit}"></td>`).join('')}</tr>`).join('') + '</table></div>'; };
   $('#hm').innerHTML = one('walk', 'Walking reach gained, by year the link appeared', ' %') + one('motor', 'Change in local through-routes, by year', ' %');
   const F = S.find || []; $('#synfind').innerHTML = F.map(p => `<p>${p}</p>`).join('');
+  if (S.snap) { $('#snapsec').style.display = ''; $('#snapfind').innerHTML = (S.snapfind || []).map(p => `<p>${p}</p>`).join('');
+    const HS = ['Borough', 'Local share 2014 (%)', 'Local share 2020 (%)', 'Local share 2026 (%)', 'Change 2014→20 (points)', 'Change 2020→26 (points)', 'Change 2014→26 (% of 2014)', 'Effort index'];
+    let o2 = 6, d2 = 1;
+    const cell = (v, j) => v == null ? '–' : (j >= 4 && j <= 6 ? `<span style="color:${v < 0 ? '#5b8de0' : (v > 0 ? '#e8553a' : 'inherit')}">${v.toLocaleString('en-GB')}</span>` : v.toLocaleString('en-GB'));
+    const dr = () => { const rows = S.snap.map((r, i) => [...r, i]).sort((a, b) => o2 === 0 ? (a[0] < b[0] ? -1 : 1) : d2 * ((a[o2] ?? 1e9) - (b[o2] ?? 1e9)));
+      $('#snaptab').innerHTML = '<tr>' + HS.map((h, j) => `<th data-j="${j}" style="white-space:normal;max-width:130px">${h}${j === o2 ? (d2 < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>' +
+        rows.map(r => `<tr data-b="${r[9]}" style="cursor:pointer"><td>${esc(r[0])}<span class="tag">${r[8] ? 'inner' : 'outer'}</span></td>${r.slice(1, 8).map((v, j) => `<td>${cell(v, j + 1)}</td>`).join('')}</tr>`).join(''); };
+    $('#snaptab').addEventListener('click', e => { const th = e.target.closest('th'); if (th) { const j = +th.dataset.j; d2 = j === o2 ? -d2 : 1; o2 = j; dr(); return; }
+      const tr = e.target.closest('tr[data-b]'); if (tr) { $('#bo').value = tr.dataset.b; $('#bo').dispatchEvent(new Event('change')); $('#map').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
+    dr(); }
 }
 fetch('map_data.json').then(r => r.json()).then(d => {
   D = d;
