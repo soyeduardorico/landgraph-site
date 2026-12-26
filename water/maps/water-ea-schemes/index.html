@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Environment Agency flood schemes</title>
+<meta name="claude:search" content="Research map of the Environment Agency's flood and coastal erosion schemes in England: the 617 schemes funded in 2026/27, sized by government investment, and the 1,211 schemes completed in 2015–2023, sized by homes better protected. Colour by what each scheme protects against or by how sensitive its river sub-catchment is to development; search and click a scheme for its details and a link to the EA record. Dark atlas plate.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE research map for the user and colleagues; plain words, numbers with units
+   IDEA where public money for flood schemes goes, and how that meets the sub-catchment sensitivity layer
+   COLOUR black ground (house family); three validated categorical hues (dark steps) for what a scheme protects
+          against (blue river, orange sea and coast, aqua surface water), completed schemes as grey rings;
+          sensitivity mode uses the blue-to-red ramp of the sensitivity map (red = more)
+   TYPE Sofia Sans Condensed 800 headline and figures, Instrument Sans text */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+h1{font:800 clamp(32px,4.2vw,48px)/1.04 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:28ch}
+.lede{margin:0 0 18px;color:var(--mut);max-width:84ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{border-top:4px solid var(--ink)}
+#map{height:min(82vh,860px);min-height:460px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 4px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15;text-align:left}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.key{display:grid;gap:6px;margin:10px 0 0;font-size:14px}
+.key div{display:flex;align-items:center;gap:8px}
+.key i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.legend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:10px 0 2px}
+.legend i{height:12px;display:block}
+.ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:2px}
+.def{margin:10px 0 0;font-size:14px;color:var(--mut)}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:14px;min-height:44px}
+#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:6px 0;font:14px 'Instrument Sans',sans-serif;cursor:pointer}
+.card{background:var(--soft);padding:14px 16px;margin-top:14px;outline:2px solid transparent}
+.card.on{outline-color:var(--acc)}
+.card h3{font:800 24px/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.card h4{font:600 13px 'Instrument Sans',sans-serif;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.kv div{font-size:13px;color:var(--mut)}
+.kv b{display:block;font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.facts{font-size:14px;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}
+.facts dt{color:var(--mut)}
+.facts dd{margin:0}
+.card a{color:var(--ink)}
+.com{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:32px;border-top:4px solid var(--ink);padding-top:14px}
+@media(max-width:760px){.com{grid-template-columns:minmax(0,1fr)}}
+.com h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:0 0 6px}
+.com p,.com li{margin:0 0 10px;font-size:15px;max-width:68ch}
+.com ul{padding-left:18px;margin:0}
+table.bt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.bt th,table.bt td{border-bottom:1px solid var(--rule);padding:5px 6px;text-align:right}
+table.bt th:first-child,table.bt td:first-child{text-align:left}
+table.bt th{color:var(--mut);font-weight:600}
+table.bt tr.pick{cursor:pointer}
+table.bt tr.pick:hover td{background:var(--soft)}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:110ch}
+.foot p{margin:0 0 8px}
+.foot a{color:var(--mut)}
+.leaflet-container{background:#000;font-family:'Instrument Sans',sans-serif}
+.leaflet-tooltip.tt{background:#000;color:#ededed;border:1px solid #ededed;border-radius:0;box-shadow:none;font:13px/1.25 'Instrument Sans',sans-serif;padding:3px 6px}
+.leaflet-tooltip.tt:before{display:none}
+</style>
+
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#0b2545 !important;border-bottom-color:#1d4373 !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#c8d3e0 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Water</span><a class="lg-r" href="../../index.html">← Water maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+<h1>Where is the Environment Agency building flood defences?</h1>
+<p class="lede">Every flood and coastal erosion scheme in the Environment Agency's capital programme for England: the 617 funded in
+2026/27, sized by this year's government investment, and the 1,211 completed in 2015–2023, sized by the homes they protect.
+Each scheme sits in a river sub-catchment of the development sensitivity map, so its card also shows how much one hectare
+of building, or of new woodland, would change the flood peak there.</p>
+<div class="grid">
+ <div class="mapwrap"><div id="map" role="img" aria-label="Map of England's flood schemes as circles"></div></div>
+ <div class="side">
+  <div class="lab">Schemes</div>
+  <div class="tabs" id="ly"><button data-k="0" aria-pressed="true">Funded 2026/27</button><button data-k="1" aria-pressed="true">Completed 2015–2023</button></div>
+  <div class="lab">Colour</div>
+  <div class="tabs" id="cm"><button data-k="risk" aria-pressed="true">What it protects against</button><button data-k="sens" aria-pressed="false">Sensitivity of its sub-catchment</button></div>
+  <div id="keyarea"></div>
+  <button class="tg" id="bl" aria-pressed="false" style="margin-top:12px">River basin outlines</button>
+  <input id="q" placeholder="Find a scheme, county or constituency" aria-label="Find a scheme, county or constituency">
+  <div id="hits"></div>
+  <div class="card" id="card"><p class="sub" style="margin:0">Click a circle to see the scheme. Hover for its name.</p></div>
+ </div>
+</div>
+<div class="com" id="com"></div>
+<div class="foot" id="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.COMMENTARY = "<div><h2>What the programme funds</h2>\n<p>In 2026/27 the Environment Agency's capital programme funds <b>617 schemes</b> in England with <b>\u00a3756m</b> of government\ninvestment. Most are small: the median scheme gets \u00a3202k this year. Defences take \u00a3487m (293 schemes), capital maintenance of\nexisting defences \u00a3262m (298 schemes) and property-level resilience \u00a36m (26 schemes).</p>\n<p>River flooding has most schemes (350, \u00a3400m). Sea, tidal and coastal erosion schemes are fewer (133) but larger (\u00a3282m in all).\nSurface water has 101 schemes but only \u00a337m.</p></div>\n<div><h2>What has already been built</h2>\n<p>The <b>1,211 schemes completed in 2015\u20132023</b> better protect <b>350,000 homes</b>; the median scheme protects 36. The largest are\non the coast and estuaries: the Humber frontage at Hull (28,400 homes), the Boston Barrage (13,700), Grimsby Docks (12,200),\nMorecambe (11,400) and Eastbourne (7,700). 67 schemes are in both lists: continuing phases of earlier work.</p>\n<p>The EA leads 861 of the 1,828 schemes, local authorities 532, internal drainage boards 78 and lead local flood authorities 77.</p></div>\n<div><h2>Where the schemes sit on the sensitivity map</h2>\n<p>The schemes lie in 874 of the 4,080 English sub-catchments. Those sub-catchments are <b>less</b> sensitive to new development than\nthe typical one: one hectare built adds a median 2.7 l/s to the 1-in-100 peak where 2026/27 schemes are, 3.5 l/s where completed\nschemes are, against 4.3 l/s for all sub-catchments. But <b>more people</b> live by the\nriver below them: a median of 3,000 people within 200 m downstream for 2026/27 schemes and 4,100 for completed ones, against 2,200\nfor all. Defences follow people, not the catchments that make floods worse.</p></div>\n<div><h2>Reading the map</h2>\n<ul><li>Funded schemes are placed at the point the EA gives; circles are sized by this year's investment, not the scheme's whole cost.</li>\n<li>Completed schemes have no source of flooding in the EA record, so they are grey rings in the first colour mode.</li>\n<li>England only: Wales, Scotland and Northern Ireland run their own programmes, not yet added.</li>\n<li>The sub-catchment figures come from the development sensitivity and woodland maps (one hectare at the sub-catchment's core).\nThey describe the place, not the scheme's own effect.</li></ul></div>\n";
+window.FOOT = "<p>Schemes: Environment Agency Asset Management API (capital programme and completed capital projects) and the gov.uk list of schemes\ninvested in between April 2026 and March 2027, \u00a9 Environment Agency, Open Government Licence v3.0.</p>\n<p>Sub-catchment figures: our open-data flood peak model (calibrated against NRFA gauged flows), see the development sensitivity and\nwoodland maps. Coastline: ONS countries (December 2023), Office for National Statistics licensed under the Open Government Licence;\ncontains OS data \u00a9 Crown copyright and database right.</p>\n<p>Research map, built 26 December 2026.</p>\n";</script>
+<script>
+const CAT = {river: ['#338ced', 'River and reservoir'], sea: ['#e76624', 'Sea, tidal and coastal erosion'], surface: ['#00a888', 'Surface water']};
+const GREY = '#a3a8a5';
+const RAMP = ['#2f5fa8','#4f7fb8','#7f98b4','#6b6b6b','#b07a63','#d0573e','#ef3b22'];
+// sevenths of all 7,514 sub-catchments: extra 1-in-100 peak at the outlet from 1 ha built (l/s)
+const BREAKS = [1.4, 2.7, 3.7, 5.0, 6.5, 9.2];
+const I = {ref:0, name:1, st:2, type:3, risk:4, lead:5, rfcc:6, county:7, cons:8, k:9, homes:10, lat:11, lon:12, url:13, prog:14, cid:15, sub:16, dev:17, wood:18, pop:19};
+let D, map, lyr = [], mode = 'risk', show = [true, true], sel = null, blL = null;
+function group(r){ const s = r[I.risk] || ''; return /river|reservoir/.test(s) ? 'river' : /sea|tidal|coastal/.test(s) ? 'sea' : /surface/.test(s) ? 'surface' : null; }
+function fmt(x){ return x == null ? '–' : Math.round(x).toLocaleString('en-GB'); }
+function money(k){ return k == null ? '–' : k >= 1000 ? '£' + (k / 1000).toFixed(k >= 10000 ? 0 : 1) + 'm' : '£' + Math.round(k) + 'k'; }
+function radius(r){ return r[I.st] === 0 ? Math.min(2.5 + 0.11 * Math.sqrt(r[I.k] || 0), 22) : Math.min(2.5 + 0.18 * Math.sqrt(r[I.homes] || 0), 22); }
+function senCol(x){ if (x == null) return '#333'; let i = 0; while (i < 6 && x >= BREAKS[i]) i++; return RAMP[i]; }
+function style(r){
+  const done = r[I.st] === 1, ring = done && mode === 'risk';
+  const c = mode === 'sens' ? senCol(r[I.dev]) : (done ? GREY : (CAT[group(r)] || [GREY])[0]);
+  return {radius: radius(r), color: ring ? GREY : '#000', weight: ring ? 1.4 : 1, fillColor: c, fillOpacity: ring ? 0.06 : 0.85, opacity: 1};
+}
+function key(){
+  const el = document.getElementById('keyarea');
+  if (mode === 'risk'){
+    el.innerHTML = `<div class="key">${Object.values(CAT).map(c => `<div><i style="background:${c[0]}"></i>${c[1]} (funded 2026/27)</div>`).join('')}
+      <div><i style="background:${GREY}"></i>Source not stated (funded 2026/27)</div>
+      <div><i style="border:1.4px solid ${GREY}"></i>Completed 2015–2023</div></div>
+      <p class="def">Funded schemes are sized by government investment in 2026/27, completed ones by homes better protected.
+      The completed list does not say what each scheme protects against.</p>`;
+  } else {
+    el.innerHTML = `<div class="legend">${RAMP.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+      <div class="ticks"><span>min</span>${BREAKS.map(b => `<span>${b.toFixed(1)}</span>`).join('')}</div>
+      <div class="ends"><span>less</span><span>more</span></div>
+      <p class="def">Extra 1-in-100-year peak at the outlet of the scheme's sub-catchment if one hectare there were built on (l/s), from the
+      development sensitivity map. Classes are sevenths of all 7,514 sub-catchments in Great Britain.</p>`;
+  }
+}
+function draw(){
+  lyr.forEach(m => { const on = show[m.r[I.st]]; if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) map.removeLayer(m); m.setStyle(style(m.r)); });
+  if (sel) sel.setStyle({color: '#ff6a45', weight: 3});
+  key();
+}
+function card(m){
+  if (sel) sel.setStyle(style(sel.r));
+  sel = m; m.setStyle({color: '#ff6a45', weight: 3}); m.bringToFront();
+  const r = m.r, el = document.getElementById('card'); el.classList.add('on');
+  const facts = [['Reference', r[I.ref]], ['Programme', r[I.prog]], ['Type', r[I.type]], ['Protects against', r[I.risk]],
+    ['Lead authority', r[I.lead]], ['Flood committee', r[I.rfcc]], ['County', r[I.county]], ['Constituency', r[I.cons]]].filter(x => x[1]);
+  const sign = x => x == null ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + ' l/s';
+  el.innerHTML = `<h3>${r[I.name]}</h3><p class="sub">${r[I.st] === 0 ? 'Funded in 2026/27' : 'Completed, 2015–2023 programme'}</p>
+    <div class="kv">${r[I.st] === 0 ? `<div><b>${money(r[I.k])}</b>government investment 2026/27</div>` : ''}${r[I.homes] ? `<div><b>${fmt(r[I.homes])}</b>homes better protected</div>` : ''}</div>
+    <h4>Scheme</h4><dl class="facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
+    <p class="sub" style="margin-top:8px"><a href="${r[I.url]}" target="_blank" rel="noopener">Environment Agency record ↗</a></p>
+    <h4>Its sub-catchment: ${r[I.sub] || r[I.cid] || '–'}</h4>
+    <div class="kv"><div><b>${sign(r[I.dev])}</b>1 ha built, 1-in-100 peak at its outlet</div><div><b>${sign(r[I.wood])}</b>1 ha of new woodland instead</div><div><b>${fmt(r[I.pop])}</b>people within 200 m of the river downstream</div></div>`;
+}
+function commentary(){
+  const P = D.s.filter(r => r[I.st] === 0), byG = {};
+  P.forEach(r => { const g = group(r) || 'other'; (byG[g] = byG[g] || [0, 0])[0]++; byG[g][1] += r[I.k] || 0; });
+  const tot = P.reduce((a, r) => a + (r[I.k] || 0), 0);
+  const rows = Object.entries(CAT).map(([g, c]) => `<tr><td>${c[1]}</td><td>${byG[g] ? byG[g][0] : 0}</td><td>${money(byG[g] ? byG[g][1] : 0)}</td></tr>`).join('');
+  const top = P.slice().sort((a, b) => (b[I.k] || 0) - (a[I.k] || 0)).slice(0, 12);
+  const trows = top.map(r => `<tr class="pick" data-ref="${r[I.ref]}"><td>${r[I.name]}</td><td>${money(r[I.k])}</td><td>${(r[I.risk] || '').replace(' flooding', '')}</td></tr>`).join('');
+  document.getElementById('com').innerHTML = (window.COMMENTARY || '') +
+    `<div><h2>Funded in 2026/27, by source of flooding</h2><table class="bt"><tr><th>Source</th><th>schemes</th><th>investment</th></tr>${rows}
+     <tr><td><b>All</b></td><td><b>${P.length}</b></td><td><b>${money(tot)}</b></td></tr></table></div>
+     <div><h2>Largest investments in 2026/27</h2><table class="bt" id="top"><tr><th>Scheme</th><th>2026/27</th><th>source</th></tr>${trows}</table></div>`;
+  document.getElementById('top').onclick = e => { const tr = e.target.closest('tr.pick'); if (!tr) return;
+    const m = lyr.find(x => x.r[I.ref] === tr.dataset.ref && x.r[I.st] === 0);
+    if (m){ if (!show[0]){ show[0] = true; document.querySelector('#ly button[data-k="0"]').setAttribute('aria-pressed', true); draw(); }
+      map.setView(m.getLatLng(), 10); card(m); document.getElementById('map').scrollIntoView({behavior: 'smooth'}); } };
+}
+fetch('map_data.json').then(r => r.json()).then(d => {
+  D = d;
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, renderer: L.canvas({padding: .3})}).setView([52.8, -1.6], 6.5);
+  L.polyline(D.coast.map(x => x.concat([x[0]])), {color: '#ededed', weight: 1, opacity: .7, interactive: false}).addTo(map);
+  // completed underneath, larger circles first so small ones stay clickable
+  const order = D.s.slice().sort((a, b) => (b[I.st] - a[I.st]) || (radius(b) - radius(a)));
+  order.forEach(r => { const m = L.circleMarker([r[I.lat], r[I.lon]], style(r)); m.r = r;
+    m.bindTooltip(r[I.name], {className: 'tt', direction: 'top', offset: [0, -4]}); m.on('click', () => card(m)); lyr.push(m); });
+  document.getElementById('ly').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; show[k] = !show[k]; b.setAttribute('aria-pressed', show[k]); draw(); };
+  document.getElementById('cm').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.k;
+    document.querySelectorAll('#cm button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+  const bl = document.getElementById('bl');
+  bl.onclick = () => { const on = bl.getAttribute('aria-pressed') !== 'true'; bl.setAttribute('aria-pressed', on);
+    if (blL){ map.removeLayer(blL); blL = null; }
+    if (on){ blL = L.polyline(D.bline, {color: '#ededed', weight: .7, opacity: .4, interactive: false}).addTo(map); blL.bringToBack(); } };
+  document.getElementById('q').oninput = e => { const s = e.target.value.trim().toLowerCase(), h = document.getElementById('hits');
+    if (s.length < 3){ h.innerHTML = ''; return; }
+    const m = lyr.filter(x => [x.r[I.name], x.r[I.county], x.r[I.cons]].some(t => (t || '').toLowerCase().includes(s))).slice(0, 10);
+    h.innerHTML = m.map(x => `<button data-i="${lyr.indexOf(x)}">${x.r[I.name]} <span style="color:var(--mut)">${x.r[I.st] === 0 ? money(x.r[I.k]) + ' in 2026/27' : 'completed'}</span></button>`).join('');
+    h.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const x = lyr[+b.dataset.i];
+      if (!show[x.r[I.st]]){ show[x.r[I.st]] = true; document.querySelector(`#ly button[data-k="${x.r[I.st]}"]`).setAttribute('aria-pressed', true); draw(); }
+      map.setView(x.getLatLng(), 10); card(x); }; };
+  draw(); commentary();
+  document.getElementById('foot').innerHTML = window.FOOT || '';
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Woodland benefit of river sub-catchments</title>
+<meta name="claude:search" content="Research map of Great Britain's river sub-catchments coloured by how much planting one hectare of woodland at each one's core lowers (green) or raises (red) the design flood peak at the sub-catchment outlet and at the sea, and past how many people. Click a sub-catchment to follow its water to the sea.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE research map for the user and colleagues; plain words, numbers with units, caveats in the open
+   IDEA a hydrological atlas plate: every sub-catchment coloured by how much 1 ha of development raises the flood peak
+   COLOUR black ground (house family); blue = less, red = more (user's rule), grey middle; vermilion accent for the path to the sea
+   TYPE Sofia Sans Condensed 800 headline and figures, Instrument Sans text
+   LAYOUT laptop: map left, column right (event, measure, legend, card); phone: stacked */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+h1{font:800 clamp(32px,4.2vw,48px)/1.04 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:28ch}
+.lede{margin:0 0 18px;color:var(--mut);max-width:84ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{border-top:4px solid var(--ink);position:relative}
+#esc{position:absolute;top:14px;left:56px;z-index:1000;display:none;font:600 14px 'Instrument Sans',sans-serif;background:#000;color:#ededed;border:1px solid #ededed;padding:8px 12px;cursor:pointer;min-height:44px}
+#esc.on{display:block}
+#map{height:min(82vh,860px);min-height:460px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 4px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15;text-align:left}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.def{margin:12px 0 4px;font-size:15px}
+.legend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:10px 0 2px}
+.legend i{height:12px;display:block}
+.ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ticks span{white-space:nowrap;overflow:hidden}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:2px}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:14px;min-height:44px}
+#hits{font-size:14px}
+#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:6px 0;font:14px 'Instrument Sans',sans-serif;cursor:pointer}
+.card{background:var(--soft);padding:14px 16px;margin-top:14px;outline:2px solid transparent}
+.card.on{outline-color:var(--acc)}
+.card h3{font:800 24px/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.card h4{font:600 13px 'Instrument Sans',sans-serif;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.kv div{font-size:13px;color:var(--mut)}
+.kv b{display:block;font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.runs{list-style:none;padding:0;margin:8px 0 0;font-size:14px;display:grid;gap:4px}
+.runs li{display:flex;gap:8px;align-items:flex-start}
+.runs i{width:18px;height:4px;margin-top:9px;flex:none;display:inline-block}
+.warn{font-size:13px;color:var(--acc);margin-top:8px}
+.com{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:32px;border-top:4px solid var(--ink);padding-top:14px}
+@media(max-width:760px){.com{grid-template-columns:minmax(0,1fr)}}
+.com h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:0 0 6px}
+.com p,.com li{margin:0 0 10px;font-size:15px;max-width:68ch}
+.com ul{padding-left:18px;margin:0}
+.com .fig{font:800 20px 'Sofia Sans Condensed',sans-serif;color:var(--ink)}
+table.bt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.bt th,table.bt td{border-bottom:1px solid var(--rule);padding:5px 6px;text-align:right}
+table.bt th:first-child,table.bt td:first-child{text-align:left}
+table.bt th{color:var(--mut);font-weight:600}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:110ch}
+.foot p{margin:0 0 8px}
+.leaflet-container{background:#000;font-family:'Instrument Sans',sans-serif}
+.leaflet-tooltip.pl{background:#000;color:#ededed;border:1px solid #ff6a45;border-radius:0;box-shadow:none;font:13px/1.25 'Instrument Sans',sans-serif;padding:3px 6px}
+.leaflet-tooltip.pl b{font:800 15px 'Sofia Sans Condensed',sans-serif}
+.leaflet-tooltip.pl:before{display:none}
+.plist{list-style:none;padding:0;margin:4px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;border-bottom:1px solid var(--rule);padding:4px 0}
+.plist li span{color:var(--mut)}
+#back{margin-top:12px;width:100%}
+</style>
+
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#0b2545 !important;border-bottom-color:#1d4373 !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#c8d3e0 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Water</span><a class="lg-r" href="../../index.html">← Water maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+<h1>How much does one hectare of new woodland lower the flood peak?</h1>
+<p class="lede">Each of Great Britain's river sub-catchments gets one hectare of new woodland at its core, on open land.
+The model estimates how the design flood peak changes where the sub-catchment drains out (a), where its river reaches the sea
+(b), and past the people living within 200 m of the river on the way (c). Green means the peak falls, black no change, red
+that it rises. Under “People × change in peak”, clicking a sub-catchment follows its water to the sea and shows the change
+at each town it passes.</p>
+<div class="grid">
+ <div class="mapwrap"><div id="map" role="img" aria-label="Map of river sub-catchments coloured by the chosen sensitivity measure"></div><button id="esc">Press Esc to go back to the map</button></div>
+ <div class="side">
+  <div class="lab">Design flood</div>
+  <div class="tabs" id="ev"><button data-t="30">1 in 30 years</button><button data-t="100" aria-pressed="true">1 in 100 years</button></div>
+  <div class="lab">Measure</div>
+  <div class="tabs" id="ms"></div>
+  <p class="def" id="def"></p>
+  <div class="legend" id="leg"></div><div class="ticks" id="tk"></div>
+  <div class="ends" id="ends"><span>less</span><span>more</span></div>
+  <button class="tg" id="bl" aria-pressed="true" style="margin-top:10px">Basin outlines</button>
+  <input id="q" placeholder="Find a sub-catchment by name" aria-label="Find a sub-catchment by name">
+  <div id="hits"></div>
+  <div class="card" id="card"><p class="sub" style="margin:0">Click a sub-catchment to see its numbers and its river to the sea. Under “People × change in peak”, a click also shows the towns on the way.</p></div>
+ </div>
+</div>
+
+<div class="com" id="com"></div>
+<div class="foot" id="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CFG = Object.assign({forest: false}, {"forest": true});
+const FOREST = CFG.forest;
+const W = FOREST ? 'change in peak' : 'extra peak';
+const RAMP = ['#2f5fa8','#4f7fb8','#7f98b4','#6b6b6b','#b07a63','#d0573e','#ef3b22'];
+// woodland map: green = the peak falls, black = no change, red = the peak rises (user, 2026-12-26)
+const RAMPD = ['#45d36f','#2c9a4e','#1b5c31','#161616','#6a241d','#b3382b','#ef3b22'];
+const RAMPG = ['#122318','#16301f','#1b4227','#215a33','#2b7a43','#37a157','#45d36f'];
+const MEAS_F = [
+ {k:'dq_out', div:1, t:'(a) Outlet: change in peak', u:'l/s', f:1000, d:'Change of the flood peak where the sub-catchment drains out when one hectare of open land there becomes woodland, in litres per second (green = lower peak).'},
+ {k:'ppm_out', div:1, t:'(a) Outlet: share of peak', u:'ppm', f:1, d:'The same change as parts per million of that peak (10,000 ppm = 1%).'},
+ {k:'dq_sea', div:1, t:'(b) Sea: change in peak', u:'l/s', f:1000, d:'Change of the flood peak where the river reaches the sea, in litres per second (green = lower peak).'},
+ {k:'ppm_sea', div:1, t:'(b) Sea: share of peak', u:'ppm', f:1, d:'The change at the sea as parts per million of the basin\u2019s peak there.'},
+ {k:'rank_sea', green:1, t:'(b) Rank within its basin', u:'', f:1, d:'Where the sub-catchment ranks inside its own basin by the reduction at the sea (bright green = among the largest reductions in that basin). Each basin is ranked separately.'},
+ {k:'pop200', t:'(c) People by the river below', u:'people', f:1, d:'People living within 200 m of the river between the woodland and the sea (each person counted once, on the nearest channel).'},
+ {k:'expo', div:1, t:'(c) People \u00d7 change in peak', u:'person\u00b7l/s', f:1, d:'Each person within 200 m of the river below the woodland, multiplied by the change in peak flow passing them, summed to the sea (green = fewer litres past fewer people).'},
+ {k:'base_out', t:'Baseline peak at outlet', u:'m\u00b3/s', f:1, d:'Design flood peak at the sub-catchment outlet as it is today (all upstream area).'}
+];
+const MEAS_D = [
+ {k:'dq_out', t:'(a) Outlet: extra peak', u:'l/s', f:1000, d:'Increase of the flood peak where the sub-catchment drains out, in litres per second.'},
+ {k:'ppm_out', t:'(a) Outlet: share of peak', u:'ppm', f:1, d:'The same increase as parts per million of that peak (10,000 ppm = 1%).'},
+ {k:'dq_sea', t:'(b) Sea: extra peak', u:'l/s', f:1000, d:'Increase of the flood peak where the river reaches the sea, in litres per second.'},
+ {k:'ppm_sea', t:'(b) Sea: share of peak', u:'ppm', f:1, d:'The increase at the sea as parts per million of the basin\u2019s peak there.'},
+ {k:'rank_sea', t:'(b) Rank within its basin', u:'', f:1, d:'Where the sub-catchment ranks inside its own basin by the increase at the sea (red = among the most sensitive in that basin). Each basin is ranked separately.'},
+ {k:'pop200', t:'(c) People by the river below', u:'people', f:1, d:'People living within 200 m of the river between the development and the sea (each person counted once, on the nearest channel).'},
+ {k:'expo', t:'(c) People \u00d7 extra peak', u:'person\u00b7l/s', f:1, d:'Each person within 200 m of the river below the development, multiplied by the extra peak flow passing them, summed to the sea. The same extra litres count more where they pass many people.'},
+ {k:'base_out', t:'Baseline peak at outlet', u:'m\u00b3/s', f:1, d:'Design flood peak at the sub-catchment outlet before the development (all upstream area).'}
+];
+const MEAS = FOREST ? MEAS_F : MEAS_D;
+let D, map, layer, T = 100, M = MEAS[0], sel = null, pathL = null, blL = null, PL = null, CH = null, plL = null, focus = false, bfL = null;
+// path colours by the sign of the change where the river passes: red = the peak rises there, green / blue = it falls
+const UP = '#ef3b22', DN = FOREST ? '#45d36f' : '#5b8de0', NIL = '#8a8f8c';
+const sgnCol = x => x == null ? NIL : x > 0.005 ? UP : x < -0.005 ? DN : NIL;
+const FI = {};
+function val(r, key){
+  if (key === 'pop200') return r[10];
+  const off = 11 + (T === 30 ? 0 : D.fields.length);
+  if (key === 'ppm_out'){ const dq = r[off + D.fields.indexOf('dq_out')], b = r[off + D.fields.indexOf('base_out')]; return (dq == null || !b) ? null : 1e6 * dq / b; }
+  const v = r[off + D.fields.indexOf(key)]; return v == null ? null : v;
+}
+let breaks = [];
+function classes(){
+  const v = D.sub.map(r => val(r, M.k)).filter(x => x != null && isFinite(x)).sort((a, b) => a - b);
+  breaks = [];
+  if (M.div){
+    // diverging: thirds of the falls, a neutral band, thirds of the rises
+    const a = v.map(Math.abs).sort((p, q) => p - q), eps = 0.01 * (a[Math.floor(.9 * a.length)] || 0);
+    const neg = v.filter(x => x < -eps), pos = v.filter(x => x > eps);
+    const q = (arr, f) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(f * arr.length))] : null;
+    breaks = [q(neg, 1/3) ?? -3 * eps, q(neg, 2/3) ?? -2 * eps, -eps, eps, q(pos, 1/3) ?? 2 * eps, q(pos, 2/3) ?? 3 * eps];
+    return;
+  }
+  for (let i = 1; i < 7; i++) breaks.push(v[Math.floor(i * v.length / 7)]);
+}
+function ramp(){ return M.div ? RAMPD : M.green ? RAMPG : RAMP; }
+function col(x){ if (x == null || !isFinite(x)) return '#000'; let i = 0; while (i < 6 && x >= breaks[i]) i++; return ramp()[i]; }
+function fmt(x, u){ if (x == null || !isFinite(x)) return '–';
+  const a = Math.abs(x); const s = a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : x.toPrecision(2);
+  return u ? s + ' ' + u : s; }
+function legend(){
+  document.getElementById('ends').innerHTML = M.div ? '<span>peak falls</span><span>no change</span><span>peak rises</span>' : '<span>less</span><span>more</span>';
+  document.getElementById('leg').innerHTML = ramp().map(c => `<i style="background:${c}"></i>`).join('');
+  document.getElementById('tk').innerHTML = ['<span>min</span>'].concat(breaks.map(b => `<span>${M.k === 'rank_sea' ? (b * 100).toFixed(0) + '%' : fmt(b * M.f, '')}</span>`)).join('');
+  document.getElementById('def').textContent = M.d + (M.div ? ` Green classes are thirds of the sub-catchments where the peak falls, red thirds of those where it rises; black means a change under 1% of the typical size (${M.u}).`
+    : M.u ? ` Classes are sevenths of all sub-catchments (${M.u}).` : '');
+}
+function restyle(){ classes(); legend();
+  if (focus && sel){ applyFocus(sel); return; }
+  layer.eachLayer(l => l.setStyle({fillColor: col(val(l.r, M.k)), fillOpacity: .88, opacity: 1, color: '#000', weight: .3})); if (sel) mark(sel); }
+function pathLines(r){ return pathSegs(r).map(s => s.l); }
+// river segments in path order with the index of the chain value that applies: core → own outlet = 0,
+// outlet of the k-th sub-catchment on the path → the next one's outlet = k + 1 (the last one ends at the sea)
+function pathSegs(r){ const segs = []; let c = r[0], guard = 0, k = 0;
+  if (D.segc[c] && D.segc[c].length) segs.push({l: D.segc[c], i: 0});
+  while (c && guard++ < 400){ k++; if (D.sego[c] && D.sego[c].length) segs.push({l: D.sego[c], i: k}); c = FI[c] ? FI[c][9] : ''; }
+  return segs; }
+function pathCids(r){ const p = [r[0]]; let c = r[0], guard = 0;
+  while (guard++ < 400){ c = FI[c] ? FI[c][9] : ''; if (!c) break; p.push(c); } return p; }
+function chainVals(r, key){ const e = CH && CH[r[0]]; return e && e[key || 'c'] ? e[key || 'c'][T === 30 ? 0 : 1] : null; }
+function applyFocus(r){
+  // everything off except the chosen sub-catchment, its basin outline, its river to the sea and the towns on the way
+  // the coast and all basin edges stay in white so the view keeps its bearings; the zoom is not changed
+  layer.eachLayer(l => l.setStyle(l.r === r ? {fillColor: col(val(l.r, M.k)), fillOpacity: .9, opacity: 1, color: '#ededed', weight: 2.5}
+                                            : {fillOpacity: 0, opacity: 0}));
+  drawBasins(true);
+  document.getElementById('esc').classList.add('on');
+  mark(r);
+  const lc = lineCol(r);
+  if (plL) map.removeLayer(plL);
+  plL = L.layerGroup().addTo(map);
+  const ps = (PL && PL[r[0]]) || [];
+  MK = ps.map(p => {
+    const dq = (T === 30 ? p[2] : p[3]) * 1000;
+    const m = L.circleMarker([p[4], p[5]], {radius: Math.min(4 + 2.2 * Math.sqrt(p[1] / 1000), 24), color: '#000', weight: 1.5,
+      fillColor: CH ? sgnCol(dq) : lc, fillOpacity: .9}).addTo(plL);
+    m.txt = `<b>${p[0]}</b> ${dq >= 0 ? '+' : ''}${fmt(dq, 'l/s')}<br><span style="color:#a3a8a5">${p[1].toLocaleString()} people by the river</span>`;
+    m.pop = p[1]; m.w = 26 + 7.5 * Math.max(p[0].length + 9, 22);
+    return m; });
+  relabel();
+}
+let MK = [];
+function relabel(){
+  // permanent labels for the largest places whose label box does not overlap one already placed; the rest on hover
+  const boxes = [];
+  MK.slice().sort((a, b) => b.pop - a.pop).forEach(m => {
+    const pt = map.latLngToContainerPoint(m.getLatLng()); const x0 = pt.x + 8, y0 = pt.y - 19, bx = [x0, y0, x0 + m.w, y0 + 38];
+    const free = m.pop >= 100 && boxes.length < 18 && !boxes.some(q => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]);
+    if (free) boxes.push(bx);
+    m.unbindTooltip(); m.bindTooltip(m.txt, {permanent: free, direction: 'right', offset: [8, 0], className: 'pl'});
+  });
+}
+function lineCol(r){ const c = col(val(r, M.k)); return c === '#000' ? '#ededed' : c; }
+function leaveFocus(){
+  focus = false; document.getElementById('esc').classList.remove('on');
+  MK = []; if (plL){ map.removeLayer(plL); plL = null; }
+  drawBasins(document.getElementById('bl').getAttribute('aria-pressed') === 'true');
+}
+function exitFocus(){
+  leaveFocus(); sel = null;
+  if (pathL){ map.removeLayer(pathL); pathL = null; }
+  const el = document.getElementById('card'); el.classList.remove('on');
+  el.innerHTML = `<p class="sub" style="margin:0">Click a sub-catchment to see its numbers and its river to the sea. Under “People × ${W}”, a click also shows the towns on the way.</p>`;
+  restyle();
+}
+function mark(r){
+  if (pathL) map.removeLayer(pathL);
+  const segs = pathSegs(r), lines = segs.map(s => s.l), cv = chainVals(r);
+  // in the follow-to-sea view the river is coloured by the sign of the change where it passes (two colours)
+  const two = focus && cv;
+  pathL = L.layerGroup([L.polyline(lines, {color: '#000', weight: 6, opacity: .9, interactive: false})]
+    .concat(two ? segs.map(s => L.polyline(s.l, {color: sgnCol(cv[Math.min(s.i, cv.length - 1)]), weight: 3.5, interactive: false}))
+                : [L.polyline(lines, {color: lineCol(r), weight: 3.5, interactive: false})])).addTo(map);
+  if (!focus) layer.eachLayer(l => { if (l.r === r) l.setStyle({color: '#ededed', weight: 2.5}); else if (l.options.weight > .3) l.setStyle({color: '#000', weight: .3}); });
+}
+function card(r, zoom){
+  // follow-the-water view only under "People x extra peak"; elsewhere the map stays as it is with the river marked
+  sel = r;
+  if (M.k === 'expo'){ focus = true; applyFocus(r); }
+  else { if (focus) leaveFocus(); restyle(); }
+  const b = D.bas[r[2]] || [];
+  const v = k => val(r, k);
+  const el = document.getElementById('card'); el.classList.add('on');
+  let warn = [];
+  if (r[6]) warn.push('Its core drains to a different river than its main outlet (two streams leave the polygon).');
+  if (!r[7]) warn.push('The river network does not reach the coast from here; the "sea" point is where the mapped network ends.');
+  if (r[8]) warn.push('Network note: ' + r[8] + '.');
+  el.innerHTML = `<h3>${r[1] || r[0]}</h3><p class="sub">${r[0]} · ${fmt(r[3], 'km²')} own area · ${fmt(r[4], 'km²')} draining to its outlet · basin: ${b[9] || '–'} (${b[1] || '–'} sub-catchments, ${fmt(b[2], 'km²')})</p>
+   <h4>(a) At its outlet, 1 in ${T} years</h4>
+   <div class="kv"><div><b>${fmt(v('dq_out') * 1000, 'l/s')}</b>${W}</div><div><b>${fmt(v('base_out'), 'm³/s')}</b>baseline peak</div><div><b>${fmt(v('ppm_out'), 'ppm')}</b>of the peak</div>
+   <div><b>${v('d_out')} h</b>critical storm</div><div><b>${fmt(v('lag_out'), 'h')}</b>pulse ahead of peak</div><div><b>${fmt(r[5], 'h')}</b>local time to peak</div></div>
+   <h4>(b) Where the river reaches the sea</h4>
+   <div class="kv"><div><b>${fmt(v('dq_sea') * 1000, 'l/s')}</b>${W}</div><div><b>${fmt(T === 30 ? b[5] : b[6], 'm³/s')}</b>basin peak at the sea</div><div><b>${fmt(v('ppm_sea'), 'ppm')}</b>of that peak</div>
+   <div><b>${v('rank_sea') == null ? '–' : (100 * v('rank_sea')).toFixed(0) + '%'}</b>rank in basin</div><div><b>${T === 30 ? b[7] : b[8]} h</b>critical storm</div><div><b>${fmt(v('lag_sea'), 'h')}</b>pulse ahead of peak</div></div>
+   <h4>(c) People by the river to the sea, 1 in ${T} years</h4>
+   <div class="kv"><div><b>${r[10] == null ? '–' : r[10].toLocaleString()}</b>people within 200 m</div><div><b>${fmt(v('expo'), '')}</b>person·l/s</div><div><b>${(PL && PL[r[0]] || []).length}</b>towns and villages</div></div>
+   ${focus ? pathText(r) + placeList(r) : `<p class="sub">Choose “People × ${W}” to see the towns on the way.</p>`}
+   ${warn.map(w => `<p class="warn">${w}</p>`).join('')}
+   ${focus ? '<button class="tg" id="back">Back to the map (Esc)</button>' : ''}`;
+  if (focus) document.getElementById('back').onclick = exitFocus;
+}
+function pathText(r){
+  // where along the way the peak rises and where it falls (runs of the same sign), and the one-storm check
+  const cv = chainVals(r); if (!cv) return CH ? '' : '<p class="sub">Loading the path…</p>';
+  const ids = pathCids(r), n = cv.length - 1;
+  const nm = k => k === 0 ? 'its own outlet' : k >= n ? 'the sea' : ((FI[ids[k]] && FI[ids[k]][1]) || ids[k]);
+  const sg = x => x > 0.005 ? 1 : x < -0.005 ? -1 : 0, v = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 'l/s')}`;
+  const runs = []; cv.forEach((x, k) => { const s = sg(x); if (runs.length && runs[runs.length - 1].s === s) runs[runs.length - 1].b = k; else runs.push({s, a: k, b: k}); });
+  const word = s => s > 0 ? 'rises' : s < 0 ? 'falls' : 'hardly changes';
+  const li = runs.map(u => `<li><i style="background:${sgnCol(cv[u.a])}"></i><span>The peak ${word(u.s)} ${u.a === u.b ? 'at ' + nm(u.a) + ' (' + v(cv[u.a]) + ')'
+    : 'from ' + nm(u.a) + ' (' + v(cv[u.a]) + ') to ' + nm(u.b) + ' (' + v(cv[u.b]) + ')'}</span></li>`).join('');
+  const sv = chainVals(r, 's'), se = CH[r[0]].se;
+  const one = sv ? `<p class="sub" style="margin-top:8px"><b style="color:var(--ink)">One storm all the way.</b> The figures above use, at each point, the storm that floods it most
+    (${val(r, 'd_out')} h at its outlet, longer on big rivers). With the same ${val(r, 'd_out')}-hour storm carried to the sea, the change is ${v(sv[n])} at the sea
+    and ${fmt(se[T === 30 ? 0 : 1], '')} person·l/s for the people by the river (map value ${fmt(val(r, 'expo'), '')}).</p>` : '';
+  return `<ul class="runs">${li}</ul>${one}`;
+}
+function placeList(r){
+  const ps = (PL && PL[r[0]]) || [];
+  if (!PL) return '<p class="sub">Loading the towns on the way…</p>';
+  if (!ps.length) return '<p class="sub">No built-up area with 50 or more people within 200 m of the river below this site.</p>';
+  const show = ps.length > 30 ? ps.filter(p => p[1] >= ps.map(q => q[1]).sort((a, b) => b - a)[29]) : ps;
+  return `<ul class="plist">${show.map(p => { const dq = (T === 30 ? p[2] : p[3]) * 1000;
+    return `<li>${p[0]}<span>${p[1].toLocaleString()} people</span><b>${dq >= 0 ? '+' : ''}${fmt(dq, 'l/s')}</b></li>`; }).join('')}</ul>
+    <p class="sub" style="margin-top:6px">In order downstream${show.length < ps.length ? ` (the 30 largest of ${ps.length})` : ''}. ${W[0].toUpperCase() + W.slice(1)} where the river passes each place; people living within 200 m of the river there.</p>`;
+}
+function drawBasins(on){
+  if (blL){ map.removeLayer(blL); blL = null; }
+  if (!on) return;
+  const rings = []; Object.values(D.bline).forEach(rs => rs.forEach(x => rings.push(x)));
+  blL = L.polyline(rings.map(r => r.concat([r[0]])), {color: '#ededed', weight: 1.2, opacity: .8, interactive: false}).addTo(map);
+}
+function commentary(){
+  const big = D.bas.slice().sort((a, b) => b[2] - a[2]).slice(0, 12);
+  const rows = big.map(b => `<tr><td>${b[9]}</td><td>${b[1]}</td><td>${Math.round(b[2]).toLocaleString()}</td><td>${fmt(b[5], '')}</td><td>${fmt(b[6], '')}</td><td>${b[8]}</td></tr>`).join('');
+  document.getElementById('com').innerHTML = (window.COMMENTARY || '') +
+   `<div><h2>Largest basins in the model</h2><table class="bt"><tr><th>Basin (largest sub-catchment)</th><th>sub-catch.</th><th>km²</th><th>peak 1:30 m³/s</th><th>peak 1:100 m³/s</th><th>storm h</th></tr>${rows}</table></div>`;
+}
+fetch('map_data.json').then(r => r.json()).then(d => {
+  D = d; D.sub.forEach(r => FI[r[0]] = r);
+  // one shared canvas for every vector layer: a second canvas (outlines, path) on top would swallow the clicks
+  const rend = L.canvas({padding: .3});
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, renderer: rend}).setView([54.4, -2.6], 6);
+  layer = L.featureGroup();
+  D.sub.forEach(r => { const g = D.geo[r[0]]; if (!g || !g.length) return;
+    const p = L.polygon(g, {renderer: rend, weight: .3, color: '#000', fillOpacity: .88}); p.r = r;
+    p.on('click', () => { if (!focus || r === sel) card(r); }); layer.addLayer(p); });
+  layer.addTo(map);
+  const ms = document.getElementById('ms');
+  ms.innerHTML = MEAS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${m.t}</button>`).join('');
+  ms.onclick = e => { const b = e.target.closest('button'); if (!b) return; M = MEAS[+b.dataset.i]; ms.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (sel) card(sel); else restyle(); };
+  document.getElementById('ev').onclick = e => { const b = e.target.closest('button'); if (!b) return; T = +b.dataset.t;
+    document.querySelectorAll('#ev button').forEach(x => x.setAttribute('aria-pressed', x === b)); restyle(); if (sel) card(sel); };
+  const bl = document.getElementById('bl');
+  bl.onclick = () => { const on = bl.getAttribute('aria-pressed') !== 'true'; bl.setAttribute('aria-pressed', on); if (!focus) drawBasins(on); };
+  drawBasins(true);
+  document.getElementById('q').oninput = e => { const s = e.target.value.trim().toLowerCase(); const h = document.getElementById('hits');
+    if (s.length < 3){ h.innerHTML = ''; return; }
+    const m = D.sub.filter(r => (r[1] || '').toLowerCase().includes(s)).slice(0, 8);
+    h.innerHTML = m.map(r => `<button data-c="${r[0]}">${r[1]} <span style="color:var(--mut)">${r[0]}</span></button>`).join('');
+    h.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const r = FI[b.dataset.c];
+      if (focus) leaveFocus(); layer.eachLayer(l => { if (l.r === r) map.fitBounds(l.getBounds(), {maxZoom: 10}); }); card(r); }; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) exitFocus(); });
+  document.getElementById('esc').onclick = exitFocus;
+  map.on('zoomend', () => { if (focus && MK.length) relabel(); });
+  fetch('places.json').then(x => x.json()).then(p => { PL = p; if (focus && sel) card(sel, false); });
+  fetch('chain.json').then(x => x.json()).then(p => { CH = p; if (focus && sel) card(sel, false); });
+  restyle(); commentary();
+  document.getElementById('foot').innerHTML = window.FOOT || '';
+});
+</script>
+<script>window.COMMENTARY = "<div><h2>What the map shows</h2>\n<p>One hectare of open land at the core of each sub-catchment is planted with woodland. Compared with the open hectare, the\nwoodland is assumed to hold back 15% of the storm rain in its canopy and litter, to shed 30% less of the rest, and to\nrelease it half as fast.</p>\n<p>At the sub-catchment's own outlet the median change in the 1-in-100-year peak is <span class=\"fig\">\u22120.8 l/s</span>\n(10th percentile \u22124.9 l/s). Where the river reaches the sea it is <span class=\"fig\">\u22121.1 l/s</span>, about 2 parts per\nmillion of the basin's peak. One hectare of new woodland cuts much less than one hectare of building adds (+4.3 l/s): it\nchanges open ground into a slightly better sponge, while building makes it a roof.</p></div>\n<div><h2>Mostly the reverse of the development map</h2>\n<ul>\n<li>Places where building adds most are mostly places where woodland cuts most (rank correlation \u22120.75 at the outlet, \u22120.80 at\nthe sea): wet, steep and impermeable ground in the west and north.</li>\n<li>On chalk and other permeable ground the woodland changes little (median \u22120.2 l/s), because the open hectare already\nlet most rain soak in.</li>\n<li><b>Red patches are a timing effect.</b> In 20% of sub-catchments the outlet peak rises slightly (median +0.4 l/s): by\nslowing its runoff, the woodland moves it onto the sub-catchment's own peak. At the sea this happens in only 3% of cases.\nWhere a scheme sits matters as much as how much it holds back.</li>\n</ul></div>\n<div><h2>People along the way</h2>\n<p>Weighted by the people living within 200 m of the river downstream, the largest benefits are upland streams that run\nstraight into dense valley towns: the Porter Brook above Sheffield, the Beal above Rochdale and Oldham, the heads of the\nTaff and the Rhondda in the South Wales valleys. The median site gives \u22122,100 person\u00b7l/s.</p></div>\n<div><h2>Red at the outlet, green further down</h2>\n<p>A sub-catchment can be red at its own outlet and still green under \u201cPeople \u00d7 change in peak\u201d. The rise at the outlet is a\ntiming effect in a short storm: the woodland sends <i>less</i> water, only later, onto the local peak. Big rivers peak over\ndays, so a few hours' delay does not matter there; what counts is the smaller volume, and the peak falls. Of the 20% of\nsub-catchments red at their outlet, only 21% are still red after weighting by the people downstream. Click one under\n\u201cPeople \u00d7 change in peak\u201d: the river is drawn red where the peak rises and green where it falls.</p>\n<p>Each point uses the storm that floods it most (hours on a brook, days on the Thames). Carrying instead the one storm that\nfloods the site's own outlet all the way to the sea gives the same picture: the sign along the way agrees in 96% of\ncases, and the people-weighted total in 98% (it is smaller: median \u22121,600 person\u00b7l/s). Kingsey Cuttle Brook at Thame:\n+1.2 l/s at its outlet, \u22120.7 l/s on the Thame, \u22120.3 to \u22120.4 l/s past Reading, Maidenhead and Windsor.</p></div>\n<div><h2>How far to trust it</h2>\n<ul>\n<li>The three woodland figures (15% held, 30% less runoff, twice as slow) are assumptions for a mature broadleaf or mixed\nwoodland, set to give a first comparison. The real effect depends on species, age, soil and season, and new planting takes\nyears to grow. The ranking of places matters more than the litres.</li>\n<li>Same model as the development map, calibrated against 573 river gauges, with the same limits: open data only, no\nstorage in lakes, floodplains or reservoirs, and no defences.</li>\n<li>People are counted within 200 m of the river's centre line, so wide estuaries are undercounted. Northern Ireland is not in\nyet.</li>\n</ul></div>\n";
+window.FOOT = "<p>Sub-catchments: Environment Agency WFD river water body catchments cycle 3 (2022), Natural Resources Wales WFD river\nwater body catchments cycle 3 (\u00a9 NRW) and SEPA baseline water body intercatchments, OGL. Rivers: OS Open Rivers, with inland\nends, reversed links and gaps repaired. Terrain: OS Terrain 50. Built-up areas: OS Open Built Up Areas. Contains OS data\n\u00a9 Crown copyright and database right. Hydrogeology: BGS Hydrogeology 625k, OGL, \u00a9 UKRI. Rainfall: CEH-GEAR1hr v2 (Lewis et\nal. 2022, UKCEH), OGL; contains data from the Met Office, NRW and SEPA. Population: WorldPop 2025 constrained 100 m\n(WorldPop, University of Southampton), CC BY 4.0. Gauged floods: National River Flow Archive, UKCEH.</p>\n<p>Method: FSR / FSSR16 rainfall\u2013runoff (percentage runoff from SPR, CWI and rain depth; triangular unit hydrograph;\nareal reduction), with design depths from GEV fits to 1 km annual maxima (L-moment ratios pooled over 51 km). Each basin\nthat reaches the sea is one linear model. Routing uses a diffusion wave along the network, with celerity and diffusivity\nfrom Manning and hydraulic geometry of a QMED-like flow. At each point the storm duration giving the highest baseline peak\nis used. Woodland hectare: 15% of storm rain intercepted, percentage runoff of the rest \u00d7 0.7, time to peak \u00d7 2,\nall relative to the open hectare it replaces (assumed). Calibration (calibrate.py): percentage runoff \u00d7 exp(\u2212(b0 + b\u00b7[log SAAR, SPR, SPR\u00b2, URBAN])) fitted to NRFA median\nannual floods; design rain for 1 in 30 / 1 in 100 years \u00d7 1.13 / 1.16 so the model's floods match at-site GLO estimates.\nPeople: each populated 100 m cell within 200 m of a river goes to its nearest channel; each channel carries the\nextra peak at the next sub-catchment outlet downstream. Built by landscape_flooding_readiness (hydro.py forest scenario, exposure.py),\nDecember 2026.</p>\n";</script>
+
+</body>
+</html>

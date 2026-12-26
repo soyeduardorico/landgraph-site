@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2545">
+<title>Water — LandGraph</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* water section: dark blue instead of the main site's black (user, 2026-12-26) */
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0b2545;--soft:#123160;--rule:#1d4373;--mut:#a9bbd2}
+body,header{background:#0b2545}
+.private-tag{display:inline-block;border:1px solid var(--mut);color:var(--mut);padding:4px 10px;font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="LandGraph water maps"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg><span>LandGraph</span></a>
+    <nav class="navlinks" aria-label="Main navigation"><a class="nav-cta" href="mailto:hello@landgraph.co.uk">Get in touch ↗</a></nav>
+  </div>
+</header>
+<main>
+  <section class="section" style="padding-top:72px">
+    <div class="wrap">
+      <div class="private-tag">Water</div>
+      <div class="section-head">
+        <div><div class="eyebrow">Work in progress</div><h2>Where water <em>goes</em>.</h2></div>
+        <p>Working research maps of flood sensitivity in Great Britain's river catchments and of the schemes built to manage flood risk. Numbers are research estimates from open data, not official flood statistics.</p>
+      </div>
+      <div class="cards"><a class="card" href="maps/water-development/index.html"><img src="maps/water-development/thumb.jpg" alt="" loading="lazy"><div><h3>Development sensitivity of river sub-catchments</h3><p>Every river sub-catchment in Great Britain: how much one hectare of new building at its core would raise the flood peak at its outlet and where the river meets the sea, and how many people live by the river on the way.</p><p class="src">Environment Agency, Natural Resources Wales and SEPA catchments; Ordnance Survey Open Rivers; UKCEH rainfall and NRFA gauged flows; WorldPop</p></div></a><a class="card" href="maps/water-woodland/index.html"><img src="maps/water-woodland/thumb.jpg" alt="" loading="lazy"><div><h3>Woodland benefit of river sub-catchments</h3><p>The same sub-catchments with one hectare of woodland planted instead: where the flood peak falls, where timing makes it rise locally, and the people downstream who benefit.</p><p class="src">Environment Agency, Natural Resources Wales and SEPA catchments; Ordnance Survey Open Rivers; UKCEH rainfall and NRFA gauged flows; WorldPop</p></div></a><a class="card" href="maps/water-ea-schemes/index.html"><img src="maps/water-ea-schemes/thumb.jpg" alt="" loading="lazy"><div><h3>Environment Agency flood schemes</h3><p>The 617 flood and coastal erosion schemes funded in England in 2026/27 and the 1,211 completed in 2015–2023, with the flood sensitivity of the sub-catchment each sits in.</p><p class="src">Environment Agency (Open Government Licence); ONS</p></div></a></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footer-inner"><div class="footer-brand"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</div><div class="footer-note">Making relationships visible.</div><div>© 2026 LandGraph</div></div>
+</footer>
+</body>
+</html>
