@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}body{font:14px system-ui,sans-serif}</style>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is happening upstream of each river reach</title>
+<meta name="claude:search" content="Research map of England's river reaches (sub-catchment outlets) with a ledger of everything changing upstream that moves the design flood peak: planned homes and employment land (with and without drainage working as designed), new woodland, flood storage and natural flood management schemes, and the Environment Agency's climate change allowance; plus the room for woodland upstream and the organisations to talk to. Click a reach to see its ledger and its upstream area. Dark atlas plate, blue-to-red scale.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE research map for the user and colleagues; plain words, numbers with units, assumptions in the open
+   IDEA an account book for every river reach: what upstream adds to or takes from its flood peak, and who decides
+   COLOUR black ground (house family); blue = less, red = more (user's rule), black middle; green only for "room to reduce"
+   TYPE Sofia Sans Condensed 800 headline and figures, Instrument Sans text
+   LAYOUT laptop: map left, column right (event, drainage, measure, legend, card); phone: stacked */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; outline-offset: 1px; font-family: var(--f-body); -webkit-tap-highlight-color: transparent; }
+.leaflet-pane { z-index: 400; } .leaflet-overlay-pane { z-index: 400; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+.leaflet-zoom-anim .leaflet-zoom-animated { transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+@media (prefers-reduced-motion: reduce) { .leaflet-zoom-anim .leaflet-zoom-animated { transition: none; } }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-control-container .leaflet-top, .leaflet-control-container .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-right { right: 0; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+.leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; float: right; } .leaflet-bottom .leaflet-control { margin-bottom: 0; }
+.leaflet-bar { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.leaflet-bar a { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; text-decoration: none; background: var(--surface); color: var(--ink); font: 600 18px/30px var(--f-body); }
+.leaflet-bar a + a { border-top: 1px solid var(--rule); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); font-size: 10px; padding: 0 5px; }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-tooltip { position: absolute; padding: 6px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-size: 0.8rem; line-height: 1.4; }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip .num { color: var(--ink); }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#141615;--acc:#ff6a45}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1480px;margin:0 auto}
+h1{font:800 clamp(32px,4.2vw,48px)/1.04 'Sofia Sans Condensed',sans-serif;letter-spacing:-.01em;margin:0 0 10px;max-width:30ch}
+.lede{margin:0 0 18px;color:var(--mut);max-width:88ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{border-top:4px solid var(--ink);position:relative}
+#map{height:min(84vh,900px);min-height:460px;background:var(--bg)}
+.side{border-top:4px solid var(--ink);padding-top:12px}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 4px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs.t1{grid-template-columns:minmax(0,1fr)}
+.tabs button,.tg{font:600 14px 'Instrument Sans',sans-serif;padding:8px 8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;line-height:1.15;text-align:left}
+.tabs button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.def{margin:12px 0 4px;font-size:15px}
+.legend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:10px 0 2px}
+.legend i{height:12px;display:block}
+.ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ticks span{white-space:nowrap;overflow:hidden}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:2px}
+#q{font:16px 'Instrument Sans',sans-serif;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:14px;min-height:44px}
+#hits{font-size:14px}
+#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:6px 0;font:14px 'Instrument Sans',sans-serif;cursor:pointer;min-height:36px}
+.card{background:var(--soft);padding:14px 16px;margin-top:14px;outline:2px solid transparent}
+.card.on{outline-color:var(--acc)}
+.card h3{font:800 26px/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.card h4{font:600 13px 'Instrument Sans',sans-serif;color:var(--mut);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.kv div{font-size:13px;color:var(--mut)}
+.kv b{display:block;font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+table.lg{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.lg th,table.lg td{border-bottom:1px solid var(--rule);padding:5px 4px;text-align:right;vertical-align:top}
+table.lg th:first-child,table.lg td:first-child{text-align:left}
+table.lg th{color:var(--mut);font-weight:600;font-size:12px}
+table.lg tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+table.lg td small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.up{color:#ff7a5c}.dn{color:#7fa7e6}
+.il{list-style:none;padding:0;margin:4px 0 0;font-size:14px}
+.il li{border-bottom:1px solid var(--rule);padding:5px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.il li span{color:var(--mut);font-size:13px;display:block}
+.il li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.il a{color:var(--ink)}
+.who{font-size:14px;margin:0;padding-left:0;list-style:none}
+.who li{margin:0 0 6px}
+.who li span{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.warn{font-size:13px;color:var(--acc);margin-top:8px}
+.com{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:32px;border-top:4px solid var(--ink);padding-top:14px}
+@media(max-width:760px){.com{grid-template-columns:minmax(0,1fr)}}
+.com h2{font:800 22px/1.1 'Sofia Sans Condensed',sans-serif;margin:0 0 6px}
+.com p,.com li{margin:0 0 10px;font-size:15px;max-width:70ch}
+.com ul{padding-left:18px;margin:0}
+table.bt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.bt th,table.bt td{border-bottom:1px solid var(--rule);padding:5px 6px;text-align:right}
+table.bt th:first-child,table.bt td:first-child{text-align:left}
+table.bt th{color:var(--mut);font-weight:600}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);margin-top:28px;padding-top:12px;max-width:120ch}
+.foot p{margin:0 0 8px}
+.leaflet-container{background:#000;font-family:'Instrument Sans',sans-serif}
+</style>
+
+
+</head>
+<body>
+<meta name="robots" content="noindex,nofollow">
+<style>.lg-bar{background:#0b2545 !important;border-bottom-color:#1d4373 !important}.lg-bar .lg-p{border:1px solid #a3a8a5;padding:0 10px;min-height:26px !important;color:#c8d3e0 !important}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* LandGraph house style for every map: one typeface (Inter), sentence-case titles, the site's bar on top */
+body,body *:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){font-family:Inter,ui-sans-serif,system-ui,sans-serif !important}
+h1{font-weight:600 !important;letter-spacing:-.045em !important;text-transform:none !important;line-height:1.04 !important}
+h2,h3,h4{text-transform:none !important;letter-spacing:-.02em !important}
+body{font-feature-settings:"tnum" 1}
+.lg-bar{position:relative;z-index:2000;display:flex;align-items:center;gap:22px;height:52px;padding:0 max(2vw,16px,env(safe-area-inset-right,0px)) 0 max(2vw,16px,env(safe-area-inset-left,0px));background:#000;color:#ededed;border-bottom:1px solid #2c302e;font:500 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lg-bar a{color:inherit !important;text-decoration:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.lg-bar a:hover{color:#ff6a45 !important}
+.lg-bar .lg-b{font:900 18px Inter,sans-serif !important;letter-spacing:-.03em;text-transform:none}
+.lg-bar .lg-b svg{width:21px;height:20px}
+.lg-bar .lg-r{margin-left:auto}
+.lg-bar .lg-c{border:1px solid #ededed;padding:0 14px;min-height:36px !important}
+@media (max-width:600px){.lg-bar .lg-c{display:none !important}}
+</style>
+<div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Water</span><a class="lg-r" href="../../index.html">← Water maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
+<div class="band">
+<h1>What is happening upstream of each river reach?</h1>
+<p class="lede">A ledger for each of England's 4,080 river reaches (the outlets of the Environment Agency's water-body sub-catchments).
+It adds up everything planned or under way upstream that changes the design flood peak there: homes and employment land in draft
+and adopted local plans and recent permissions, new woodland, and flood storage or natural flood management schemes.
+It sets that next to the Environment Agency's climate change allowance for peak river flows. It also shows how much the peak could fall
+if the land upstream that is suitable for woodland were planted, and which organisations hold the levers. Click a reach.
+Every figure is a screening estimate from a simple open-data model; the assumptions are listed below the map.</p>
+<div class="grid">
+ <div class="mapwrap"><div id="map" role="img" aria-label="Map of England's river reaches coloured by the chosen ledger measure"></div></div>
+ <div class="side">
+  <div class="lab">Design flood</div>
+  <div class="tabs" id="ev"><button data-t="30">1 in 30 years</button><button data-t="100" aria-pressed="true">1 in 100 years</button></div>
+  <div class="lab">New development drains</div>
+  <div class="tabs" id="dr"><button data-d="dev">without control</button><button data-d="suds" aria-pressed="true">as designed (SuDS)</button></div>
+  <div class="lab">Measure</div>
+  <div class="tabs" id="ms"></div>
+  <p class="def" id="def"></p>
+  <div class="legend" id="leg"></div><div class="ticks" id="tk"></div>
+  <div class="ends" id="ends"></div>
+  <input id="q" placeholder="Find a reach by name" aria-label="Find a reach by name">
+  <div id="hits"></div>
+  <div class="card" id="card"><p class="sub" style="margin:0">Click a reach to see its ledger, what lies upstream (outlined) and who to talk to.</p></div>
+ </div>
+</div>
+
+<div class="com" id="com"></div>
+<div class="foot" id="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const RAMP = ['#2f5fa8','#4f7fb8','#7f98b4','#6b6b6b','#b07a63','#d0573e','#ef3b22'];
+const RAMPD = ['#2f5fa8','#4f7fb8','#7f98b4','#161616','#b07a63','#d0573e','#ef3b22'];
+const RAMPG = ['#122318','#16301f','#1b4227','#215a33','#2b7a43','#37a157','#45d36f'];
+const MECH = {storage:'flood storage', nfm:'natural flood management', defence:'walls / embankments', channel:'channel / culvert works',
+  pumping_outfall:'pumping / outfalls', property:'property flood resilience', surface_water:'surface water / drainage', coastal:'coastal', other:'other / maintenance'};
+let D, map, layer, T = 100, DR = 'suds', sel = null, upL = null, DET = {}, FI = {}, KIDS = {};
+const fi = k => D.f.indexOf(k);
+const g = (r, k) => { const v = r[8 + fi(k)]; return v == null ? null : v; };
+const z = x => x == null ? 0 : x;
+function land(r, t, dr){ t = t || T; dr = dr || DR;
+  return ['draft','adopted','permission'].reduce((s, L) => s + z(g(r, `${dr}_${L}_${t}`)), 0) + z(g(r, `wood_${t}`)) + z(g(r, `store_mid_${t}`)); }
+function devOnly(r, t, dr){ t = t || T; dr = dr || DR; return ['draft','adopted','permission'].reduce((s, L) => s + z(g(r, `${dr}_${L}_${t}`)), 0); }
+const base = (r, t) => g(r, `base_${t || T}`);
+const pct = (x, r) => { const b = base(r); return b ? 100 * x / b : null; };
+const MEAS = [
+ {k:'land', div:1, t:'Change from upstream land and schemes', u:'% of peak', v:r => pct(land(r), r),
+  d:'Planned development, new woodland and flood storage / natural flood management schemes upstream, added up, as a share of today\u2019s design peak at the reach (red = the peak rises).'},
+ {k:'clim', t:'Climate change by the 2050s', u:'% of peak', v:r => g(r, 'cc_2050s50pc'),
+  d:'Environment Agency allowance for peak river flow in the reach\u2019s management catchment, 2050s, central estimate (relative to 1961\u201390).'},
+ {k:'all', t:'Everything by the 2050s', u:'% of peak', v:r => { const p = pct(land(r), r), c = g(r, 'cc_2050s50pc'); return c == null && p == null ? null : z(c) + z(p); },
+  d:'Climate change (2050s, central) plus the change from land and schemes upstream.'},
+ {k:'dev', div:1, t:'Planned development alone', u:'% of peak', v:r => pct(devOnly(r), r),
+  d:'Only the homes and employment land planned upstream (draft and adopted local plans, permissions since 2022), as a share of the peak.'},
+ {k:'homes', t:'Homes planned upstream', u:'homes', v:r => z(g(r, 'draft_homes_up')) + z(g(r, 'adopted_homes_up')) + z(g(r, 'permission_homes_up')),
+  d:'Homes in draft and adopted local plan allocations and in permissions since 2022 upstream of the reach (brownfield register sites not included).'},
+ {k:'pot', green:1, t:'Room for woodland upstream', u:'% of peak', v:r => { const p = pct(g(r, `pot_wood_${T}`), r); return p == null ? null : -p; },
+  d:'How much the peak could fall if the land the Environment Agency maps as suitable for woodland upstream were planted (an upper bound; at most half of each sub-catchment). Bright green = most room.'},
+ {k:'sch', t:'Flood schemes upstream (planned)', u:'schemes', v:r => z(g(r, 'n_fut_flow')) + z(g(r, 'n_fut_prot')),
+  d:'Environment Agency schemes funded for 2026/27 and schemes proposed, planned or under way in council documents, in the reach or upstream.'},
+ {k:'ppl', t:'People by the river in the reach', u:'people', v:r => r[4],
+  d:'People living within 200 m of the river channel inside this sub-catchment (WorldPop 2025).'}
+];
+let M = MEAS[0], breaks = [];
+function classes(){
+  const v = D.sub.map(r => M.v(r)).filter(x => x != null && isFinite(x)).sort((a, b) => a - b);
+  breaks = [];
+  if (M.div){
+    const a = v.map(Math.abs).sort((p, q) => p - q), eps = Math.max(0.01, 0.01 * (a[Math.floor(.9 * a.length)] || 0));
+    const neg = v.filter(x => x < -eps), pos = v.filter(x => x > eps);
+    const q = (arr, f) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(f * arr.length))] : null;
+    breaks = [q(neg, 1/3) ?? -3 * eps, q(neg, 2/3) ?? -2 * eps, -eps, eps, q(pos, 1/3) ?? 2 * eps, q(pos, 2/3) ?? 3 * eps];
+    return;
+  }
+  const w = M.k === 'homes' || M.k === 'sch' ? v.filter(x => x > 0) : v;
+  for (let i = 1; i < 7; i++) breaks.push(w[Math.floor(i * w.length / 7)]);
+}
+function ramp(){ return M.div ? RAMPD : M.green ? RAMPG : RAMP; }
+function col(x){ if (x == null || !isFinite(x)) return '#000'; if ((M.k === 'homes' || M.k === 'sch') && x <= 0) return '#0c0d0d';
+  let i = 0; while (i < 6 && x >= breaks[i]) i++; return ramp()[i]; }
+function fmt(x, u){ if (x == null || !isFinite(x)) return '–';
+  const a = Math.abs(x); const s = a >= 1000 ? Math.round(x).toLocaleString() : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : a === 0 ? '0' : x.toPrecision(2);
+  return u ? s + ' ' + u : s; }
+function flow(x){ if (x == null || !isFinite(x)) return '–'; const s = x > 0 ? '+' : x < 0 ? '−' : ''; const a = Math.abs(x);
+  return s + (a >= 1 ? fmt(a, 'm³/s') : fmt(a * 1000, 'l/s')); }
+function sp(x, r){ const p = pct(x, r); if (p == null) return ''; const s = p > 0 ? '+' : p < 0 ? '−' : ''; return s + fmt(Math.abs(p), '%'); }
+function legend(){
+  document.getElementById('ends').innerHTML = M.div ? '<span>peak falls</span><span>little change</span><span>peak rises</span>' : M.green ? '<span>little room</span><span>much room</span>' : '<span>less</span><span>more</span>';
+  document.getElementById('leg').innerHTML = ramp().map(c => `<i style="background:${c}"></i>`).join('');
+  document.getElementById('tk').innerHTML = ['<span>min</span>'].concat(breaks.map(b => `<span>${fmt(b, '')}</span>`)).join('');
+  document.getElementById('def').textContent = M.d + (M.div ? ` Blue classes are thirds of the reaches where the peak falls, red thirds of those where it rises; black = under 0.01% (${M.u}).`
+    : (M.k === 'homes' || M.k === 'sch') ? ` Classes are sevenths of the reaches that have any (${M.u}); near-black = none.` : ` Classes are sevenths of all reaches (${M.u}).`);
+}
+function restyle(){ classes(); legend();
+  layer.eachLayer(l => l.setStyle({fillColor: col(M.v(l.r)), fillOpacity: .9, opacity: 1, color: '#000', weight: .3}));
+  if (sel) mark(sel); }
+function upstream(c){ const out = [], st = [c]; while (st.length){ const x = st.pop(); out.push(x); (KIDS[x] || []).forEach(k => st.push(k)); } return out; }
+function mark(r){
+  if (upL) map.removeLayer(upL);
+  const ids = upstream(r[0]);
+  const rings = []; ids.forEach(c => (D.geo[c] || []).forEach(x => rings.push(x)));
+  upL = L.layerGroup([L.polygon(rings, {color: '#ff6a45', weight: 1, opacity: .9, fill: false, interactive: false})]).addTo(map);
+  layer.eachLayer(l => { if (l.r === r) l.setStyle({color: '#ededed', weight: 2.5}); else if (l.options.weight > .3) l.setStyle({color: '#000', weight: .3}); });
+}
+function bucket(c){ let s = 0; for (const ch of c) s += ch.charCodeAt(0); return s % 16; }
+function detail(c){ const k = bucket(c); if (DET[k]) return Promise.resolve(DET[k][c] || {});
+  return fetch(`detail/${k}.json`).then(x => x.json()).then(d => { DET[k] = d; return d[c] || {}; }); }
+function row(lab, small, a, b, r, cls){
+  return `<tr class="${cls || ''}"><td>${lab}${small ? `<small>${small}</small>` : ''}</td><td class="${a > 0 ? 'up' : a < 0 ? 'dn' : ''}">${flow(a)}<small>${sp(a, r)}</small></td><td class="${b > 0 ? 'up' : b < 0 ? 'dn' : ''}">${b == null ? '' : flow(b)}<small>${b == null ? '' : sp(b, r)}</small></td></tr>`; }
+function card(r){
+  sel = r; mark(r);
+  const el = document.getElementById('card'); el.classList.add('on');
+  const t = T, b = base(r);
+  const dv = L => g(r, `dev_${L}_${t}`), sd = L => g(r, `suds_${L}_${t}`);
+  const H = L => z(g(r, `${L}_homes_up`)), HA = L => z(g(r, `${L}_ha_up`));
+  const cc = k => g(r, k), clim = k => cc(k) == null || b == null ? null : b * cc(k) / 100;
+  const st = [g(r, `store_lo_${t}`), g(r, `store_mid_${t}`), g(r, `store_hi_${t}`)];
+  const landU = land(r, t, 'dev'), landS = land(r, t, 'suds');
+  const c50 = clim('cc_2050s50pc');
+  const pot = g(r, `pot_wood_${t}`);
+  let html = `<h3>${r[1] || r[0]}</h3><p class="sub">${r[0]} · ${fmt(r[3], 'km²')} drains here · ${r[5] ? r[5] + ' management catchment' : ''}</p>
+   <div class="kv"><div><b>${fmt(b, 'm³/s')}</b>design peak today, 1 in ${t}</div><div><b>${r[4] == null ? '–' : r[4].toLocaleString()}</b>people within 200 m of the river here</div>
+   <div><b>${(z(g(r,'draft_homes_up')) + z(g(r,'adopted_homes_up')) + z(g(r,'permission_homes_up'))).toLocaleString()}</b>homes planned upstream</div></div>
+   <h4>Ledger: change of the 1-in-${t} peak at this reach</h4>
+   <table class="lg"><tr><th></th><th>development without control</th><th>drainage as designed</th></tr>
+   ${row('Draft local plans', `${H('draft').toLocaleString()} homes, ${fmt(HA('draft'), 'ha')}`, dv('draft'), sd('draft'), r)}
+   ${row('Adopted local plans', `${H('adopted').toLocaleString()} homes, ${fmt(HA('adopted'), 'ha')} (some may be built)`, dv('adopted'), sd('adopted'), r)}
+   ${row('Permissions since 2022', `${H('permission').toLocaleString()} homes`, dv('permission'), sd('permission'), r)}
+   ${row('New woodland', `${fmt(z(g(r, 'wood_ha_up')), 'ha')} in Woodland Carbon Code projects`, g(r, `wood_${t}`), g(r, `wood_${t}`), r)}
+   ${row('Flood storage and natural flood management', `${z(g(r, 'n_fut_flow'))} planned schemes, assumed sizes (range ${flow(st[0])} to ${flow(st[2])})`, st[1], st[1], r)}
+   ${row('Land and schemes', '', landU, landS, r, 'tot')}
+   ${row('Climate change, 2050s central', `${fmt(cc('cc_2050s50pc'), '%')} allowance (higher: ${fmt(cc('cc_2050s70pc'), '%')})`, c50, null, r)}
+   ${row('Climate change, 2080s central', `${fmt(cc('cc_2080s50pc'), '%')} (higher ${fmt(cc('cc_2080s70pc'), '%')}, upper end ${fmt(cc('cc_2080s95pc'), '%')})`, clim('cc_2080s50pc'), null, r)}
+   ${row('Everything, 2050s central', '', z(c50) + landU, z(c50) + landS, r, 'tot')}
+   </table>
+   <p class="note">Brownfield register sites upstream (${z(g(r, 'brownfield_homes_up')).toLocaleString()} homes) are counted as no change: the land is already hard surface. Flood walls, embankments and other local defences protect the places behind them and are listed below, not added to the flow.</p>`;
+  if (Math.abs(landU) > 0.1 * (b || 0)) html += `<p class="warn">The land change here is large (over 10% of the peak): adding up one-hectare effects is rough at this scale.</p>`;
+  html += `<h4>Room to reduce the peak upstream</h4>
+   <div class="kv"><div><b>${fmt(z(g(r, 'pot_wood_ha_up')), 'ha')}</b>suitable for woodland</div><div><b>${pot == null ? '–' : flow(pot)}</b>${pot == null ? '' : sp(pot, r) + ' '}if all planted (upper bound)</div>
+   <div><b>${fmt(z(g(r, 'pot_fp_reconn_ha_up')), 'ha')}</b>floodplain that could be reconnected</div>
+   <div><b>${fmt(z(g(r, 'pot_raf_ha_up')), 'ha')}</b>runoff attenuation spots (1% AEP)</div>
+   <div><b>${fmt(z(g(r, 'nt_ha_up')), 'ha')}</b>National Trust land upstream</div><div><b>${fmt(z(g(r, 'fe_ha_up')), 'ha')}</b>Forestry England land upstream</div></div>
+   <div id="det"><p class="sub">Loading the items and organisations…</p></div>`;
+  el.innerHTML = html;
+  detail(r[0]).then(d => { if (sel !== r) return; document.getElementById('det').innerHTML = detHtml(r, d); });
+}
+function link(u, p, txt){ if (!u) return txt; const h = p ? `${u}#page=${p}` : u; return `<a href="${h}" target="_blank" rel="noopener">${txt}</a>`; }
+function detHtml(r, d){
+  let h = '';
+  const it = d.items || [];
+  if (it.length){
+    h += `<h4>Largest items upstream, 1 in 100 years</h4><ul class="il">${it.slice(0, 12).map(x => {
+      const nm = x[0] === 'woodland' ? 'Woodland Carbon Code project' : (x[2] || x[1]);
+      const what = x[0] === 'development' ? `${x[1]} plan${x[1] === 'permission' ? '' : ' allocation'}${x[3] ? ' · ' + x[3] : ''}${x[4] ? ' · ' + Math.round(x[4]).toLocaleString() + ' homes' : ''}${x[5] ? ' · ' + fmt(x[5], 'ha') : ''}${x[10] === 'parish centre' ? ' · placed at the parish centre' : ''}`
+        : x[0] === 'woodland' ? `${x[1]} · ${fmt(x[5], 'ha')}` : `${MECH[(x[1] || '').split(' · ')[0]] || x[1]} · ${x[3] || ''} · assumed size`;
+      const v = x[0] === 'development' ? `${flow(x[6] / 1000)}<span>${flow(x[7] / 1000)} as designed</span>` : flow(x[6] / 1000);
+      return `<li><div>${link(x[8], x[9], nm)}<span>${what}${x[11] ? ' · in this sub-catchment' : ''}</span></div><b>${v}</b></li>`; }).join('')}</ul>`;
+  }
+  const sc = d.schemes || [];
+  if (sc.length){
+    const fut = sc.filter(x => x[5]), done = sc.filter(x => !x[5]);
+    const li = x => `<li><div>${link(x[9], null, x[2] || x[0])}<span>${MECH[x[3]] || x[3]} · ${x[1] === 'ea' ? 'Environment Agency programme' : 'council / community document'} · ${x[4]}${x[8] ? ' · ' + x[8] : ''}${x[6] ? ' · £' + fmt(x[6] / 1e6, 'm') : ''}${x[7] ? ' · ' + Math.round(x[7]).toLocaleString() + ' homes protected' : ''}${x[11] ? ' · in this sub-catchment' : ''}</span></div><b>${x[10] == null ? '' : flow(x[10] / 1000)}</b></li>`;
+    h += `<h4>Flood schemes here and upstream (${d.n_schemes || sc.length})</h4>`;
+    if (fut.length) h += `<ul class="il">${fut.slice(0, 25).map(li).join('')}</ul>`;
+    if (done.length) h += `<p class="note">Completed since 2015: ${done.length}${(d.n_schemes || 0) > sc.length ? '+' : ''} (${[...new Set(done.map(x => MECH[x[3]] || x[3]))].slice(0, 5).join(', ')}).</p>`;
+    h += `<p class="note">Only flood storage and natural flood management change the flow downstream; their sizes are assumed (see below), so their figures are rough.</p>`;
+  }
+  h += `<h4>Who to talk to</h4><ul class="who">`;
+  if (d.devlpa && d.devlpa.length) h += `<li><span>Councils planning the homes upstream:</span> ${d.devlpa.map(x => `${x[0]} (${x[1].toLocaleString()})`).join(', ')}</li>`;
+  if (d.lad && d.lad.length) h += `<li><span>Councils covering the land upstream (share of area):</span> ${d.lad.map(x => `${x[0]} ${x[1]}%`).join(', ')}</li>`;
+  if (d.llfa && d.llfa.length) h += `<li><span>Lead local flood authorities:</span> ${d.llfa.map(x => `${x[0]} ${x[1]}%`).join(', ')}</li>`;
+  h += `<li><span>Environment Agency area:</span> ${r[6] || '–'} · <span>Regional Flood and Coastal Committee:</span> ${r[7] || '–'}</li>`;
+  if (d.idb && d.idb.length) h += `<li><span>Internal drainage boards:</span> ${d.idb.map(x => `${x[0]} (${x[1].toLocaleString()} ha)`).join(', ')}</li>`;
+  if (r[5]) h += `<li><span>Catchment partnership:</span> the ${r[5]} catchment partnership (Catchment Based Approach)</li>`;
+  const nt = z(g(r, 'nt_ha_up')), fe = z(g(r, 'fe_ha_up'));
+  if (nt + fe > 0) h += `<li><span>Large public / charity landholders upstream:</span> ${[nt ? `National Trust ${fmt(nt, 'ha')}` : '', fe ? `Forestry England ${fmt(fe, 'ha')}` : ''].filter(Boolean).join(', ')}</li>`;
+  return h + '</ul>';
+}
+fetch('map_data.json').then(x => x.json()).then(d => {
+  D = d; D.sub.forEach(r => { FI[r[0]] = r; if (r[2]) (KIDS[r[2]] = KIDS[r[2]] || []).push(r[0]); });
+  const rend = L.canvas({padding: .3});
+  map = L.map('map', {zoomSnap: .5, preferCanvas: true, renderer: rend}).setView([52.8, -1.6], 6.5);
+  layer = L.featureGroup();
+  D.sub.forEach(r => { const g_ = D.geo[r[0]]; if (!g_ || !g_.length) return;
+    const p = L.polygon(g_, {renderer: rend, weight: .3, color: '#000', fillOpacity: .9}); p.r = r; p.on('click', () => card(r)); layer.addLayer(p); });
+  layer.addTo(map);
+  const ms = document.getElementById('ms');
+  ms.innerHTML = MEAS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${m.t}</button>`).join('');
+  ms.onclick = e => { const b = e.target.closest('button'); if (!b) return; M = MEAS[+b.dataset.i]; ms.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); restyle(); };
+  document.getElementById('ev').onclick = e => { const b = e.target.closest('button'); if (!b) return; T = +b.dataset.t;
+    document.querySelectorAll('#ev button').forEach(x => x.setAttribute('aria-pressed', x === b)); restyle(); if (sel) card(sel); };
+  document.getElementById('dr').onclick = e => { const b = e.target.closest('button'); if (!b) return; DR = b.dataset.d;
+    document.querySelectorAll('#dr button').forEach(x => x.setAttribute('aria-pressed', x === b)); restyle(); };
+  const rings = []; Object.values(D.bline).forEach(rs => rs.forEach(x => rings.push(x)));
+  L.polyline(rings.map(r => r.concat([r[0]])), {color: '#ededed', weight: .8, opacity: .5, interactive: false, renderer: rend}).addTo(map);
+  document.getElementById('q').oninput = e => { const s = e.target.value.trim().toLowerCase(); const h = document.getElementById('hits');
+    if (s.length < 3){ h.innerHTML = ''; return; }
+    const m = D.sub.filter(r => (r[1] || '').toLowerCase().includes(s)).slice(0, 8);
+    h.innerHTML = m.map(r => `<button data-c="${r[0]}">${r[1]} <span style="color:var(--mut)">${r[0]}</span></button>`).join('');
+    h.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const r = FI[b.dataset.c];
+      layer.eachLayer(l => { if (l.r === r) map.fitBounds(l.getBounds(), {maxZoom: 10}); }); card(r); }; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel){ sel = null; if (upL){ map.removeLayer(upL); upL = null; } restyle();
+    const el = document.getElementById('card'); el.classList.remove('on'); el.innerHTML = '<p class="sub" style="margin:0">Click a reach to see its ledger, what lies upstream (outlined) and who to talk to.</p>'; } });
+  restyle();
+  document.getElementById('com').innerHTML = window.COMMENTARY || '';
+  document.getElementById('foot').innerHTML = window.FOOT || '';
+});
+</script>
+<script>window.COMMENTARY = "<div><h2>What the ledger shows so far</h2>\n<p>Of England's 4,080 reaches, 1,790 have homes or employment land planned upstream (draft and adopted local plans, permissions since\n2022). Built without control of the runoff, that planned development would raise the 1-in-100 peak by a median of 0.1% at those reaches\n(one in ten above 1.6%, 51 reaches above 5%). With drainage working as designed, the median change is nil: 52 reaches rise by more than 1%,\nand 900 actually fall slightly, because the usual rule holds a new site's discharge to the old field's <em>average annual</em> peak even\nin a 1-in-100 storm. At 225 reaches (13%) it is the other way round: the designed storage is still emptying at its limit when the\nriver peaks hours later, so controlled sites add more to that peak than uncontrolled ones, whose fast runoff has already passed. Where\nthat happens depends on the model's timing and is worth checking with a fuller model.</p>\n<p>Climate change is much larger almost everywhere. The Environment Agency's central allowance for the 2050s is +17% (median reach;\nfrom \u22127% in parts of East Anglia to +36%), and +30% for the 2080s. Planned development, with or without drainage control, exceeds the\n2050s allowance at only about 110 reaches: mostly small urban streams with a large allocation upstream.</p>\n<p>The flow-changing flood schemes that are planned upstream (87 storage, 78 natural flood management) reach 311 reaches; their\neffect depends on their size, which the documents rarely state (see the assumptions). Woodland Carbon Code planting reaches 619 reaches,\nwith a median effect under 0.1%.</p>\n<p>There is more room on the other side of the ledger. Planting the land the Environment Agency maps as suitable for woodland upstream\ncould lower the peak by a median of 2.5% (one reach in ten: 13% or more), and at 596 reaches that would offset the whole 2050s\nallowance. That is an upper bound: the maps show where trees could go, not where owners would plant them.</p></div>\n<div><h2>How each line is estimated</h2>\n<ul>\n<li><b>Planned development.</b> Each site's area (stated, or homes \u00f7 30 per hectare) \u00d7 its hard-surface share (45% housing, 55% mixed,\n70% employment) \u00d7 the effect of one hectare in its sub-catchment at this reach, from the development model (1 ha, 90% hard surface, calibrated\nagainst NRFA gauges). Sites on the brownfield register, or well inside an existing built-up area, or named as former airfields, works, ports\nor depots, count as already hard surface (fully or in part). Adopted plans date from 2015, so some of their sites are already built.</li>\n<li><b>Drainage as designed.</b> The site's runoff passes through storage that releases at most the field's average annual peak\n(IH124 QBAR) or 2 l/s per hectare, whichever is higher, in every storm: the usual requirement of lead local flood authorities. It assumes\nthe storage is built, sized and maintained as designed, with no blockage and no later paving of gardens.</li>\n<li><b>New woodland.</b> Woodland Carbon Code projects in England (validated, verified or under development: 655 projects, 7,953 ha),\nwith the woodland model's per-hectare effect. Most grant-funded planting is not in this register.</li>\n<li><b>Flood storage and natural flood management.</b> Schemes still to be built (EA 2026/27 programme; proposed, planned, funded or\nunder-construction schemes in council documents). Their volumes are assumed: EA storage 150,000 m\u00b3 (range 30,000\u2013600,000), council\nstorage 20,000 m\u00b3 (5,000\u2013100,000), natural flood management 10,000 m\u00b3 (2,000\u201350,000). Each is placed on the river at its sub-catchment\noutlet, cutting the top of the flood (at most 40% of the peak there). That is an upper bound for a scheme on a side stream.</li>\n<li><b>Climate change.</b> The EA peak river flow allowance of the reach's management catchment, applied to today's modelled peak.</li>\n<li><b>Room for woodland.</b> EA Working with Natural Processes maps (wider catchment, floodplain and riparian woodland), at most half of each\nsub-catchment, with the woodland model's per-hectare effect. Floodplain reconnection and runoff attenuation areas are shown in hectares only.</li>\n</ul></div>\n<div><h2>What it cannot tell you yet</h2>\n<ul>\n<li>The numbers come from adding up one-hectare effects. That is fine for small changes and rough for large ones; the card warns where the\nland change is over 10% of the peak.</li>\n<li>Walls, embankments, pumps and property protection are listed, not added: they change who floods behind them, not the flow\ndownstream. Removing floodplain behind new walls can raise peaks further down; that needs a hydraulic model.</li>\n<li>Development outside the local plan and permission layers (permitted development, small sites, paving of gardens) is missing, so the\ndevelopment line is a lower bound in that sense; but the drainage line assumes perfect performance, so it is optimistic in another.</li>\n<li>The climate allowance is for the whole management catchment; it does not know about the reach's own development.</li>\n<li>This is a screening tool for comparing reaches. It is not a flood risk assessment and not insurance-grade.</li>\n</ul></div>\n<div><h2>Who to talk to</h2>\n<p>For each reach the card lists organisations, never people: the councils planning the homes upstream and those covering the land\n(planning decisions and local plans), the lead local flood authorities (surface water, consent for works on ordinary watercourses, drainage\napproval), the Environment Agency area and the Regional Flood and Coastal Committee (main rivers, funding), internal drainage boards\nwhere they exist, the catchment partnership of the management catchment, and the National Trust and Forestry England where they hold land upstream.\nWater companies and private landowners are not yet included.</p></div>\n";
+window.FOOT = "<p>Built 29 December 2026 for the landscape flooding readiness project (Centre for Water Systems, University of Exeter). England only.\nModel: FSR/FSSR16-style event model with open data (CEH-GEAR rainfall, OS Terrain 50, BGS hydrogeology, OS Open Rivers), calibrated to\nNRFA gauged peaks (median model/gauge 1.00 for the 1-in-100 flow; typical factor of error 1.9).</p>\n<p>Sources: Environment Agency: climate change allowances for peak river flow by management catchment; Working with Natural Processes\nopportunity maps; WFD river water body catchments; administrative boundaries (EA areas, Regional Flood and Coastal Committees); FCERM capital\nprogramme. Association of Drainage Authorities: internal drainage districts (via EA). Forestry Commission open data: Woodland Carbon Code\nprojects; Forestry England ownership. National Trust open data: land always open and with limited access. ONS: local authority boundaries,\nONSPD. Local plan allocations, permissions (PlanIt) and brownfield registers (planning.data.gov.uk) from the landscape discovery project.\nOS Open Names, Open Built Up Areas, Open Rivers. WorldPop 2025 (CC BY 4.0). Contains public sector information licensed under the Open\nGovernment Licence v3.0; \u00a9 Environment Agency, \u00a9 Crown copyright and database right.</p>\n";</script>
+
+</body>
+</html>

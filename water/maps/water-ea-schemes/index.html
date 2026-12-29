@@ -119,21 +119,25 @@ body{font-feature-settings:"tnum" 1}
 </style>
 <div class="lg-bar"><a class="lg-b" href="../../index.html"><svg viewBox="0 0 48 45" fill="currentColor" aria-hidden="true"><path d="M0 0h10v36h18v9H0zM20 0h28v45H38V9H20zM19 19h8v8h-8z"/></svg>LandGraph</a><span class="lg-p">Water</span><a class="lg-r" href="../../index.html">← Water maps</a><a class="lg-c" href="/index.html#contact">Get in touch ↗</a></div>
 <div class="band">
-<h1>Where is the Environment Agency building flood defences?</h1>
-<p class="lede">Every flood and coastal erosion scheme in the Environment Agency's capital programme for England: the 617 funded in
-2026/27, sized by this year's government investment, and the 1,211 completed in 2015–2023, sized by the homes they protect.
+<h1>Where are flood defences being built, and where are they wanted?</h1>
+<p class="lede">Every flood and coastal erosion scheme in the Environment Agency's capital programme for England (the 617 funded in
+2026/27 and the 1,211 completed in 2015–2023), and the schemes named in local plans, neighbourhood plans and parish council
+minutes. Size the circles by money, by homes protected or by the people living along the river below each scheme.
 Each scheme sits in a river sub-catchment of the development sensitivity map, so its card also shows how much one hectare
 of building, or of new woodland, would change the flood peak there.</p>
 <div class="grid">
  <div class="mapwrap"><div id="map" role="img" aria-label="Map of England's flood schemes as circles"></div></div>
  <div class="side">
   <div class="lab">Schemes</div>
-  <div class="tabs" id="ly"><button data-k="0" aria-pressed="true">Funded 2026/27</button><button data-k="1" aria-pressed="true">Completed 2015–2023</button></div>
+  <div class="tabs" id="ly"><button data-k="0" aria-pressed="true">EA funded 2026/27</button><button data-k="1" aria-pressed="true">EA completed 2015–2023</button><button data-k="2" aria-pressed="true" style="grid-column:1/-1">Named in council and community documents</button></div>
+  <div class="lab">Size</div>
+  <div class="tabs" id="sz" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-k="gbp" aria-pressed="true">£</button><button data-k="homes" aria-pressed="false">Homes protected</button><button data-k="people" aria-pressed="false">People downstream</button></div>
+  <p class="def" id="szdef"></p>
   <div class="lab">Colour</div>
   <div class="tabs" id="cm"><button data-k="risk" aria-pressed="true">What it protects against</button><button data-k="sens" aria-pressed="false">Sensitivity of its sub-catchment</button></div>
   <div id="keyarea"></div>
   <button class="tg" id="bl" aria-pressed="false" style="margin-top:12px">River basin outlines</button>
-  <input id="q" placeholder="Find a scheme, county or constituency" aria-label="Find a scheme, county or constituency">
+  <input id="q" placeholder="Find a scheme, place, county or constituency" aria-label="Find a scheme, place, county or constituency">
   <div id="hits"></div>
   <div class="card" id="card"><p class="sub" style="margin:0">Click a circle to see the scheme. Hover for its name.</p></div>
  </div>
@@ -143,34 +147,41 @@ of building, or of new woodland, would change the flood peak there.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>window.COMMENTARY = "<div><h2>What the programme funds</h2>\n<p>In 2026/27 the Environment Agency's capital programme funds <b>617 schemes</b> in England with <b>\u00a3756m</b> of government\ninvestment. Most are small: the median scheme gets \u00a3202k this year. Defences take \u00a3487m (293 schemes), capital maintenance of\nexisting defences \u00a3262m (298 schemes) and property-level resilience \u00a36m (26 schemes).</p>\n<p>River flooding has most schemes (350, \u00a3400m). Sea, tidal and coastal erosion schemes are fewer (133) but larger (\u00a3282m in all).\nSurface water has 101 schemes but only \u00a337m.</p></div>\n<div><h2>What has already been built</h2>\n<p>The <b>1,211 schemes completed in 2015\u20132023</b> better protect <b>350,000 homes</b>; the median scheme protects 36. The largest are\non the coast and estuaries: the Humber frontage at Hull (28,400 homes), the Boston Barrage (13,700), Grimsby Docks (12,200),\nMorecambe (11,400) and Eastbourne (7,700). 67 schemes are in both lists: continuing phases of earlier work.</p>\n<p>The EA leads 861 of the 1,828 schemes, local authorities 532, internal drainage boards 78 and lead local flood authorities 77.</p></div>\n<div><h2>Where the schemes sit on the sensitivity map</h2>\n<p>The schemes lie in 874 of the 4,080 English sub-catchments. Those sub-catchments are <b>less</b> sensitive to new development than\nthe typical one: one hectare built adds a median 2.7 l/s to the 1-in-100 peak where 2026/27 schemes are, 3.5 l/s where completed\nschemes are, against 4.3 l/s for all sub-catchments. But <b>more people</b> live by the\nriver below them: a median of 3,000 people within 200 m downstream for 2026/27 schemes and 4,100 for completed ones, against 2,200\nfor all. Defences follow people, not the catchments that make floods worse.</p></div>\n<div><h2>Reading the map</h2>\n<ul><li>Funded schemes are placed at the point the EA gives; circles are sized by this year's investment, not the scheme's whole cost.</li>\n<li>Completed schemes have no source of flooding in the EA record, so they are grey rings in the first colour mode.</li>\n<li>England only: Wales, Scotland and Northern Ireland run their own programmes, not yet added.</li>\n<li>The sub-catchment figures come from the development sensitivity and woodland maps (one hectare at the sub-catchment's core).\nThey describe the place, not the scheme's own effect.</li></ul></div>\n";
-window.FOOT = "<p>Schemes: Environment Agency Asset Management API (capital programme and completed capital projects) and the gov.uk list of schemes\ninvested in between April 2026 and March 2027, \u00a9 Environment Agency, Open Government Licence v3.0.</p>\n<p>Sub-catchment figures: our open-data flood peak model (calibrated against NRFA gauged flows), see the development sensitivity and\nwoodland maps. Coastline: ONS countries (December 2023), Office for National Statistics licensed under the Open Government Licence;\ncontains OS data \u00a9 Crown copyright and database right.</p>\n<p>Research map, built 26 December 2026.</p>\n";</script>
+<script>window.COMMENTARY = "<div><h2>What the programme funds</h2>\n<p>In 2026/27 the Environment Agency's capital programme funds <b>617 schemes</b> in England with <b>\u00a3756m</b> of government\ninvestment. Most are small: the median scheme gets \u00a3202k this year. Defences take \u00a3487m (293 schemes), capital maintenance of\nexisting defences \u00a3262m (298 schemes) and property-level resilience \u00a36m (26 schemes).</p>\n<p>River flooding has most schemes (350, \u00a3400m). Sea, tidal and coastal erosion schemes are fewer (133) but larger (\u00a3282m in all).\nSurface water has 101 schemes but only \u00a337m.</p></div>\n<div><h2>What has already been built</h2>\n<p>The <b>1,211 schemes completed in 2015\u20132023</b> better protect <b>350,000 homes</b>; the median scheme protects 36. The largest are\non the coast and estuaries: the Humber frontage at Hull (28,400 homes), the Boston Barrage (13,700), Grimsby Docks (12,200),\nMorecambe (11,400) and Eastbourne (7,700). 67 schemes are in both lists: continuing phases of earlier work.</p>\n<p>The EA leads 861 of the 1,828 schemes, local authorities 532, internal drainage boards 78 and lead local flood authorities 77.</p></div>\n<div><h2>Where the schemes sit on the sensitivity map</h2>\n<p>The schemes lie in 874 of the 4,080 English sub-catchments. Those sub-catchments are <b>less</b> sensitive to new development than\nthe typical one: one hectare built adds a median 2.7 l/s to the 1-in-100 peak where 2026/27 schemes are, 3.5 l/s where completed\nschemes are, against 4.3 l/s for all sub-catchments. But <b>more people</b> live by the\nriver below them: a median of 3,000 people within 200 m downstream for 2026/27 schemes and 4,100 for completed ones, against 2,200\nfor all. Defences follow people, not the catchments that make floods worse.</p></div>\n<div><h2>Schemes in council and community documents</h2>\n<p>Local plans, neighbourhood plans and parish council minutes name <b>584 flood schemes</b> (672 document mentions, after joining\nrepeats within each authority). They come from the documents already collected for the investment readiness work: adopted local\nplans of 163 authorities, draft plans of 73, 1,764 neighbourhood plans and the minutes of 473 parish councils. Of the 584, 184 are\ndescribed as completed and <b>322 as proposed, planned, funded or under construction</b>. Only 71 of those 322 look like a scheme in\nthe EA lists; the rest are the pipeline the national programme does not show: natural flood management (46), coastal works (44),\nwatercourse and culvert works (30), surface water (28) and storage (27), many of them wishes in neighbourhood plans.</p>\n<p>151 of the 322 are tied to development in the document: needed to unlock an allocation, or to be paid for by developers. The largest\nstated costs are the defences for the Lincolnshire Lakes urban extension west of Scunthorpe (\u00a385m), the Avonmouth and Severnside\nEnterprise Area flood defences (\u00a380m) and Weymouth town centre (\u00a366m).</p></div>\n<div><h2>Sizing the circles</h2>\n<p>The EA publishes money for funded schemes and homes for completed ones, never both. Three yearly lists survive (2024/25, 2025/26 and\n2026/27), so the \u00a3 size adds those years; 187 completed schemes still appear in them. Homes are counted when works finish, so only 94\nof the 617 funded schemes have any homes yet. The people size is our own and the same for every layer: the median funded scheme has\n3,000 people living by the river below it, the median completed scheme 4,100 and the median council scheme 6,400.</p></div>\n<div><h2>Reading the map</h2>\n<ul><li>Funded schemes are placed at the point the EA gives. Council schemes are placed at the most specific place the document names\n(a street, village or town, from OS Open Names), else at the parish centre, else at the authority centre: the card says which.</li>\n<li>Council schemes were read from the documents by a language model (gpt-oss-120b) and not checked by hand. The status is what the\ndocument said at the time; a plan from 2015 may call \"proposed\" a scheme finished since. EA matches are suggestions from place words\nand distance.</li>\n<li>Completed schemes have no source of flooding in the EA record, so they are grey rings in the first colour mode.</li>\n<li>England only: Wales, Scotland and Northern Ireland run their own programmes, not yet added.</li>\n<li>The sub-catchment figures come from the development sensitivity and woodland maps (one hectare at the sub-catchment's core).\nThey describe the place, not the scheme's own effect.</li></ul></div>\n";
+window.FOOT = "<p>Schemes: Environment Agency Asset Management API (capital programme and completed capital projects) and the gov.uk list of schemes\ninvested in between April 2026 and March 2027, \u00a9 Environment Agency, Open Government Licence v3.0. The 2024/25 and 2025/26 lists\n(no longer on gov.uk) were read from the Internet Archive's copies.</p>\n<p>Council and community schemes: adopted and draft local plans, neighbourhood plans and parish council minutes published by the\ncouncils; read with gpt-oss-120b (self-hosted); places from OS Open Names, contains OS data \u00a9 Crown copyright and database right.\nLinks go to the source documents.</p>\n<p>Sub-catchment figures: our open-data flood peak model (calibrated against NRFA gauged flows), see the development sensitivity and\nwoodland maps. Coastline: ONS countries (December 2023), Office for National Statistics licensed under the Open Government Licence;\ncontains OS data \u00a9 Crown copyright and database right.</p>\n<p>Research map, built 27 December 2026.</p>\n";</script>
 <script>
 const CAT = {river: ['#338ced', 'River and reservoir'], sea: ['#e76624', 'Sea, tidal and coastal erosion'], surface: ['#00a888', 'Surface water']};
 const GREY = '#a3a8a5';
 const RAMP = ['#2f5fa8','#4f7fb8','#7f98b4','#6b6b6b','#b07a63','#d0573e','#ef3b22'];
 // sevenths of all 7,514 sub-catchments: extra 1-in-100 peak at the outlet from 1 ha built (l/s)
 const BREAKS = [1.4, 2.7, 3.7, 5.0, 6.5, 9.2];
-const I = {ref:0, name:1, st:2, type:3, risk:4, lead:5, rfcc:6, county:7, cons:8, k:9, homes:10, lat:11, lon:12, url:13, prog:14, cid:15, sub:16, dev:17, wood:18, pop:19};
-let D, map, lyr = [], mode = 'risk', show = [true, true], sel = null, blL = null;
+const I = {ref:0, name:1, st:2, type:3, risk:4, lead:5, rfcc:6, county:7, cons:8, k:9, homes:10, lat:11, lon:12, url:13, prog:14, cid:15, sub:16, dev:17, wood:18, pop:19, k3:20, hy:21, yy:22, ex:23};
+let D, map, lyr = [], mode = 'risk', size = 'gbp', show = [true, true, true], sel = null, blL = null;
+const SZDEF = {
+  gbp: 'Government investment in the Environment Agency lists for 2024/25, 2025/26 and 2026/27 added up: funded schemes use all three years, completed ones the two earlier years if they still appear. Council schemes use the total cost stated in the document. Older yearly figures are no longer published, so this is not a scheme\'s whole cost.',
+  homes: 'Completed schemes: homes better protected, as reported by the EA for 2015–2023. Funded schemes: homes claimed in 2024/25 plus the maximum forecast for 2025/26; most have none yet, because homes are counted when the works finish. Council schemes: homes stated in the document.',
+  people: 'Our own estimate, the same for every layer: people living within 200 m of the river below the scheme\'s sub-catchment, all the way to the sea (WorldPop 2025). It shows how many people sit downstream, not who the scheme protects.'};
+function val(r){ return size === 'gbp' ? r[I.k3] : size === 'homes' ? r[I.hy] : r[I.pop]; }
 function group(r){ const s = r[I.risk] || ''; return /river|reservoir/.test(s) ? 'river' : /sea|tidal|coastal/.test(s) ? 'sea' : /surface/.test(s) ? 'surface' : null; }
 function fmt(x){ return x == null ? '–' : Math.round(x).toLocaleString('en-GB'); }
 function money(k){ return k == null ? '–' : k >= 1000 ? '£' + (k / 1000).toFixed(k >= 10000 ? 0 : 1) + 'm' : '£' + Math.round(k) + 'k'; }
-function radius(r){ return r[I.st] === 0 ? Math.min(2.5 + 0.11 * Math.sqrt(r[I.k] || 0), 22) : Math.min(2.5 + 0.18 * Math.sqrt(r[I.homes] || 0), 22); }
+function radius(r){ const v = val(r); if (!(v > 0)) return 2.5;
+  return Math.min(3 + (size === 'gbp' ? 0.11 : size === 'homes' ? 0.18 : 0.03) * Math.sqrt(v), 22); }
 function senCol(x){ if (x == null) return '#333'; let i = 0; while (i < 6 && x >= BREAKS[i]) i++; return RAMP[i]; }
 function style(r){
-  const done = r[I.st] === 1, ring = done && mode === 'risk';
+  const done = r[I.st] === 1, lpa = r[I.st] === 2, ring = done && mode === 'risk', none = !(val(r) > 0);
   const c = mode === 'sens' ? senCol(r[I.dev]) : (done ? GREY : (CAT[group(r)] || [GREY])[0]);
-  return {radius: radius(r), color: ring ? GREY : '#000', weight: ring ? 1.4 : 1, fillColor: c, fillOpacity: ring ? 0.06 : 0.85, opacity: 1};
+  if (lpa) return {radius: radius(r), color: '#ededed', weight: 1.2, dashArray: '3 2', fillColor: c, fillOpacity: none ? 0.35 : 0.6, opacity: .9};
+  return {radius: radius(r), color: ring ? GREY : '#000', weight: ring ? 1.4 : 1, dashArray: null, fillColor: c, fillOpacity: ring ? 0.06 : none ? 0.45 : 0.85, opacity: 1};
 }
 function key(){
   const el = document.getElementById('keyarea');
   if (mode === 'risk'){
     el.innerHTML = `<div class="key">${Object.values(CAT).map(c => `<div><i style="background:${c[0]}"></i>${c[1]} (funded 2026/27)</div>`).join('')}
       <div><i style="background:${GREY}"></i>Source not stated (funded 2026/27)</div>
-      <div><i style="border:1.4px solid ${GREY}"></i>Completed 2015–2023</div></div>
-      <p class="def">Funded schemes are sized by government investment in 2026/27, completed ones by homes better protected.
-      The completed list does not say what each scheme protects against.</p>`;
+      <div><i style="border:1.4px solid ${GREY}"></i>Completed 2015–2023</div>
+      <div><i style="border:1.4px dashed #ededed;background:${CAT.river[0]}99"></i>Named in council and community documents (dashed outline, colour by source)</div></div>
+      <p class="def">The completed list does not say what each scheme protects against. Small dots: no figure for the chosen size.</p>`;
   } else {
     el.innerHTML = `<div class="legend">${RAMP.map(c => `<i style="background:${c}"></i>`).join('')}</div>
       <div class="ticks"><span>min</span>${BREAKS.map(b => `<span>${b.toFixed(1)}</span>`).join('')}</div>
@@ -179,7 +190,13 @@ function key(){
       development sensitivity map. Classes are sevenths of all 7,514 sub-catchments in Great Britain.</p>`;
   }
 }
+function restack(){   // larger circles underneath so small ones stay clickable; council layer, then completed, then funded on top
+  lyr.forEach(m => { if (map.hasLayer(m)) map.removeLayer(m); });
+  lyr.sort((a, b) => (b.r[I.st] - a.r[I.st]) || (radius(b.r) - radius(a.r)));
+  lyr.forEach(m => { if (show[m.r[I.st]]) m.addTo(map); });
+}
 function draw(){
+  document.getElementById('szdef').textContent = SZDEF[size];
   lyr.forEach(m => { const on = show[m.r[I.st]]; if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) map.removeLayer(m); m.setStyle(style(m.r)); });
   if (sel) sel.setStyle({color: '#ff6a45', weight: 3});
   key();
@@ -188,15 +205,44 @@ function card(m){
   if (sel) sel.setStyle(style(sel.r));
   sel = m; m.setStyle({color: '#ff6a45', weight: 3}); m.bringToFront();
   const r = m.r, el = document.getElementById('card'); el.classList.add('on');
+  const sign = x => x == null ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + ' l/s';
+  const subc = `<h4>Its sub-catchment: ${r[I.sub] || r[I.cid] || '–'}</h4>
+    <div class="kv"><div><b>${sign(r[I.dev])}</b>1 ha built, 1-in-100 peak at its outlet</div><div><b>${sign(r[I.wood])}</b>1 ha of new woodland instead</div><div><b>${fmt(r[I.pop])}</b>people within 200 m of the river downstream</div></div>`;
+  if (r[I.st] === 2){
+    const x = r[I.ex] || {}, ST = {proposed: 'Proposed or wished for', planned: 'Planned', funded: 'Funded', under_construction: 'Under construction', completed: 'Completed', unclear: 'Not clear'};
+    const facts = [['Status', ST[x.st] || x.st], ['Type', r[I.type]], ['Protects against', r[I.risk]], ['Place', [...new Set([x.place, x.town].filter(Boolean))].join(', ')],
+      ['Watercourse or coast', x.wc], ['Bodies named', r[I.lead]], ['Linked to development', x.dl],
+      ['In the EA lists', x.ea ? `${x.ean} (${x.ea}), a possible match (nearby, shared place words)` : null], ['Placed by', x.pb]].filter(f => f[1]);
+    const docs = (x.docs || []).map(d => { const u = d[2] ? d[2] + (d[3] && /\.pdf/i.test(d[2]) ? '#page=' + d[3] : '') : null;
+      return `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${d[1] || d[0]}</a>` : (d[1] || d[0])} <span style="color:var(--mut)">${d[0]}${d[4] ? ', ' + String(d[4]).slice(0, 10) : ''}${d[3] ? ', p. ' + d[3] : ''}</span></li>`; }).join('');
+    el.innerHTML = `<h3>${r[I.name]}</h3><p class="sub">Named in ${x.nd} document${x.nd === 1 ? '' : 's'} (${x.n} mention${x.n === 1 ? '' : 's'})</p>
+      <div class="kv">${r[I.k] ? `<div><b>${money(r[I.k])}</b>cost stated in the document</div>` : ''}${r[I.homes] ? `<div><b>${fmt(r[I.homes])}</b>homes it would protect (stated)</div>` : ''}</div>
+      ${x.sum ? `<p style="font-size:14px;margin:8px 0">${x.sum}</p>` : ''}
+      <h4>Scheme</h4><dl class="facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
+      <h4>Documents</h4><ul style="font-size:14px;margin:0;padding-left:18px">${docs}</ul>${subc}`;
+    return;
+  }
   const facts = [['Reference', r[I.ref]], ['Programme', r[I.prog]], ['Type', r[I.type]], ['Protects against', r[I.risk]],
     ['Lead authority', r[I.lead]], ['Flood committee', r[I.rfcc]], ['County', r[I.county]], ['Constituency', r[I.cons]]].filter(x => x[1]);
-  const sign = x => x == null ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + ' l/s';
+  const y = r[I.yy], yrs = y ? [['2024/25', y[0], y[3], 'claimed'], ['2025/26', y[1], y[4], 'maximum forecast'], ['2026/27', y[2], null, '']]
+      .filter(z => z[1] != null || z[2] != null) : [];
+  const ytab = yrs.length ? `<h4>By year (EA lists)</h4><table class="bt"><tr><th>Year</th><th>investment</th><th>homes</th></tr>${yrs.map(z =>
+      `<tr><td>${z[0]}</td><td>${z[1] == null ? '–' : money(z[1])}</td><td>${z[2] == null ? '–' : fmt(z[2]) + (z[2] ? ' ' + z[3] : '')}</td></tr>`).join('')}</table>` : '';
   el.innerHTML = `<h3>${r[I.name]}</h3><p class="sub">${r[I.st] === 0 ? 'Funded in 2026/27' : 'Completed, 2015–2023 programme'}</p>
-    <div class="kv">${r[I.st] === 0 ? `<div><b>${money(r[I.k])}</b>government investment 2026/27</div>` : ''}${r[I.homes] ? `<div><b>${fmt(r[I.homes])}</b>homes better protected</div>` : ''}</div>
+    <div class="kv">${r[I.k3] != null ? `<div><b>${money(r[I.k3])}</b>government investment ${r[I.st] === 0 ? '2024–27' : '2024–26'}</div>` : ''}${r[I.hy] ? `<div><b>${fmt(r[I.hy])}</b>homes better protected${r[I.st] === 0 ? ' (2024–26)' : ''}</div>` : ''}</div>
+    ${ytab}
     <h4>Scheme</h4><dl class="facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
-    <p class="sub" style="margin-top:8px"><a href="${r[I.url]}" target="_blank" rel="noopener">Environment Agency record ↗</a></p>
-    <h4>Its sub-catchment: ${r[I.sub] || r[I.cid] || '–'}</h4>
-    <div class="kv"><div><b>${sign(r[I.dev])}</b>1 ha built, 1-in-100 peak at its outlet</div><div><b>${sign(r[I.wood])}</b>1 ha of new woodland instead</div><div><b>${fmt(r[I.pop])}</b>people within 200 m of the river downstream</div></div>`;
+    <p class="sub" style="margin-top:8px"><a href="${r[I.url]}" target="_blank" rel="noopener">Environment Agency record ↗</a></p>${subc}`;
+}
+function lpaTable(){
+  const Lp = D.s.filter(r => r[I.st] === 2); if (!Lp.length) return '';
+  const ST = [['completed', 'Completed'], ['under_construction', 'Under construction'], ['funded', 'Funded'], ['planned', 'Planned'], ['proposed', 'Proposed or wished for'], ['unclear', 'Not clear']];
+  const SRC = ['adopted local plan', 'draft local plan', 'neighbourhood plan', 'parish council minutes'];
+  const cnt = (st, src) => Lp.filter(r => (r[I.ex] || {}).st === st && (r[I.prog] || '').includes(src)).length;
+  const rows = ST.map(([k, l]) => `<tr><td>${l}</td>${SRC.map(src => `<td>${cnt(k, src)}</td>`).join('')}<td><b>${Lp.filter(r => (r[I.ex] || {}).st === k).length}</b></td></tr>`).join('');
+  const ea = Lp.filter(r => (r[I.ex] || {}).ea).length;
+  return `<div><h2>Schemes named in council and community documents</h2><table class="bt"><tr><th>Status</th><th>adopted plan</th><th>draft plan</th><th>neigh&shy;bourhood plan</th><th>parish minutes</th><th>all</th></tr>${rows}</table>
+    <p class="def">${Lp.length.toLocaleString('en-GB')} schemes on the map; ${ea} of them look like a scheme in the EA lists. A scheme named in several kinds of document is counted in each column.</p></div>`;
 }
 function commentary(){
   const P = D.s.filter(r => r[I.st] === 0), byG = {};
@@ -208,6 +254,7 @@ function commentary(){
   document.getElementById('com').innerHTML = (window.COMMENTARY || '') +
     `<div><h2>Funded in 2026/27, by source of flooding</h2><table class="bt"><tr><th>Source</th><th>schemes</th><th>investment</th></tr>${rows}
      <tr><td><b>All</b></td><td><b>${P.length}</b></td><td><b>${money(tot)}</b></td></tr></table></div>
+     ${lpaTable()}
      <div><h2>Largest investments in 2026/27</h2><table class="bt" id="top"><tr><th>Scheme</th><th>2026/27</th><th>source</th></tr>${trows}</table></div>`;
   document.getElementById('top').onclick = e => { const tr = e.target.closest('tr.pick'); if (!tr) return;
     const m = lyr.find(x => x.r[I.ref] === tr.dataset.ref && x.r[I.st] === 0);
@@ -223,6 +270,8 @@ fetch('map_data.json').then(r => r.json()).then(d => {
   order.forEach(r => { const m = L.circleMarker([r[I.lat], r[I.lon]], style(r)); m.r = r;
     m.bindTooltip(r[I.name], {className: 'tt', direction: 'top', offset: [0, -4]}); m.on('click', () => card(m)); lyr.push(m); });
   document.getElementById('ly').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; show[k] = !show[k]; b.setAttribute('aria-pressed', show[k]); draw(); };
+  document.getElementById('sz').onclick = e => { const b = e.target.closest('button'); if (!b) return; size = b.dataset.k;
+    document.querySelectorAll('#sz button').forEach(x => x.setAttribute('aria-pressed', x === b)); restack(); draw(); };
   document.getElementById('cm').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.k;
     document.querySelectorAll('#cm button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
   const bl = document.getElementById('bl');
@@ -231,8 +280,8 @@ fetch('map_data.json').then(r => r.json()).then(d => {
     if (on){ blL = L.polyline(D.bline, {color: '#ededed', weight: .7, opacity: .4, interactive: false}).addTo(map); blL.bringToBack(); } };
   document.getElementById('q').oninput = e => { const s = e.target.value.trim().toLowerCase(), h = document.getElementById('hits');
     if (s.length < 3){ h.innerHTML = ''; return; }
-    const m = lyr.filter(x => [x.r[I.name], x.r[I.county], x.r[I.cons]].some(t => (t || '').toLowerCase().includes(s))).slice(0, 10);
-    h.innerHTML = m.map(x => `<button data-i="${lyr.indexOf(x)}">${x.r[I.name]} <span style="color:var(--mut)">${x.r[I.st] === 0 ? money(x.r[I.k]) + ' in 2026/27' : 'completed'}</span></button>`).join('');
+    const m = lyr.filter(x => [x.r[I.name], x.r[I.county], x.r[I.cons], (x.r[I.ex] || {}).place, (x.r[I.ex] || {}).town].some(t => (t || '').toLowerCase().includes(s))).slice(0, 12);
+    h.innerHTML = m.map(x => `<button data-i="${lyr.indexOf(x)}">${x.r[I.name]} <span style="color:var(--mut)">${x.r[I.st] === 0 ? money(x.r[I.k]) + ' in 2026/27' : x.r[I.st] === 1 ? 'EA, completed' : 'council documents'}</span></button>`).join('');
     h.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const x = lyr[+b.dataset.i];
       if (!show[x.r[I.st]]){ show[x.r[I.st]] = true; document.querySelector(`#ly button[data-k="${x.r[I.st]}"]`).setAttribute('aria-pressed', true); draw(); }
       map.setView(x.getLatLng(), 10); card(x); }; };
