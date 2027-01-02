@@ -14,7 +14,7 @@
    streets, and the changes that later appeared in OpenStreetMap; a date slider replays 2014–2026
    COLOUR black ground (house map family); grey ring = paper only, blue = traffic order made, orange = on the street,
    teal cross = change mapped in OSM (validated on #000: CVD ΔE >= 13 deutan) */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--pap:#8a908c;--ord:#5b8de0;--blt:#e8553a;--osm:#3fb0a4}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#2b2d2c;--ink:#ededed;--mut:#a3a8a5;--rule:#4a4e4c;--soft:#353837;--acc:#ff6a45;--pap:#8a908c;--ord:#5b8de0;--blt:#e8553a;--osm:#3fb0a4}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
 .wrap{max-width:1400px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
@@ -24,7 +24,7 @@ h3{font-size:16px;margin:0 0 4px}
 .lede{color:var(--mut);max-width:920px;margin:0 0 14px;font-size:16px}
 .lede b{color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:12px;position:sticky;top:0;background:var(--bg);z-index:1000}
-select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:260px}
+select{background:#353837;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:260px}
 .lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
 .slide{display:flex;align-items:center;gap:10px;flex:1 1 360px;min-width:280px}
 .slide input{flex:1;accent-color:var(--ink)}
@@ -39,7 +39,7 @@ label.tg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)
 .grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:18px}
 .grid>*{min-width:0}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
-#map{height:min(76vh,780px);min-height:420px;background:#000;border:1px solid var(--rule)}
+#map{height:min(76vh,780px);min-height:420px;background:#2b2d2c;border:1px solid var(--rule)}
 @media (max-width:900px){#map{height:58vh;min-height:340px}}
 .side{border-top:4px solid var(--ink);padding-top:10px;min-width:0}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:4px 0 12px}
@@ -74,13 +74,13 @@ table.gt th{color:var(--mut);font-weight:600;font-size:12px}
 .foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--rule);margin-top:28px;padding-top:12px}
 .foot p{max-width:1000px}
 .foot a{color:var(--mut)}
-#tip{position:fixed;pointer-events:none;background:#141615;border:1px solid var(--rule);color:var(--ink);font:12.5px/1.4 Inter;padding:6px 9px;display:none;z-index:2000;max-width:280px}
+#tip{position:fixed;pointer-events:none;background:#353837;border:1px solid var(--rule);color:var(--ink);font:12.5px/1.4 Inter;padding:6px 9px;display:none;z-index:2000;max-width:280px}
 .ox{font:700 14px/1 Inter;color:var(--osm);text-shadow:0 0 2px #000,0 0 2px #000;transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
 .ox.sel{color:#fff;font-size:20px}
 .plab{color:#b9bdba;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;transform:translate(-50%,-50%)}
 .plab.r0{font-size:14px;color:#dfe2e0;text-transform:uppercase;letter-spacing:.06em}
 .plab.r2{font-size:11px;color:#8d938f;font-weight:400}
-.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-container{background:#2b2d2c;font:12px Inter,sans-serif}
 .leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
 .leaflet-control-attribution a{color:#a3a8a5!important}
 .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
@@ -107,7 +107,7 @@ table.gt th{color:var(--mut);font-weight:600;font-size:12px}
 
 .leaflet-pane > svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}
 </style>
-
+<style>html,body,.leaflet-container{background:#2b2d2c !important}</style>
 </head>
 <body>
 <meta name="robots" content="noindex,nofollow">

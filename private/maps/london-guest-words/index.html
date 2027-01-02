@@ -12,7 +12,7 @@
 <style>
 /* VOICE a research map read like a data page; IDEA what visitors noticed, street by street, decade by decade
    COLOUR black ground (house map family); red = said more than London that year, blue = less */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#ededed;--mut:#a3a8a5;--rule:#2c302e;--soft:#121413;--acc:#ff6a45;--hi:#e8553a;--lo:#4f86c6}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#2b2d2c;--ink:#ededed;--mut:#a3a8a5;--rule:#4a4e4c;--soft:#353837;--acc:#ff6a45;--hi:#e8553a;--lo:#4f86c6}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
 .wrap{max-width:1320px;margin:0 auto;padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px,env(safe-area-inset-left,0px))}
@@ -23,12 +23,12 @@ h2{font-size:22px;margin:0 0 6px;border-top:4px solid var(--ink);padding-top:12p
 .seg{display:flex;border:1px solid var(--rule)}
 .seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;padding:8px 12px;min-height:36px;cursor:pointer}
 .seg button.on{background:var(--ink);color:#000}
-select{background:#0b0c0c;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:300px}
+select{background:#353837;color:var(--ink);border:1px solid var(--rule);font:500 14px Inter,sans-serif;padding:7px 8px;min-height:36px;max-width:300px}
 .lbl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .play{background:none;border:1px solid var(--rule);color:var(--ink);min-height:36px;padding:0 12px;cursor:pointer;font:600 13px Inter}
 .grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:18px}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
-#map{height:min(72vh,720px);min-height:420px;background:#000;border:1px solid var(--rule)}
+#map{height:min(72vh,720px);min-height:420px;background:#2b2d2c;border:1px solid var(--rule)}
 .panel{border:1px solid var(--rule);padding:14px 16px;background:var(--soft);min-width:0}
 .panel h3{margin:0;font-size:20px}
 .sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
@@ -56,7 +56,7 @@ svg text{fill:var(--mut);font:12px Inter,sans-serif}
 .plab{color:#9aa09c;font:600 12px/1 Inter,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;transform:translate(-50%,-50%)}
 .plab.r0{font-size:14px;color:#c9cdca;text-transform:uppercase;letter-spacing:.06em}
 .plab.r2{font-size:11px;color:#7d837f;font-weight:400}
-.leaflet-container{background:#000;font:12px Inter,sans-serif}
+.leaflet-container{background:#2b2d2c;font:12px Inter,sans-serif}
 .leaflet-pane > svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
 .leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:#7d837f!important}
 .leaflet-control-attribution a{color:#a3a8a5!important}
@@ -83,7 +83,7 @@ svg text{fill:var(--mut);font:12px Inter,sans-serif}
 .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
 
 </style>
-
+<style>html,body,.leaflet-container{background:#2b2d2c !important}</style>
 </head>
 <body>
 <meta name="robots" content="noindex,nofollow">
